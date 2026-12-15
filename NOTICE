@@ -1,0 +1,8 @@
+Drawlet
+Copyright (c) 2026 Drawlet. All rights reserved.
+
+This repository is private and is not licensed for use, copying, modification or distribution.
+A licence will be chosen before any part of it is published.
+
+Third-party Solidity libraries fetched into contracts/lib by contracts/install-libs.sh are not
+part of this repository and keep their own licences (MIT, Apache-2.0 and LGPL-3.0).

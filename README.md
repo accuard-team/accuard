@@ -1,39 +1,224 @@
 # Drawlet
 
-A firewall between an AI agent and its wallet, for Robinhood Chain. Working name.
+**A firewall between an AI agent and its wallet, for Robinhood Chain.**
 
-The full plan is in [`docs/build-plan.md`](docs/build-plan.md).
+[![CI](https://github.com/drawlet-team/drawlet/actions/workflows/ci.yml/badge.svg)](https://github.com/drawlet-team/drawlet/actions/workflows/ci.yml)
 
-## Status
+An AI agent that holds a wallet will sooner or later read something written by an attacker: a
+reply on X, a token's metadata, a README, a tool's output. Drawlet sits between the agent and
+its keys. Every transaction the agent wants to send is checked against the owner's policy,
+traced back to where its recipient and amount came from, and run on a private fork of the chain
+before anything is signed. The answer is `allow`, `needs_approval` (a human decides) or
+`block`, with the reasons in plain words.
 
-| Phase | What                                                                  | State            |
-| ----- | --------------------------------------------------------------------- | ---------------- |
-| 1     | Policy engine (`packages/policy`)                                     | Built and tested |
-| 2     | Provenance (`packages/provenance` + three rules in `packages/policy`) | Built and tested |
-| 3     | Simulation and intent-vs-effect (`packages/simulator` + four rules)   | Built and tested |
-| 4     | Decode-first injection scanner (`packages/scanner`, `packages/bench`) | Built and tested |
-| 5+    | Stock-token pack, SDK, ...                                            | Not started      |
+> **Status: private, pre-release.** Phases 1–4 of the [build plan](docs/build-plan.md) are
+> built and tested: policy engine, provenance, simulation and the injection scanner. There is
+> no SDK, API server or on-chain guard yet. Do not protect real funds with it.
 
-## Requirements
+## Why this exists
+
+On 4 May 2026 an attacker drained about 3 billion DRB from a Grok-linked wallet. The
+instruction was written in Morse code, so a text filter saw nothing; the agent decoded it and
+paid the attacker's address. Drawlet's answer does not depend on catching the text:
+
+- **Provenance.** An address is trusted only if the owner listed it or a human approved it.
+  An address that turned up in something the agent read is untrusted, so paying it needs a
+  human, whatever the agent says about it.
+- **Calldata is the truth.** The agent's claims ("claim 12 USDC reward") are compared with what
+  the calldata asks for and what the simulation shows actually happens.
+- **The scanner can only make things stricter.** It decodes Base64, Morse, Braille,
+  Unicode tag characters and a dozen other encodings before reading, and
+  its findings can raise risk but never lower it.
+
+`pnpm demo:grok` replays the attack three ways. It is blocked even with the scanner switched
+off.
+
+## How it works
+
+```mermaid
+flowchart LR
+    subgraph agent["Agent side"]
+        A["AI agent"]
+        U["Untrusted input<br/>tweets, token metadata,<br/>READMEs, tool output"]
+    end
+
+    subgraph firewall["Drawlet (built)"]
+        S["Scanner<br/>decode first, raise-only"]
+        P["Provenance<br/>taint cache"]
+        E["Policy engine<br/>deny-by-default rules"]
+        SIM["Simulator<br/>private anvil fork"]
+        L[("Hash-chained<br/>audit log")]
+    end
+
+    subgraph planned["Planned"]
+        SDK["SDK and agent adapters<br/>(Phase 6)"]
+        H["Approval app<br/>(Phase 7)"]
+        G["On-chain guard<br/>Safe / ERC-7579 / ERC-7710<br/>(Phase 10)"]
+    end
+
+    A -- reads --> U
+    U --> S
+    U --> P
+    S -- "findings, hold" --> E
+    P -- "tainted addresses" --> E
+    A -- "intent: to, value, calldata, reason" --> E
+    E -- "simulate" --> SIM
+    SIM -- "effects" --> E
+    E --> L
+    E --> D{"Decision"}
+    D -- allow --> W["Wallet signs"]
+    D -- needs_approval --> H
+    D -- block --> X["Blocked, with reasons"]
+    H -- approved --> W
+    W --> G
+    G --> C["Robinhood Chain"]
+    A -.-> SDK
+    SDK -.-> E
+
+    classDef todo stroke-dasharray: 5 5
+    class SDK,H,G todo
+```
+
+### One transaction, step by step
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant Agent as Agent integration
+    participant Scan as Scanner
+    participant FW as Firewall
+    participant Sim as Simulator (anvil fork)
+    participant Eng as Policy engine
+    participant Owner as Owner
+
+    Agent->>Scan: session.scan(text, source)
+    Scan-->>Agent: verdict, findings, decoded layers
+    Agent->>Eng: recordUntrustedInput(text, source, report)
+    Note over Eng: Addresses and calldata in every decoded layer<br/>become untrusted. A flagged input starts a hold.
+
+    Agent->>FW: check(intent)
+    FW->>Sim: eth_simulateV1, run twice
+    Sim-->>FW: balance and allowance changes, call trace
+    Note over FW: Result is bound to the intent by hash
+    FW->>Eng: evaluate(intent, simulation)
+    Eng->>Eng: every rule runs, one block blocks
+    Eng-->>FW: decision, reasons, approval card
+    FW-->>Agent: allow / needs_approval / block
+
+    alt needs_approval
+        Agent->>Owner: card: what the agent says vs. what will happen
+        Owner->>Eng: resolveApproval(seq, approved)
+    end
+```
+
+The approval card shows the claim next to the effect:
+
+```text
+Agent says:   Claim 12 USDC reward
+Will happen:  Wallet LOSES 499 USDC (to 0xbad…)
+```
+
+## Packages
+
+| Package                                      | What it does                                                                    | Phase |
+| -------------------------------------------- | ------------------------------------------------------------------------------- | ----- |
+| [`@drawlet/policy`](packages/policy)         | Policy engine: intent parsing, calldata decoding, the rules, SQLite store, log  | 1–3   |
+| [`@drawlet/provenance`](packages/provenance) | Trust labels carried from input to intent; address extraction from hostile text | 2     |
+| [`@drawlet/simulator`](packages/simulator)   | Runs intents on a private anvil fork and reports what they really do            | 3     |
+| [`@drawlet/scanner`](packages/scanner)       | Decode-first injection scanner, split-message sessions, raise-only classifier   | 4     |
+| [`@drawlet/bench`](packages/bench)           | 50 attacks and 50 hard safe texts; fails if targets are missed                  | 4     |
+| [`demo`](demo)                               | Attack replays: policy, simulation, the Grok drain                              | —     |
+| [`contracts`](contracts)                     | Test contracts (malicious vault, router, airdrop) and the balance reader        | 3     |
+
+## Roadmap
+
+| Phase | What                                                                       | State   |
+| ----- | -------------------------------------------------------------------------- | ------- |
+| 1     | Policy engine                                                              | Built   |
+| 2     | Provenance                                                                 | Built   |
+| 3     | Simulation and intent-versus-effect                                        | Built   |
+| 4     | Decode-first injection scanner and benchmark                               | Built   |
+| 5     | Stock-token pack: oracle pause, multiplier changes, fake tickers, Pons     | Planned |
+| 6     | SDK and agent integration (Vercel AI SDK, Claude Agent SDK, elizaOS), x402 | Planned |
+| 7     | Human approval                                                             | Planned |
+| 8     | Privilege, memory and tool guards                                          | Planned |
+| 9     | Post-quantum: hybrid ML-DSA signatures, transparency log                   | Planned |
+| 10    | On-chain guard: Safe guard, ERC-7579 module, ERC-7710 enforcers            | Planned |
+| 11    | Threat network and honeypot agents                                         | Planned |
+| 12    | Owner dashboard                                                            | Planned |
+| 13    | Red team, public benchmark, bounty agent, audit                            | Planned |
+
+Details, competitors and the reasoning behind each phase: [`docs/build-plan.md`](docs/build-plan.md).
+Every third-party repo the later phases need, checked for licence and maintenance:
+[`docs/dependency-research.md`](docs/dependency-research.md).
+
+## Quick start
+
+Requirements:
 
 - Node 24 or newer (uses Node's built-in SQLite, test runner and TypeScript support)
 - pnpm 10
-- For simulation: [Foundry](https://getfoundry.sh) (`anvil`, `forge`). It is looked for on
-  `PATH`, in `$ANVIL_PATH`, and in `~/.foundry/bin`. Without it the simulator tests are skipped.
-
-## Commands
+- [Foundry](https://getfoundry.sh) for the contracts and the simulator. The simulator looks for
+  `anvil` in `$ANVIL_PATH`, then `~/.foundry/bin`. If it finds neither, its tests are skipped.
 
 ```bash
 pnpm install
-pnpm test          # run all tests
+./contracts/install-libs.sh   # Solidity libraries at pinned versions, into contracts/lib
+pnpm contracts:build          # compile the contracts the simulator deploys
+
+pnpm test                     # every package
 pnpm typecheck
 pnpm lint
-pnpm demo:policy   # throw ten attacks at the engine and print the decisions
-pnpm contracts:build   # compile the test contracts (needs forge on PATH)
-pnpm demo:simulation   # real malicious contracts on a local chain, with and without simulation
-pnpm demo:grok         # the Grok/Bankrbot drain replayed: no firewall, scanner only, provenance only
-pnpm bench             # the 50 + 50 injection benchmark
+
+pnpm demo:policy              # ten attacks against the policy engine
+pnpm demo:simulation          # malicious contracts on a local chain, with and without simulation
+pnpm demo:grok                # the Grok/Bankrbot drain: no firewall, scanner only, provenance only
+pnpm bench                    # the 50 + 50 injection benchmark
 ```
+
+Copy `packages/policy/policy.example.json` to `policy.json` and edit it. `policy.json`, the
+SQLite database and `.env` files are ignored by git.
+
+### Networks
+
+| Network                 | Chain ID | RPC                                       | Explorer                                     |
+| ----------------------- | -------- | ----------------------------------------- | -------------------------------------------- |
+| Robinhood Chain         | 4663     | `https://rpc.mainnet.chain.robinhood.com` | https://robinhoodchain.blockscout.com        |
+| Robinhood Chain Testnet | 46630    | `https://rpc.testnet.chain.robinhood.com` | https://explorer.testnet.chain.robinhood.com |
+
+Both IDs were checked against their RPCs. The public RPCs are rate-limited, and the simulator
+must only ever talk to a private fork, never to a public node directly.
+
+## Repository layout
+
+```text
+packages/
+  policy/        policy engine, rules (src/rules), store and audit log
+  provenance/    trust labels and address extraction
+  simulator/     anvil fork simulation and the Firewall wrapper
+  scanner/       decoders, signals, sessions, classifier
+  bench/         injection benchmark
+contracts/       Foundry project: test contracts, BalanceReader, install-libs.sh
+demo/            runnable attack replays
+docs/            build plan, dependency research, phase plans
+scripts/         build helpers
+```
+
+## Security
+
+Found a vulnerability? Do not open an issue. Follow the
+[security policy](https://github.com/drawlet-team/.github/blob/main/SECURITY.md).
+
+How this repository protects itself:
+
+- CI actions are pinned to commit SHAs and run with a read-only token.
+- New npm versions are not installed until they are a day old (`minimumReleaseAge`).
+- Exact versions only (`save-exact`), and the lockfile is frozen in CI.
+- Solidity libraries are pinned to release tags or commits in `contracts/install-libs.sh`.
+
+---
+
+# Reference
 
 ## Using the policy engine
 
@@ -333,5 +518,9 @@ Every rule runs on every intent. One `block` from any rule blocks. Otherwise one
 - A sustained flood of untrusted text mentioning a legitimate (non-allowlisted) address will
   keep sending payments to it for approval. That fails safe; allowlist addresses you pay
   often.
-- Chain IDs in `packages/policy/src/chains.ts` come from third-party docs. The testnet (46630)
-  was checked against its RPC; the mainnet ID (4663) has not been.
+- Chain settings in `packages/policy/src/chains.ts` come from docs.robinhood.com. Both chain IDs
+  (4663 and 46630) were checked against their RPCs on 2026-12-15.
+
+## Licence
+
+Private and unlicensed: all rights reserved. See [`NOTICE`](NOTICE).

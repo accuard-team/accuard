@@ -1,0 +1,11 @@
+# Every change needs a review from the owner. The paths below are the security-critical ones,
+# listed separately so a future team can be given narrower ownership without loosening these.
+*                                 @usedrawlet
+
+/packages/policy/                 @usedrawlet
+/packages/provenance/             @usedrawlet
+/packages/simulator/              @usedrawlet
+/contracts/                       @usedrawlet
+/.github/                         @usedrawlet
+/pnpm-workspace.yaml              @usedrawlet
+/pnpm-lock.yaml                   @usedrawlet

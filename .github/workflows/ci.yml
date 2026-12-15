@@ -1,0 +1,89 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Read-only token: this workflow never writes to the repository.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      # Every action is pinned to a full commit SHA (tag in the comment), so a moved tag cannot
+      # change what runs here. Dependabot proposes updates.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+        with:
+          version: v1.8.3
+
+      # The simulator tests look for anvil via ANVIL_PATH or ~/.foundry/bin, not PATH. Without
+      # this they would skip themselves instead of running.
+      - name: Point the simulator at anvil
+        run: echo "ANVIL_PATH=$(command -v anvil)" >> "$GITHUB_ENV"
+
+      - name: Cache Solidity libraries
+        id: libs
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: contracts/lib
+          key: solidity-libs-${{ hashFiles('contracts/install-libs.sh') }}
+
+      - name: Fetch Solidity libraries
+        if: steps.libs.outputs.cache-hit != 'true'
+        run: ./contracts/install-libs.sh
+
+      # Build before the TypeScript tests: the simulator deploys contracts from contracts/out.
+      - name: Contracts
+        working-directory: contracts
+        run: |
+          forge build
+          forge test
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Format
+        run: pnpm exec prettier --check .
+
+      - name: Test
+        run: pnpm test
+
+      - name: Simulator tests must run, not skip
+        working-directory: packages/simulator
+        run: |
+          out="$(pnpm test 2>&1)"
+          echo "$out" | tail -8
+          echo "$out" | grep -qE '^ℹ skipped 0$'
+          echo "$out" | grep -qE '^ℹ pass [1-9]'
+
+      - name: Demos and benchmark
+        run: |
+          pnpm demo:policy
+          pnpm demo:simulation
+          pnpm demo:grok
+          pnpm bench
