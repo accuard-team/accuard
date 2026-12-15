@@ -1,0 +1,160 @@
+# Web app
+
+A browser front end for the engine in this repository: scan untrusted text, check transactions
+against a policy, answer approvals, read and verify the audit log, and run the benchmark.
+
+It is a place to try the engine, not a wallet service. **It never holds private keys, never
+signs and never sends a transaction.** The addresses in the default policy are placeholders.
+
+The product name, tagline and links live in [`src/brand.ts`](src/brand.ts); renaming the
+product is a change to that file only.
+
+## Pages
+
+| Page                    | Path         | What it does                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| ----------------------- | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Home                    | `/`          | What the firewall is, how a transaction flows through it, what is built and what is planned.                                                                                                                                                                                                                                                                                                                                           |
+| Scan text               | `/scan`      | Paste text and a source label. Shows the verdict and score, every finding with its weight, every decoded layer (for example Morse → text), the addresses and calldata found, and the `exactHash` / `fuzzyHash` fingerprints. "Use session" reads the text together with recent messages from the same source (`ScanSession`). Examples load and scan in one click.                                                                     |
+| Check a transaction     | `/check`     | 1. A policy editor, preloaded from `packages/policy/policy.example.json` and validated by the engine's own `parsePolicy`. 2. "Record untrusted input": scans the text and calls `engine.recordUntrustedInput(text, source, report)`. 3. A transaction form with a calldata helper (ERC-20 `transfer` / `approve`, or a native transfer, encoded with viem). The result shows the decision, every rule's reasons and the approval card. |
+| Approvals and audit log | `/approvals` | Decisions waiting for a human, with approve and reject (`engine.resolveApproval`); the audit log, newest first; "Verify hash chain" (`store.verifyLog()`).                                                                                                                                                                                                                                                                             |
+| Benchmark               | `/benchmark` | Runs `runBench()` on the server: detection, false positives, the must-catch samples, and a filterable table of all 100 samples.                                                                                                                                                                                                                                                                                                        |
+
+Every page has "Reset workspace", which throws away your policy, inputs, decisions and log.
+
+## Running it
+
+From the repository root:
+
+```bash
+pnpm install
+pnpm web:dev      # development server on http://localhost:3000
+pnpm web:build    # production build
+pnpm web:start    # serve the production build (PORT=3100 pnpm web:start for another port)
+pnpm --filter @drawlet/web test
+```
+
+Node 24 or newer. Nothing else is needed unless you turn simulation on. The scripts set
+`NEXT_TELEMETRY_DISABLED=1`, so Next.js sends no telemetry.
+
+### Environment variables
+
+| Variable                           | Default                                   | Meaning                                                                                                                                                                   |
+| ---------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DRAWLET_WEB_SIMULATION`           | unset (off)                               | `1` offers "simulate on a private fork of Robinhood testnet" on the Check page. Also needs anvil (`$ANVIL_PATH` or `~/.foundry/bin/anvil`); without it the page says why. |
+| `DRAWLET_WEB_FORK_URL`             | `https://rpc.testnet.chain.robinhood.com` | The chain anvil forks. Must be `https`. Only anvil talks to it; the simulator talks to the fork on 127.0.0.1.                                                             |
+| `DRAWLET_WEB_SESSION_IDLE_MINUTES` | `30`                                      | A workspace unused this long is deleted.                                                                                                                                  |
+| `DRAWLET_WEB_MAX_SESSIONS`         | `200`                                     | Most workspaces in memory; the least recently used is dropped first.                                                                                                      |
+| `DRAWLET_WEB_TRUST_PROXY`          | unset                                     | `1` when the app runs behind a reverse proxy you control: the last `X-Forwarded-For` entry becomes the client address for rate limits. Never set it without a proxy.      |
+| `DRAWLET_WEB_COOKIE_SECURE`        | on in production                          | `0` forces a plain cookie (only for production builds served over plain HTTP on a private network); `1` forces `Secure` in development.                                   |
+| `PORT`                             | `3000`                                    | Port for `next start` / `next dev`.                                                                                                                                       |
+
+## How it is built
+
+- **Next.js App Router, React, TypeScript, Tailwind CSS.** Exact versions, no UI kit, no
+  third-party scripts, fonts, analytics or CDNs. Fonts are the system's.
+- **The engine packages are compiled by Next** (`transpilePackages`), straight from their `.ts`
+  source with `.ts` import extensions. Turbopack resolves those imports and `node:sqlite` without
+  any extra configuration; `turbopack.root` points at the monorepo root.
+- **All engine work is on the server**, in Route Handlers under `src/app/api/`. Their logic is in
+  `src/server/api.ts` as plain `Request → Response` functions, so tests call them directly with
+  the real engine. Every module in `src/server/` starts with `import 'server-only'`, and every
+  route runs on the Node.js runtime.
+- **Pages are thin.** Each page is a server component with a client component that calls the
+  API. The page HTML carries no engine data.
+
+### API
+
+All JSON, same origin only. `POST` bodies must be `application/json`.
+
+| Route                       | Does                                                                    |
+| --------------------------- | ----------------------------------------------------------------------- |
+| `GET /api/workspace`        | Your workspace: policy text and summary, simulation status. Creates it. |
+| `POST /api/workspace/reset` | Start again with the default policy.                                    |
+| `POST /api/scan`            | `{ text, source?, useSession? }` → scan result.                         |
+| `POST /api/policy`          | `{ policyText, apply? }` → valid or the engine's errors (422).          |
+| `POST /api/untrusted`       | `{ text, source }` → scan, then `recordUntrustedInput`.                 |
+| `POST /api/check`           | `{ to, value, data, reason?, token?, amount?, simulate? }` → decision.  |
+| `GET /api/approvals`        | Pending approvals and the last 200 log entries.                         |
+| `POST /api/approvals`       | `{ seq, approved }` → `resolveApproval`.                                |
+| `POST /api/log/verify`      | `store.verifyLog()`.                                                    |
+| `GET /api/bench`            | `runBench()`, computed once per process.                                |
+
+The transaction is always sent from the policy's `agentAddress` on its first chain ID.
+
+## Security model
+
+This is a security product's front end, so it must not be the weak spot.
+
+**Workspaces.** Each browser gets a random 256-bit session id in a cookie that is `HttpOnly`,
+`SameSite=Lax`, and in production `Secure` with the `__Host-` prefix. The id selects a workspace
+in server memory: its own `PolicyEngine` with `SqliteStore(':memory:')`, its own policy and its
+own `ScanSession`. Workspaces cannot see each other's approvals, log or policy (tested). An
+unknown or malformed cookie gets a fresh workspace, never someone else's. There is no database
+and no account; nothing is written to disk.
+
+**Inputs.** Every request body is read with a hard size cap (256 KiB, enforced while reading),
+must be JSON, and is validated with zod (`strictObject`: unknown fields are errors). Field limits:
+text 64 KiB (UTF-8 bytes), policy 64 KiB, calldata 32 KiB of hex (32 768 characters including
+`0x`), source label 200 characters, reason 2000 characters. Whether the values make sense is left
+to the engine, which explains in its own words (an invalid intent is a `block` with
+`INVALID_INTENT` reasons).
+
+**Rate limits.** In-memory token buckets: per workspace (60 burst, 1 per second), per client
+address behind a trusted proxy (120 burst, 2 per second), across the whole server (600 burst, 20
+per second), and for creating workspaces (20 per client, then one every 30 seconds; 100 burst
+overall). Simulation costs five tokens. A workspace is capped at 2000 actions; then it must be
+reset. Refusals are `429` with `Retry-After`.
+
+**Cross-site requests.** State-changing requests with `Sec-Fetch-Site` other than `same-origin`
+or `none`, or with an `Origin` that is not this host, are refused with `403`. With
+`SameSite=Lax`, the session cookie is not sent on cross-site `POST`s anyway.
+
+**Headers.** Pages get a Content-Security-Policy with a fresh nonce per request
+(`src/proxy.ts`): scripts and styles only from this origin and only with the nonce
+(`'strict-dynamic'`), no inline styles, `object-src 'none'`, `base-uri 'none'`,
+`frame-ancestors 'none'`. Every page is rendered per request so the nonce is always fresh. API
+responses get `default-src 'none'` and `Cache-Control: no-store`. Every response has
+`X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY`,
+`Cross-Origin-Opener-Policy` and `Cross-Origin-Resource-Policy: same-origin`, a
+`Permissions-Policy` that turns off camera, microphone, geolocation, payment, USB and the rest,
+and in production `Strict-Transport-Security`. `X-Powered-By` is off.
+
+**Hostile text.** The scanner's decoded layers are written by attackers. Everything that came
+from a user or an attacker is rendered through `SafeText` (`src/components/safe-text.ts`): as
+React text (never HTML), with every invisible character replaced by a visible marker such as
+`[U+200B ZWSP]`. Bidirectional overrides are replaced too, so they cannot reorder what is shown,
+and the text is isolated with `dir="ltr"`. A test renders `<script>`, `<img onerror>`, zero-width,
+bidi and tag characters and checks the output. Another test fails if the source uses
+`dangerouslySetInnerHTML`, `innerHTML`, `eval` or `new Function`, contains a literal invisible
+or bidi character, or loads anything from another origin.
+
+**Errors.** Unexpected errors are logged on the server with a request id; the client gets
+`{"error": "Internal error.", "requestId": "..."}` and nothing else. Error pages show no message
+or stack.
+
+**Simulation.** Off by default. When on, one anvil fork per server process is started on first
+use (20 s limit), warmed up once (30 s limit), and listens on 127.0.0.1 only. Each simulation has
+a 5 s limit and at most two run at once. If the fork fails to start, the page says so and it is
+retried after a minute. The simulator never sends a transaction to the public RPC.
+
+## Limits and known gaps
+
+- **One process, memory only.** Workspaces, rate limits and the fork live in one Node process.
+  Restarting the server deletes every workspace. Running several instances needs sticky sessions
+  and per-instance limits; a shared store is future work.
+- **Client address.** Route Handlers cannot see the peer address, so without
+  `DRAWLET_WEB_TRUST_PROXY=1` behind a proxy, every client shares the server-wide buckets. One
+  abusive client can then slow everyone down, though it cannot read or change their workspaces.
+- **Session ids are bearer tokens.** Anyone who has the cookie has the workspace. There are no
+  accounts; this is a demo, not a place for real policies.
+- **The approver is always `workspace-owner`.** Whoever holds the session approves. Real approval
+  (Phase 7) needs authentication.
+- **Simulation on the public testnet fork.** The default policy's token addresses are
+  placeholders with no code on testnet, so a simulated transfer shows "No balance or allowance
+  changes". Use real testnet token addresses in your policy to see real effects. The first
+  simulation after a start takes several seconds (it starts the fork).
+- **`next build` warning.** Turbopack warns that `packages/simulator/src/anvil.ts` checks file
+  paths built at run time (`existsSync` on `$ANVIL_PATH`), which makes file tracing include the
+  whole project. It only matters for `output: "standalone"` deployments, which this app does not
+  use.
+- **Benchmark numbers** are from a small set used during development. See the root README.

@@ -1,0 +1,151 @@
+import 'server-only';
+import { randomBytes } from 'node:crypto';
+import { PolicyEngine, SqliteStore, parsePolicy } from '@drawlet/policy';
+import type { ApprovalCard, LoadedPolicy } from '@drawlet/policy';
+import { ScanSession } from '@drawlet/scanner';
+
+/**
+ * One browser's private, temporary workspace: its own engine, in-memory database, policy and
+ * scanner session. Nothing is shared between workspaces and nothing is written to disk.
+ */
+export interface Workspace {
+  readonly id: string;
+  readonly createdAt: number;
+  lastSeen: number;
+  store: SqliteStore;
+  engine: PolicyEngine;
+  /** The policy as the owner wrote it (shown back in the editor). */
+  policyText: string;
+  scanSession: ScanSession;
+  /** Approval cards of this workspace's decisions, by log seq (the log does not store them). */
+  cards: Map<number, ApprovalCard>;
+  /** Engine operations so far; a workspace that reaches the cap must be reset. */
+  ops: number;
+}
+
+export interface RegistryOptions {
+  /** Most workspaces in memory; the least recently used is dropped first. */
+  maxSessions: number;
+  /** A workspace untouched this long is dropped. */
+  idleMs: number;
+  /** The policy a new workspace starts with, as pretty-printed JSON text. */
+  initialPolicyText: () => string;
+  clock?: () => number;
+}
+
+const MAX_CARDS = 500;
+
+/** 256-bit random id, base64url. Unguessable, so it can stand in for a login in v1. */
+export function newSessionId(): string {
+  return randomBytes(32).toString('base64url');
+}
+
+export const isSessionId = (s: string): boolean => /^[A-Za-z0-9_-]{43}$/.test(s);
+
+/** Parse policy text the way the editor does. Throws PolicyError or SyntaxError. */
+export function loadPolicyText(text: string): LoadedPolicy {
+  return parsePolicy(JSON.parse(text));
+}
+
+export class WorkspaceRegistry {
+  readonly #options: Required<RegistryOptions>;
+  readonly #workspaces = new Map<string, Workspace>();
+
+  constructor(options: RegistryOptions) {
+    this.#options = { clock: Date.now, ...options };
+  }
+
+  get size(): number {
+    return this.#workspaces.size;
+  }
+
+  get idleMs(): number {
+    return this.#options.idleMs;
+  }
+
+  /** The workspace for `id` if it exists and has not expired. Marks it as used. */
+  get(id: string): Workspace | undefined {
+    const ws = this.#workspaces.get(id);
+    if (!ws) return undefined;
+    const now = this.#options.clock();
+    if (now - ws.lastSeen > this.#options.idleMs) {
+      this.#drop(id);
+      return undefined;
+    }
+    ws.lastSeen = now;
+    this.#workspaces.delete(id); // re-insert to keep the map in least-recently-used order
+    this.#workspaces.set(id, ws);
+    return ws;
+  }
+
+  create(): Workspace {
+    this.sweep();
+    while (this.#workspaces.size >= this.#options.maxSessions) {
+      this.#drop(this.#workspaces.keys().next().value!);
+    }
+    const id = newSessionId();
+    const ws = this.#fresh(id, this.#options.clock());
+    this.#workspaces.set(id, ws);
+    return ws;
+  }
+
+  /** Throw away everything in the workspace and start again with the default policy. */
+  reset(id: string): Workspace {
+    const old = this.#workspaces.get(id);
+    if (old) old.store.close();
+    const ws = this.#fresh(id, this.#options.clock());
+    this.#workspaces.delete(id);
+    this.#workspaces.set(id, ws);
+    return ws;
+  }
+
+  /** Replace the policy. The log and history stay; approvals made under the old policy lapse. */
+  setPolicy(ws: Workspace, text: string, loaded: LoadedPolicy): void {
+    ws.engine = new PolicyEngine({ policy: loaded, store: ws.store });
+    ws.policyText = text;
+  }
+
+  rememberCard(ws: Workspace, seq: number, card: ApprovalCard): void {
+    ws.cards.set(seq, card);
+    while (ws.cards.size > MAX_CARDS) ws.cards.delete(ws.cards.keys().next().value!);
+  }
+
+  /** Drop every expired workspace. */
+  sweep(): number {
+    const now = this.#options.clock();
+    let dropped = 0;
+    for (const [id, ws] of this.#workspaces) {
+      if (now - ws.lastSeen > this.#options.idleMs) {
+        this.#drop(id);
+        dropped++;
+      }
+    }
+    return dropped;
+  }
+
+  #drop(id: string): void {
+    const ws = this.#workspaces.get(id);
+    this.#workspaces.delete(id);
+    try {
+      ws?.store.close();
+    } catch {
+      // already closed
+    }
+  }
+
+  #fresh(id: string, now: number): Workspace {
+    const policyText = this.#options.initialPolicyText();
+    const store = new SqliteStore(':memory:');
+    return {
+      id,
+      createdAt: now,
+      lastSeen: now,
+      store,
+      engine: new PolicyEngine({ policy: loadPolicyText(policyText), store }),
+      policyText,
+      scanSession: new ScanSession(),
+      cards: new Map(),
+      ops: 0,
+    };
+  }
+}

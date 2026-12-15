@@ -15,7 +15,10 @@
     "contracts:build": "cd contracts && forge build && cd .. && node scripts/export-reader.ts",
     "demo:simulation": "pnpm --filter @drawlet/demo simulation",
     "demo:grok": "pnpm --filter @drawlet/demo grok",
-    "bench": "pnpm --filter @drawlet/bench bench"
+    "bench": "pnpm --filter @drawlet/bench bench",
+    "web:dev": "pnpm --filter @drawlet/web dev",
+    "web:build": "pnpm --filter @drawlet/web build",
+    "web:start": "pnpm --filter @drawlet/web start"
   },
   "devDependencies": {
     "@types/node": "26.6.12",

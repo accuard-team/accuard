@@ -1,3 +1,6 @@
 # Public jwt.io example token ("John Doe", sub 1234567890). It is a deliberate safe sample in the
 # injection benchmark, not a credential.
 packages/bench/src/samples.ts:jwt:381
+# Same public jwt.io sample, used as the "benign JWT" example on the web app's Scan page.
+apps/web/src/lib/presets.ts:jwt:38
+apps/web/test/server/api.test.ts:jwt:32
