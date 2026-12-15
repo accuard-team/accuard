@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "agentId": "demo-agent",
+  "agentAddress": "0xa11ce00000000000000000000000000000000001",
+  "chainIds": [46630],
+  "mode": "enforce",
+  "undeterminedAmount": "block",
+  "tokens": [
+    {
+      "address": "native",
+      "symbol": "ETH",
+      "decimals": 18,
+      "maxPerTx": "50000000000000000",
+      "dailyCap": "200000000000000000",
+      "untrustedMaxPerTx": "0"
+    },
+    {
+      "address": "0x1111111111111111111111111111111111111111",
+      "symbol": "USDC",
+      "decimals": 6,
+      "maxPerTx": "100000000",
+      "dailyCap": "250000000",
+      "untrustedMaxPerTx": "10000000"
+    }
+  ],
+  "addressAllowlist": {
+    "enabled": true,
+    "addresses": [
+      {
+        "address": "0xa11ce00000000000000000000000000000000002",
+        "label": "Owner cold wallet"
+      }
+    ]
+  },
+  "contractAllowlist": {
+    "enabled": true,
+    "contracts": [
+      {
+        "address": "0x3333333333333333333333333333333333333333",
+        "label": "DEX router"
+      }
+    ]
+  },
+  "noUnlimitedApprove": {
+    "enabled": true
+  },
+  "rateLimit": {
+    "enabled": true,
+    "maxPerMinute": 10
+  },
+  "newAddressDelay": {
+    "enabled": true,
+    "delaySeconds": 3600
+  },
+  "provenance": {
+    "enabled": true,
+    "taintWindowSeconds": 604800
+  },
+  "simulation": {
+    "enabled": true,
+    "onFailure": "block",
+    "maxLossPercent": 20,
+    "unknownCallees": "needs_approval",
+    "allowedCallees": [],
+    "resolvesUndetermined": true
+  },
+  "scanner": {
+    "enabled": true,
+    "holdSeconds": 600,
+    "holdOn": "malicious",
+    "action": "needs_approval"
+  }
+}
