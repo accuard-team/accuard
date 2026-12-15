@@ -24,5 +24,29 @@ pnpm --filter @accuard/site build   # writes apps/site/out, ready for any static
 - Each section fills one screen. The replay sticks for four on wide screens.
 - With reduced motion, on phones and without JavaScript, the page reads top to bottom with
   nothing hidden.
-- `NEXT_PUBLIC_WAITLIST_URL` sets where "Get early access" goes. Unset, it goes to the GitHub
-  organisation.
+
+## What a visitor can use
+
+- **The audit log** in the hero: click a row, or use the arrow keys, to open that decision.
+- **The replay**: scroll through it, and switch a defence off to see the verdict change.
+- **The scanner** (`components/Playground.tsx`): the real `@accuard/scanner`, running in the
+  browser on whatever the visitor pastes. Nothing is sent anywhere. The package is fetched only
+  when the section comes near the screen.
+- **Early access** (`components/AccessForm.tsx`): shown when `NEXT_PUBLIC_WAITLIST_ENDPOINT` is
+  set at build time to a URL that accepts a JSON POST of `{ email, building }` (Formspree, Basin,
+  Getform and similar). Unset, there is no form and the buttons read "Follow on GitHub".
+
+```sh
+NEXT_PUBLIC_WAITLIST_ENDPOINT=https://formspree.io/f/your-id pnpm --filter @accuard/site build
+```
+
+## Running the scanner in a browser
+
+The scanner uses two Node built-ins: `node:crypto` for SHA-256 and the global `Buffer` for Base64
+and hex. `next.config.ts` swaps both for the small stand-ins in `lib/shims` in the browser bundle
+only; the scanner package is not changed. That swap is done with webpack, which is why the scripts
+run `next dev --webpack` and `next build --webpack`.
+
+Shipping the playground publishes the scanner's code (its decoders and signals) to anyone who
+opens the page. Remove `<Playground />` from `app/page.tsx` before deploying if that should stay
+private.

@@ -1,5 +1,6 @@
 import { AuditFrame } from '@/components/AuditFrame';
-import { hero, links } from '@/lib/content';
+import { AccessLink } from '@/components/AccessLink';
+import { hero } from '@/lib/content';
 
 export function Hero() {
   const words = hero.title.split(' ');
@@ -24,9 +25,7 @@ export function Hero() {
             <a href="#replay" className="btn btn--primary">
               Watch the replay
             </a>
-            <a href={links.earlyAccess} className="btn btn--quiet" target="_blank" rel="noreferrer">
-              Get early access
-            </a>
+            <AccessLink className="btn btn--quiet" />
           </div>
           <p className="hero__fact" data-up style={{ ['--i' as string]: 2 }}>
             {hero.fact}

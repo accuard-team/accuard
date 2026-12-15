@@ -12,9 +12,19 @@ export type Verdict = 'allow' | 'needs_approval' | 'block';
 export const links = {
   org: 'https://github.com/accuard',
   security: 'https://github.com/accuard/.github/blob/main/SECURITY.md',
-  /** Set NEXT_PUBLIC_WAITLIST_URL at build time to send the button to a waitlist form. */
-  earlyAccess: process.env.NEXT_PUBLIC_WAITLIST_URL || 'https://github.com/accuard',
 };
+
+/**
+ * Early access. Set NEXT_PUBLIC_WAITLIST_ENDPOINT at build time to a URL that accepts a JSON
+ * POST of { email, building } (Formspree, Basin, Getform and similar all do). With it set, every
+ * "Get early access" button leads to the form in the closing section. Without it there is
+ * nowhere to send a request, so the buttons say what they really do: open the GitHub
+ * organisation.
+ */
+const endpoint = process.env.NEXT_PUBLIC_WAITLIST_ENDPOINT || '';
+export const access = endpoint
+  ? { open: true as const, endpoint, href: '#access', label: 'Get early access', external: false }
+  : { open: false as const, endpoint, href: links.org, label: 'Follow on GitHub', external: true };
 
 export const verdictLabel: Record<Verdict, string> = {
   allow: 'Allow',

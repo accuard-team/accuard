@@ -26,6 +26,9 @@ importers:
 
   apps/site:
     dependencies:
+      '@accuard/scanner':
+        specifier: workspace:*
+        version: link:../../packages/scanner
       '@gsap/react':
         specifier: 2.1.2
         version: 2.1.2(gsap@3.15.1)(react@19.3.1)

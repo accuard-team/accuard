@@ -1,37 +1,97 @@
-import { brand, links } from '@/lib/content';
+'use client';
+
+import { useEffect, useState } from 'react';
+import { AccessLink } from '@/components/AccessLink';
+import { brand } from '@/lib/content';
 
 const nav = [
-  { href: '#replay', label: 'Replay' },
-  { href: '#checks', label: 'Checks' },
-  { href: '#approval', label: 'Approval' },
-  { href: '#status', label: 'Status' },
+  { id: 'replay', label: 'Replay' },
+  { id: 'scanner', label: 'Scanner' },
+  { id: 'checks', label: 'Checks' },
+  { id: 'approval', label: 'Approval' },
+  { id: 'status', label: 'Status' },
 ];
 
 export function Nav() {
+  const [open, setOpen] = useState(false);
+  const [current, setCurrent] = useState('');
+
+  // Mark the section being read.
+  useEffect(() => {
+    const els = nav.flatMap((n) => document.getElementById(n.id) ?? []);
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) if (e.isIntersecting) setCurrent(e.target.id);
+      },
+      { rootMargin: '-45% 0px -50% 0px' },
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
+
+  // The phone menu: Escape closes it, the page behind does not scroll, and it never stays
+  // open on a wide screen.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    const wide = matchMedia('(min-width: 860px)');
+    const onWide = () => wide.matches && setOpen(false);
+    document.addEventListener('keydown', onKey);
+    wide.addEventListener('change', onWide);
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      wide.removeEventListener('change', onWide);
+      document.body.style.overflow = '';
+    };
+  }, [open]);
+
+  const items = (
+    <>
+      {nav.map((n) => (
+        <li key={n.id}>
+          <a
+            href={`#${n.id}`}
+            aria-current={current === n.id ? 'true' : undefined}
+            onClick={() => setOpen(false)}
+          >
+            {n.label}
+          </a>
+        </li>
+      ))}
+    </>
+  );
+
   return (
     <header className="nav">
       <div className="wrap nav__in">
-        <a href="#top" className="nav__logo">
+        <a href="#top" className="nav__logo" onClick={() => setOpen(false)}>
           <Mark />
           {brand.name}
         </a>
         <nav aria-label="Main">
-          <ul className="nav__links">
-            {nav.map((n) => (
-              <li key={n.href}>
-                <a href={n.href}>{n.label}</a>
-              </li>
-            ))}
-          </ul>
+          <ul className="nav__links">{items}</ul>
         </nav>
-        <a
-          href={links.earlyAccess}
-          className="btn btn--primary btn--sm"
-          target="_blank"
-          rel="noreferrer"
-        >
-          Get early access
-        </a>
+        <div className="nav__actions">
+          <AccessLink className="btn btn--primary btn--sm nav__cta" />
+          <button
+            type="button"
+            className="nav__toggle"
+            aria-expanded={open}
+            aria-controls="menu"
+            onClick={() => setOpen((o) => !o)}
+          >
+            {open ? 'Close' : 'Menu'}
+          </button>
+        </div>
+      </div>
+      <div id="menu" className="menu" hidden={!open}>
+        <nav aria-label="Menu" className="wrap">
+          <ul className="menu__links">{items}</ul>
+          <span onClick={() => setOpen(false)}>
+            <AccessLink className="btn btn--primary btn--xl menu__cta" />
+          </span>
+        </nav>
       </div>
     </header>
   );

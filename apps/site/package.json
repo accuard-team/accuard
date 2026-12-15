@@ -4,12 +4,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "dev": "next dev --webpack",
+    "build": "next build --webpack",
     "start": "npx serve out",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@accuard/scanner": "workspace:*",
     "@gsap/react": "2.1.2",
     "gsap": "3.15.1",
     "next": "16.5.1",

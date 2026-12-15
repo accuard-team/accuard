@@ -1,7 +1,9 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { brand, links } from '@/lib/content';
+import { AccessForm } from '@/components/AccessForm';
+import { AccessLink } from '@/components/AccessLink';
+import { access, brand, links } from '@/lib/content';
 
 type Fx = {
   mount: (
@@ -51,16 +53,12 @@ export function Closing() {
         <p className="lead" style={{ marginTop: 20 }}>
           Building an agent that holds a wallet on Robinhood Chain? Try {brand.name} against it
           before launch.
+          {access.open
+            ? ''
+            : ' Early-access requests are not open yet; follow the build on GitHub.'}
         </p>
-        <div className="closing__actions">
-          <a
-            href={links.earlyAccess}
-            className="btn btn--primary btn--xl"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Get early access
-          </a>
+        <div id="access" className="closing__actions">
+          {access.open ? <AccessForm /> : <AccessLink className="btn btn--primary btn--xl" />}
         </div>
       </div>
       <div className="wrap">

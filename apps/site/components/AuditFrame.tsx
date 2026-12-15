@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState, type KeyboardEvent } from 'react';
 import { Verdict } from '@/components/Verdict';
 import { auditLog, auditLogMeta } from '@/lib/content';
 
@@ -12,6 +12,27 @@ export function AuditFrame() {
   const [openId, setOpenId] = useState('lie');
   const [played, setPlayed] = useState(false);
   const entry = auditLog.find((e) => e.id === openId) ?? auditLog[0]!;
+  const list = useRef<HTMLDivElement>(null);
+
+  // A listbox: arrows, Home and End move the selection, and the row follows the focus.
+  function onKeyDown(e: KeyboardEvent<HTMLDivElement>) {
+    const at = auditLog.findIndex((x) => x.id === entry.id);
+    const to =
+      e.key === 'ArrowDown'
+        ? Math.min(auditLog.length - 1, at + 1)
+        : e.key === 'ArrowUp'
+          ? Math.max(0, at - 1)
+          : e.key === 'Home'
+            ? 0
+            : e.key === 'End'
+              ? auditLog.length - 1
+              : -1;
+    if (to < 0) return;
+    e.preventDefault();
+    setOpenId(auditLog[to]!.id);
+    setPlayed(true);
+    list.current?.querySelectorAll<HTMLButtonElement>('.log__row')[to]?.focus();
+  }
 
   return (
     <div className="frame" data-ui>
@@ -22,13 +43,14 @@ export function AuditFrame() {
         <Verdict v="allow" label={auditLogMeta} />
       </div>
       <div className="frame__body">
-        <div className="log" role="listbox" aria-label="Decisions">
+        <div ref={list} className="log" role="listbox" aria-label="Decisions" onKeyDown={onKeyDown}>
           {auditLog.map((e) => (
             <button
               key={e.id}
               type="button"
               role="option"
               aria-selected={e.id === entry.id}
+              tabIndex={e.id === entry.id ? 0 : -1}
               className="log__row"
               onClick={() => {
                 setOpenId(e.id);

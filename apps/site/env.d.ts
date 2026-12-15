@@ -3,7 +3,7 @@ declare module '*.css';
 
 declare namespace NodeJS {
   interface ProcessEnv {
-    /** Where "Get early access" goes. Unset: the button points at the GitHub organisation. */
-    readonly NEXT_PUBLIC_WAITLIST_URL?: string;
+    /** URL that accepts the early-access form as a JSON POST. Unset: no form is shown. */
+    readonly NEXT_PUBLIC_WAITLIST_ENDPOINT?: string;
   }
 }
