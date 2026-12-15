@@ -1,0 +1,4 @@
+cache/
+out/
+# Third-party Solidity sources, fetched by install-libs.sh at pinned versions
+lib/

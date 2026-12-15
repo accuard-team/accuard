@@ -1,0 +1,11 @@
+node_modules/
+dist/
+*.db
+*.db-wal
+*.db-shm
+.env
+.env.*
+keys/
+policy.json
+!policy.example.json
+.DS_Store

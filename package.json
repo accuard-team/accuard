@@ -1,0 +1,27 @@
+{
+  "name": "accuard",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.23.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "pnpm -r test",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "demo:policy": "pnpm --filter @accuard/demo policy",
+    "contracts:build": "cd contracts && forge build && cd .. && node scripts/export-reader.ts",
+    "demo:simulation": "pnpm --filter @accuard/demo simulation",
+    "demo:grok": "pnpm --filter @accuard/demo grok",
+    "bench": "pnpm --filter @accuard/bench bench"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "eslint": "10.17.0",
+    "prettier": "3.10.3",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.75.0"
+  }
+}
