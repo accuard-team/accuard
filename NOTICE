@@ -6,3 +6,6 @@ A licence will be chosen before any part of it is published.
 
 Third-party Solidity libraries fetched into contracts/lib by contracts/install-libs.sh are not
 part of this repository and keep their own licences (MIT, Apache-2.0 and LGPL-3.0).
+
+apps/site/public/assets/effects (fx.js and line-engraving/effect.js) is copied unchanged from
+tasteskill by Leonxlnx and keeps its MIT licence, included in that folder.

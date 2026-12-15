@@ -12,6 +12,7 @@ export default tseslint.config(
       'apps/site/.next/**',
       'apps/site/out/**',
       'apps/site/next-env.d.ts',
+      'apps/site/public/assets/**',
     ],
   },
   ...tseslint.configs.recommended,

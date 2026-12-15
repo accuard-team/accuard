@@ -11,7 +11,7 @@ if (typeof window !== 'undefined') {
 
 /** Motion runs only when the person has not asked for less of it. */
 export const MOTION_OK = '(prefers-reduced-motion: no-preference)';
-export const DESKTOP_MOTION = `(min-width: 1024px) and ${MOTION_OK}`;
-export const MOBILE_MOTION = `(max-width: 1023.98px) and ${MOTION_OK}`;
+/** The replay sticks only where there is room for it. */
+export const REPLAY_LIVE = `(min-width: 1024px) and (min-height: 700px) and ${MOTION_OK}`;
 
 export { gsap, ScrollTrigger, useGSAP };

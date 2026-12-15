@@ -1,32 +1,31 @@
-import { ApprovalCardSection } from '@/components/sections/ApprovalCard';
-import { Closing, SiteFooter } from '@/components/sections/Closing';
-import { Hero } from '@/components/sections/Hero';
-import { HowItWorks } from '@/components/sections/HowItWorks';
-import { ReplaySection } from '@/components/sections/replay/ReplaySection';
-import { SiteHeader } from '@/components/sections/SiteHeader';
-import { Status } from '@/components/sections/Status';
-import { Verdicts } from '@/components/sections/Verdicts';
+import { Approval } from '@/components/Approval';
+import { Checks } from '@/components/Checks';
+import { Closing } from '@/components/Closing';
+import { Hero } from '@/components/Hero';
+import { Nav } from '@/components/Nav';
+import { Replay } from '@/components/Replay';
+import { Statement } from '@/components/Statement';
+import { Status } from '@/components/Status';
 
 export default function Home() {
   return (
     <>
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-chalk focus:px-4 focus:py-2 focus:text-ink"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded focus:bg-chalk focus:px-4 focus:py-2 focus:text-night"
       >
         Skip to content
       </a>
-      <SiteHeader />
+      <Nav />
       <main id="main">
         <Hero />
-        <ReplaySection />
-        <HowItWorks />
-        <ApprovalCardSection />
-        <Verdicts />
+        <Replay />
+        <Statement />
+        <Checks />
+        <Approval />
         <Status />
-        <Closing />
       </main>
-      <SiteFooter />
+      <Closing />
     </>
   );
 }

@@ -73,6 +73,9 @@ jobs:
       - name: Test
         run: pnpm test
 
+      - name: Site builds
+        run: pnpm --filter @accuard/site build
+
       - name: Simulator tests must run, not skip
         working-directory: packages/simulator
         run: |

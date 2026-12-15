@@ -7,3 +7,4 @@ contracts/out
 .claude
 apps/site/.next
 apps/site/out
+apps/site/public/assets

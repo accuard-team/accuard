@@ -1,53 +1,36 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
-import { Bricolage_Grotesque, IBM_Plex_Mono, Instrument_Sans } from 'next/font/google';
+import { Chivo_Mono, Host_Grotesk } from 'next/font/google';
+import { brand } from '@/lib/content';
 import './globals.css';
 
-const bricolage = Bricolage_Grotesque({
+// One family does the talking; the mono is only for real data (addresses, calldata, Morse).
+const host = Host_Grotesk({ subsets: ['latin'], variable: '--font-host', display: 'swap' });
+const chivoMono = Chivo_Mono({
   subsets: ['latin'],
-  variable: '--font-bricolage',
-  axes: ['opsz', 'wdth'],
+  variable: '--font-chivo-mono',
   display: 'swap',
 });
 
-const instrument = Instrument_Sans({
-  subsets: ['latin'],
-  variable: '--font-instrument',
-  display: 'swap',
-});
-
-const plexMono = IBM_Plex_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500'],
-  variable: '--font-plex-mono',
-  display: 'swap',
-});
+const description =
+  'A firewall between an AI agent and its wallet. Every transaction is checked against your policy and traced to where its recipient came from, before anything is signed.';
 
 export const metadata: Metadata = {
-  title: 'Accuard: a firewall between an AI agent and its wallet',
-  description:
-    'Accuard checks every transaction an AI agent wants to send against the owner’s policy, traces where its recipient came from, and answers allow, needs approval or block before anything is signed.',
+  title: `${brand.name}: a firewall for AI agents that hold wallets`,
+  description,
+  openGraph: { title: `${brand.name}: a firewall for AI agents that hold wallets`, description },
+  other: { 'page-type': 'software', 'site-kind': 'software' },
 };
 
 export const viewport: Viewport = {
-  themeColor: '#14202b',
+  themeColor: '#0b1411',
   width: 'device-width',
   initialScale: 1,
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html
-      lang="en"
-      suppressHydrationWarning
-      className={`${bricolage.variable} ${instrument.variable} ${plexMono.variable}`}
-    >
-      <head>
-        {/* Marks that JS runs, so the hero can start hidden without hiding it from no-JS visitors. */}
-        <script
-          dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }}
-        />
-      </head>
+    <html lang="en" data-type="software" className={`${host.variable} ${chivoMono.variable}`}>
       <body className="antialiased">{children}</body>
     </html>
   );
