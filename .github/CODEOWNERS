@@ -1,0 +1,11 @@
+# Every change needs a review from the owner. The paths below are the security-critical ones,
+# listed separately so a future team can be given narrower ownership without loosening these.
+*                                 @useaccuard
+
+/packages/policy/                 @useaccuard
+/packages/provenance/             @useaccuard
+/packages/simulator/              @useaccuard
+/contracts/                       @useaccuard
+/.github/                         @useaccuard
+/pnpm-workspace.yaml              @useaccuard
+/pnpm-lock.yaml                   @useaccuard
