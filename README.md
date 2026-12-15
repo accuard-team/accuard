@@ -129,6 +129,7 @@ Will happen:  Wallet LOSES 499 USDC (to 0xbad…)
 | [`@accuard/bench`](packages/bench)           | 50 attacks and 50 hard safe texts; fails if targets are missed                  | 4     |
 | [`demo`](demo)                               | Attack replays: policy, simulation, the Grok drain                              | —     |
 | [`contracts`](contracts)                     | Test contracts (malicious vault, router, airdrop) and the balance reader        | 3     |
+| [`apps/web`](apps/web)                       | Web app: scan text, check transactions, approvals, audit log, benchmark         | —     |
 
 ## Roadmap
 
@@ -174,10 +175,28 @@ pnpm demo:policy              # ten attacks against the policy engine
 pnpm demo:simulation          # malicious contracts on a local chain, with and without simulation
 pnpm demo:grok                # the Grok/Bankrbot drain: no firewall, scanner only, provenance only
 pnpm bench                    # the 50 + 50 injection benchmark
+
+pnpm web:dev                  # the web app on http://localhost:3000 (see "Web app" below)
 ```
 
 Copy `packages/policy/policy.example.json` to `policy.json` and edit it. `policy.json`, the
 SQLite database and `.env` files are ignored by git.
+
+### Web app
+
+[`apps/web`](apps/web) lets people use the engine in a browser: scan untrusted text and see
+every decoded layer, check a transaction against an editable policy, approve or reject held
+transactions, verify the audit log's hash chain, and run the benchmark. Each browser gets a
+private, temporary workspace in server memory (its own engine, in-memory database and scanner
+session). All engine work runs on the server. The site never holds keys and never signs or sends
+anything. Simulation on a private testnet fork is off unless `ACCUARD_WEB_SIMULATION=1` and anvil
+is installed.
+
+```bash
+pnpm web:build && pnpm web:start
+```
+
+Pages, environment variables, the security model and limits: [`apps/web/README.md`](apps/web/README.md).
 
 ### Networks
 
@@ -192,6 +211,8 @@ must only ever talk to a private fork, never to a public node directly.
 ## Repository layout
 
 ```text
+apps/
+  web/           web app (Next.js): scanner, transaction check, approvals, audit log, benchmark
 packages/
   policy/        policy engine, rules (src/rules), store and audit log
   provenance/    trust labels and address extraction

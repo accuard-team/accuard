@@ -15,7 +15,10 @@
     "contracts:build": "cd contracts && forge build && cd .. && node scripts/export-reader.ts",
     "demo:simulation": "pnpm --filter @accuard/demo simulation",
     "demo:grok": "pnpm --filter @accuard/demo grok",
-    "bench": "pnpm --filter @accuard/bench bench"
+    "bench": "pnpm --filter @accuard/bench bench",
+    "web:dev": "pnpm --filter @accuard/web dev",
+    "web:build": "pnpm --filter @accuard/web build",
+    "web:start": "pnpm --filter @accuard/web start"
   },
   "devDependencies": {
     "@types/node": "26.6.12",
