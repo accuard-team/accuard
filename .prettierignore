@@ -5,3 +5,5 @@ contracts/lib
 contracts/cache
 contracts/out
 .claude
+apps/site/.next
+apps/site/out

@@ -1,0 +1,139 @@
+@import 'tailwindcss';
+
+/*
+ * Accuard tokens. Colour carries meaning: allow, hold (needs_approval) and block are the only
+ * accents, and they appear only where a verdict or a risk is being shown.
+ * Contrast (WCAG): chalk 13.5:1, dim 7.0:1, allow 6.7:1, hold 7.6:1, block 5.4:1 on ink.
+ */
+@theme {
+  --color-ink: #14202b;
+  --color-plate: #1f2e3b;
+  --color-plate-2: #283a49;
+  --color-line: #3a5062;
+  --color-chalk: #e4e9ee;
+  --color-dim: #9aabba;
+  --color-allow: #4cb88a;
+  --color-hold: #e9a23b;
+  --color-block: #ef6a62;
+
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, 'SFMono-Regular', monospace;
+
+  /* Type scale: a 1.25 ratio from a 17px body. */
+  --text-body: 1.0625rem;
+  --text-lead: 1.3125rem;
+  --text-h3: 1.625rem;
+  --text-h2: clamp(2rem, 1.4rem + 2.4vw, 3.25rem);
+  --text-h1: clamp(2.5rem, 1.5rem + 4.6vw, 5.25rem);
+
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background: var(--color-ink);
+    color: var(--color-chalk);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: 1.6;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background: var(--color-hold);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-chalk);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Hero intro: rows start hidden only when JS runs and motion is allowed. If the script never
+   runs its timeline, a CSS fallback reveals them after 2.5s. */
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-intent-row],
+  .js [data-intent-verdict] {
+    opacity: 0;
+    animation: reveal-fallback 0s 2.5s forwards;
+  }
+}
+@keyframes reveal-fallback {
+  to {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
+/* Replay, scroll-driven mode (set by useReplayScroll on wide screens only). All five steps sit
+   in the same grid cell and the timeline hands over between them. */
+[data-pin]:has([data-replay][data-mode='scrub']) [data-rail] {
+  display: flex;
+}
+[data-replay][data-mode='scrub'] {
+  display: grid;
+  min-height: calc(100svh - 12rem);
+  align-content: center;
+}
+[data-replay][data-mode='scrub'] > li {
+  grid-area: 1 / 1;
+  margin: 0 !important;
+}
+
+@layer components {
+  /* A readable measure for prose: under 70 characters. */
+  .measure {
+    max-width: 62ch;
+  }
+
+  .wrap {
+    width: 100%;
+    max-width: 72rem;
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
+
+  @media (min-width: 640px) {
+    .wrap {
+      padding-inline: 2rem;
+    }
+  }
+}

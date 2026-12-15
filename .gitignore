@@ -12,3 +12,9 @@ policy.json
 
 # Claude Code local state (worktrees, settings)
 .claude/
+
+# Next.js site build output
+apps/site/.next/
+apps/site/out/
+apps/site/next-env.d.ts
+*.tsbuildinfo
