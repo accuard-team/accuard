@@ -1,0 +1,21 @@
+{
+  "name": "@drawlet/bench",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "bench": "node src/run.ts",
+    "test": "node --test \"test/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@drawlet/scanner": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "typescript": "6.0.3"
+  }
+}

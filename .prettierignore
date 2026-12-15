@@ -1,0 +1,7 @@
+node_modules
+pnpm-lock.yaml
+# Third-party and generated files: never reformat them.
+contracts/lib
+contracts/cache
+contracts/out
+.claude

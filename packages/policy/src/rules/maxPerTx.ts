@@ -1,0 +1,25 @@
+import { totalsByToken } from '../analyze.ts';
+import type { Finding, Rule } from './types.ts';
+import { block } from './types.ts';
+
+/** One transaction may not move or approve more than the per-transaction limit of each token. */
+export const maxPerTx: Rule = {
+  name: 'maxPerTx',
+  evaluate({ analysis, tokenConfig }) {
+    const findings: Finding[] = [];
+    for (const [token, amount] of totalsByToken(analysis.exposures)) {
+      const config = tokenConfig(token);
+      if (!config) {
+        findings.push(block('NO_LIMIT_CONFIGURED', `No spending limit is set for ${token}.`));
+      } else if (amount > config.maxPerTx) {
+        findings.push(
+          block(
+            'OVER_MAX_PER_TX',
+            `${amount} ${config.symbol} (base units) is over the per-transaction limit of ${config.maxPerTx}.`,
+          ),
+        );
+      }
+    }
+    return findings;
+  },
+};
