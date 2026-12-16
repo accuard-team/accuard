@@ -28,20 +28,19 @@ export function WorkspaceBar({ idleMinutes }: { idleMinutes: number }) {
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-600 dark:text-slate-400">
-      <p>
-        Your workspace is private to this browser and temporary: it lives in server memory and is
-        deleted after {idleMinutes} minutes without use.
-      </p>
-      <button
-        type="button"
-        onClick={reset}
-        disabled={busy}
-        className="rounded-md border border-slate-300 px-2.5 py-1 font-medium text-slate-800 hover:bg-slate-100 disabled:opacity-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
-      >
-        {busy ? 'Resetting…' : 'Reset workspace'}
-      </button>
-      <span role="status">{message}</span>
+    <div className="ws" data-ground="night">
+      <div className="wrap ws__in">
+        <p>
+          Your workspace is private to this browser and temporary: it lives in server memory and is
+          deleted after {idleMinutes} minutes without use.
+        </p>
+        <button type="button" onClick={reset} disabled={busy} className="btn btn--quiet btn--sm">
+          {busy ? 'Resetting…' : 'Reset workspace'}
+        </button>
+        <span role="status" className="bad">
+          {message}
+        </span>
+      </div>
     </div>
   );
 }

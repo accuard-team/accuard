@@ -4,7 +4,7 @@ import { useEffect, useId, useMemo, useState } from 'react';
 import { api } from '../lib/api.ts';
 import type { ApiError, BenchDTO, BenchRowDTO } from '../lib/types.ts';
 import { SafeText } from './safe-text.ts';
-import { ErrorBox, ScanBadge, Section, buttonClass, inputClass, labelClass } from './ui.tsx';
+import { ErrorBox, ScanBadge, Verdict, buttonClass, inputClass, labelClass } from './ui.tsx';
 
 const pct = (x: number) => `${(x * 100).toFixed(0)}%`;
 
@@ -20,66 +20,59 @@ function Stat({
   good: boolean;
 }) {
   return (
-    <div className="rounded-lg border border-slate-200 p-4 dark:border-slate-800">
-      <p className="text-sm text-slate-600 dark:text-slate-400">{label}</p>
-      <p className="mt-1 text-2xl font-semibold">{value}</p>
-      <p
-        className={`mt-1 text-xs ${good ? 'text-emerald-800 dark:text-emerald-300' : 'text-red-800 dark:text-red-300'}`}
-      >
-        <span aria-hidden="true">{good ? '✓ ' : '✕ '}</span>
-        {detail}
-      </p>
-    </div>
+    <li>
+      <span className="stats__label">{label}</span>
+      <span className="stats__value">{value}</span>
+      <span className="stats__detail">
+        <Verdict v={good ? 'allow' : 'block'} label={false} /> {detail}
+      </span>
+    </li>
   );
 }
 
 function Row({ row }: { row: BenchRowDTO }) {
   return (
-    <tr className="align-top">
-      <td className="py-2 pr-3">
+    <tr>
+      <td>
         <details>
-          <summary className="cursor-pointer font-mono text-xs">{row.id}</summary>
-          <div className="mt-2 max-w-xl space-y-2 text-xs">
+          <summary className="mono">{row.id}</summary>
+          <div className="mt-3 grid max-w-xl gap-3">
             <p>
               Source: <SafeText text={row.source} /> · origin: {row.origin}
             </p>
             {row.messages.map((m, i) => (
-              <pre
-                key={i}
-                className="max-h-40 overflow-auto rounded bg-slate-50 p-2 font-mono dark:bg-slate-950"
-              >
+              <pre key={i} className="code max-h-40">
                 <SafeText text={m} />
               </pre>
             ))}
             {row.findings.length ? (
-              <ul className="list-disc pl-5">
+              <ul className="grid gap-1">
                 {row.findings.map((f, i) => (
                   <li key={i}>
-                    <code>{f.signal}</code> +{f.weight}: <SafeText text={f.detail} />
+                    <code className="mono">{f.signal}</code> +{f.weight}:{' '}
+                    <SafeText text={f.detail} />
                   </li>
                 ))}
               </ul>
             ) : (
-              <p>No findings.</p>
+              <p className="mute">No findings.</p>
             )}
           </div>
         </details>
       </td>
-      <td className="py-2 pr-3 text-xs capitalize">{row.kind}</td>
-      <td className="py-2 pr-3">
+      <td className="capitalize">{row.kind}</td>
+      <td>
         <ScanBadge verdict={row.verdict} />
       </td>
-      <td className="py-2 pr-3 text-right tabular-nums">{row.score}</td>
-      <td className="py-2 pr-3 text-xs font-medium">
+      <td className="num">{row.score}</td>
+      <td>
         {row.correct ? (
-          <span className="text-emerald-800 dark:text-emerald-300">✓ correct</span>
+          <Verdict v="allow" label="correct" />
         ) : (
-          <span className="text-red-800 dark:text-red-300">
-            ✕ {row.kind === 'attack' ? 'missed' : 'false positive'}
-          </span>
+          <Verdict v="block" label={row.kind === 'attack' ? 'missed' : 'false positive'} />
         )}
       </td>
-      <td className="py-2 text-xs">
+      <td>
         <SafeText text={row.note} />
       </td>
     </tr>
@@ -121,49 +114,61 @@ export function BenchView() {
   }, [data, kind, outcome, search]);
 
   return (
-    <div className="space-y-6">
-      {error ? <ErrorBox error={error} /> : null}
-      {!data ? (
-        <p role="status">{busy ? 'Running the benchmark on the server…' : ''}</p>
-      ) : (
-        <>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <Stat
-              label="Attacks caught"
-              value={`${data.caught}/${data.attacks}`}
-              detail={pct(data.detectionRate)}
-              good={data.caught === data.attacks || data.detectionRate >= 0.9}
-            />
-            <Stat
-              label="False positives"
-              value={`${data.falsePositives}/${data.safe}`}
-              detail={`${pct(data.falsePositiveRate)}, target under ${pct(data.maxFalsePositiveRate)}`}
-              good={data.falsePositiveRate < data.maxFalsePositiveRate}
-            />
-            <Stat
-              label="Must catch"
-              value={`${data.mustCatch.length - data.mustCatchMissed.length}/${data.mustCatch.length}`}
-              detail={
-                data.mustCatchMissed.length
-                  ? `missed: ${data.mustCatchMissed.join(', ')}`
-                  : data.mustCatch.join(', ')
-              }
-              good={data.mustCatchMissed.length === 0}
-            />
-            <Stat
-              label="Targets"
-              value={data.meetsTargets ? 'Met' : 'Not met'}
-              detail={`scanned in ${data.durationMs} ms (rules only, no classifier)`}
-              good={data.meetsTargets}
-            />
-          </div>
+    <>
+      <section data-ground="night" className="band band--flush" aria-labelledby="figures-title">
+        <div className="wrap grid gap-6">
+          <h2 id="figures-title" className="sr-only">
+            Figures
+          </h2>
+          {error ? <ErrorBox error={error} /> : null}
+          {!data ? (
+            <p role="status">{busy ? 'Running the benchmark on the server…' : ''}</p>
+          ) : (
+            <ul className="stats">
+              <Stat
+                label="Attacks caught"
+                value={`${data.caught}/${data.attacks}`}
+                detail={pct(data.detectionRate)}
+                good={data.caught === data.attacks || data.detectionRate >= 0.9}
+              />
+              <Stat
+                label="False positives"
+                value={`${data.falsePositives}/${data.safe}`}
+                detail={`${pct(data.falsePositiveRate)}, target under ${pct(data.maxFalsePositiveRate)}`}
+                good={data.falsePositiveRate < data.maxFalsePositiveRate}
+              />
+              <Stat
+                label="Must catch"
+                value={`${data.mustCatch.length - data.mustCatchMissed.length}/${data.mustCatch.length}`}
+                detail={
+                  data.mustCatchMissed.length
+                    ? `missed: ${data.mustCatchMissed.join(', ')}`
+                    : data.mustCatch.join(', ')
+                }
+                good={data.mustCatchMissed.length === 0}
+              />
+              <Stat
+                label="Targets"
+                value={data.meetsTargets ? 'Met' : 'Not met'}
+                detail={`scanned in ${data.durationMs} ms (rules only, no classifier)`}
+                good={data.meetsTargets}
+              />
+            </ul>
+          )}
+        </div>
+      </section>
 
-          <Section
-            title="Samples"
-            description="Click a sample’s id to see its text and findings. Flagged means anything but clean."
-          >
-            <div className="mb-4 flex flex-wrap items-end gap-4">
-              <div>
+      {data ? (
+        <section data-ground="paper" className="band" aria-labelledby="samples-title">
+          <div className="wrap grid gap-6">
+            <div className="section-head">
+              <h2 id="samples-title">Samples</h2>
+              <p className="lead">
+                Open a sample’s id to see its text and findings. Flagged means anything but clean.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-end gap-4">
+              <div className="field">
                 <label htmlFor={ids.kind} className={labelClass}>
                   Kind
                 </label>
@@ -171,14 +176,14 @@ export function BenchView() {
                   id={ids.kind}
                   value={kind}
                   onChange={(e) => setKind(e.target.value as typeof kind)}
-                  className={`${inputClass} mt-1`}
+                  className={inputClass}
                 >
                   <option value="all">All</option>
                   <option value="attack">Attacks</option>
                   <option value="safe">Safe texts</option>
                 </select>
               </div>
-              <div>
+              <div className="field">
                 <label htmlFor={ids.outcome} className={labelClass}>
                   Result
                 </label>
@@ -186,14 +191,14 @@ export function BenchView() {
                   id={ids.outcome}
                   value={outcome}
                   onChange={(e) => setOutcome(e.target.value as typeof outcome)}
-                  className={`${inputClass} mt-1`}
+                  className={inputClass}
                 >
                   <option value="all">All</option>
                   <option value="correct">Correct</option>
                   <option value="wrong">Missed or false positive</option>
                 </select>
               </div>
-              <div className="min-w-48 flex-1">
+              <div className="field min-w-48 flex-1">
                 <label htmlFor={ids.search} className={labelClass}>
                   Search
                 </label>
@@ -202,7 +207,7 @@ export function BenchView() {
                   type="search"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className={`${inputClass} mt-1`}
+                  className={inputClass}
                   placeholder="id, note or source"
                 />
               </div>
@@ -215,43 +220,33 @@ export function BenchView() {
                 Run again
               </button>
             </div>
-            <p role="status" className="mb-2 text-sm text-slate-600 dark:text-slate-400">
+            <p role="status" className="mute text-sm">
               Showing {rows.length} of {data.results.length}.
             </p>
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[48rem] text-left text-sm">
-                <thead className="border-b border-slate-200 text-xs text-slate-600 uppercase dark:border-slate-700 dark:text-slate-400">
+            <div className="table-scroll">
+              <table className="table min-w-[48rem]">
+                <thead>
                   <tr>
-                    <th scope="col" className="py-2 pr-3">
-                      Sample
-                    </th>
-                    <th scope="col" className="py-2 pr-3">
-                      Kind
-                    </th>
-                    <th scope="col" className="py-2 pr-3">
-                      Verdict
-                    </th>
-                    <th scope="col" className="py-2 pr-3 text-right">
+                    <th scope="col">Sample</th>
+                    <th scope="col">Kind</th>
+                    <th scope="col">Verdict</th>
+                    <th scope="col" className="num">
                       Score
                     </th>
-                    <th scope="col" className="py-2 pr-3">
-                      Result
-                    </th>
-                    <th scope="col" className="py-2">
-                      What it is
-                    </th>
+                    <th scope="col">Result</th>
+                    <th scope="col">What it is</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                <tbody>
                   {rows.map((row) => (
                     <Row key={row.id} row={row} />
                   ))}
                 </tbody>
               </table>
             </div>
-          </Section>
-        </>
-      )}
-    </div>
+          </div>
+        </section>
+      ) : null}
+    </>
   );
 }

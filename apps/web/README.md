@@ -46,6 +46,7 @@ Node 24 or newer. Nothing else is needed unless you turn simulation on. The scri
 | `DRAWLET_WEB_MAX_SESSIONS`         | `200`                                     | Most workspaces in memory; the least recently used is dropped first.                                                                                                      |
 | `DRAWLET_WEB_TRUST_PROXY`          | unset                                     | `1` when the app runs behind a reverse proxy you control: the last `X-Forwarded-For` entry becomes the client address for rate limits. Never set it without a proxy.      |
 | `DRAWLET_WEB_COOKIE_SECURE`        | on in production                          | `0` forces a plain cookie (only for production builds served over plain HTTP on a private network); `1` forces `Secure` in development.                                   |
+| `DRAWLET_WEB_SITE_URL`             | `http://127.0.0.1:4317/`                  | Where the "Website" link in the header goes: the marketing site's home page. Must be `http` or `https`.                                                                   |
 | `PORT`                             | `3000`                                    | Port for `next start` / `next dev`.                                                                                                                                       |
 
 ## How it is built

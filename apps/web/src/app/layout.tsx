@@ -1,12 +1,27 @@
-import type { Metadata } from 'next';
-import Link from 'next/link';
+import type { Metadata, Viewport } from 'next';
+import localFont from 'next/font/local';
 import { connection } from 'next/server';
 import type { ReactNode } from 'react';
 import { BRAND, pageTitle } from '../brand.ts';
 import { Nav } from '../components/nav.tsx';
 import { WorkspaceBar } from '../components/workspace-bar.tsx';
-import { idleMinutes } from '../server/config.ts';
+import { idleMinutes, siteUrl } from '../server/config.ts';
 import './globals.css';
+
+// The site's two families, as files in this repository: nothing is fetched from another origin.
+// One family does the talking; the mono is only for real data (addresses, calldata, hashes).
+const host = localFont({
+  src: '../fonts/host-grotesk-latin.woff2',
+  weight: '300 800',
+  variable: '--font-host',
+  display: 'swap',
+});
+const chivoMono = localFont({
+  src: '../fonts/chivo-mono-latin.woff2',
+  weight: '100 900',
+  variable: '--font-chivo-mono',
+  display: 'swap',
+});
 
 export const metadata: Metadata = {
   title: { default: pageTitle(), template: `%s · ${BRAND.name}` },
@@ -15,50 +30,40 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
+export const viewport: Viewport = {
+  themeColor: '#0b1411',
+  width: 'device-width',
+  initialScale: 1,
+};
+
 export default async function RootLayout({ children }: { children: ReactNode }) {
   // Every page is rendered per request, so each gets its own CSP nonce (see proxy.ts).
   await connection();
   return (
-    <html lang="en">
-      <body className="flex min-h-screen flex-col">
-        <a
-          href="#main"
-          className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-white focus:px-3 focus:py-2 focus:text-slate-900"
-        >
+    <html lang="en" className={`${host.variable} ${chivoMono.variable}`}>
+      <body className="flex min-h-screen flex-col antialiased">
+        <a href="#main" className="skip sr-only focus:not-sr-only">
           Skip to content
         </a>
-        <header className="border-b border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900">
-          <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <Link href="/" className="group">
-                <span className="text-xl font-bold tracking-tight">{BRAND.name}</span>
-                <span className="ml-3 hidden text-sm text-slate-600 sm:inline dark:text-slate-400">
-                  {BRAND.tagline}
-                </span>
-              </Link>
-              <Nav />
-            </div>
-            <WorkspaceBar idleMinutes={idleMinutes()} />
-          </div>
-        </header>
-        <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
+        <Nav siteUrl={siteUrl(BRAND.siteUrl)} />
+        <main id="main" className="app">
+          <WorkspaceBar idleMinutes={idleMinutes()} />
           {children}
         </main>
-        <footer className="border-t border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900">
-          <div className="mx-auto max-w-6xl space-y-2 px-4 py-6 text-sm text-slate-600 dark:text-slate-400">
+        <footer className="foot" data-ground="night">
+          <div className="wrap foot__in">
             <p>
-              <strong className="text-slate-800 dark:text-slate-200">
+              <strong>
                 This site never holds private keys, never signs and never sends transactions.
               </strong>{' '}
               Everything here is a dry run against placeholder addresses. Pre-release software: do
               not rely on it to protect real funds.
             </p>
-            <p>
-              <a className="underline" href={BRAND.repoUrl}>
+            <p className="foot__links">
+              <a className="link" href={BRAND.repoUrl}>
                 Source code
-              </a>{' '}
-              ·{' '}
-              <a className="underline" href={BRAND.securityPolicyUrl}>
+              </a>
+              <a className="link" href={BRAND.securityPolicyUrl}>
                 Report a vulnerability
               </a>
             </p>
