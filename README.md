@@ -3,6 +3,9 @@
 **A firewall between an AI agent and its wallet, for Robinhood Chain.**
 
 [![CI](https://github.com/accuard-team/accuard/actions/workflows/ci.yml/badge.svg)](https://github.com/accuard-team/accuard/actions/workflows/ci.yml)
+[![npm @accuard/sdk](https://img.shields.io/npm/v/@accuard/sdk?logo=npm&label=%40accuard%2Fsdk&color=cb3837)](https://www.npmjs.com/package/@accuard/sdk)
+[![npm @accuard/mcp](https://img.shields.io/npm/v/@accuard/mcp?logo=npm&label=%40accuard%2Fmcp&color=cb3837)](https://www.npmjs.com/package/@accuard/mcp)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
 An AI agent that holds a wallet will sooner or later read something written by an attacker: a
 reply on X, a token's metadata, a README, a tool's output. Accuard sits between the agent and
@@ -11,10 +14,26 @@ traced back to where its recipient and amount came from, and run on a private fo
 before anything is signed. The answer is `allow`, `needs_approval` (a human decides) or
 `block`, with the reasons in plain words.
 
-> **Status: private, pre-release.** Phases 1–6 of the [build plan](docs/build-plan.md) are
-> built and tested: policy engine, provenance, simulation, the injection scanner, the stock-token
-> pack, and the SDK, HTTP API and MCP server. The packages are not on npm yet. There is no
+> **Status: pre-release.** Phases 1–6 of the [build plan](docs/build-plan.md) are built and
+> tested: policy engine, provenance, simulation, the injection scanner, the stock-token pack,
+> and the SDK, HTTP API and MCP server. The packages are on npm at version 0.1. There is no
 > approval app or on-chain guard yet. Do not protect real funds with it.
+
+## Packages
+
+```bash
+npm install @accuard/sdk viem      # the firewall in your agent
+npx -y @accuard/mcp --version      # the MCP server for Claude Code, Codex and Cursor
+```
+
+| Package                                      | npm                                                                                                                                                                                   | What it does                                                |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| [`@accuard/sdk`](packages/sdk)               | [![npm @accuard/sdk](https://img.shields.io/npm/v/@accuard/sdk?logo=npm&label=%40accuard%2Fsdk&color=cb3837)](https://www.npmjs.com/package/@accuard/sdk)                             | The firewall in your agent’s process: check, sign and send  |
+| [`@accuard/mcp`](packages/mcp)               | [![npm @accuard/mcp](https://img.shields.io/npm/v/@accuard/mcp?logo=npm&label=%40accuard%2Fmcp&color=cb3837)](https://www.npmjs.com/package/@accuard/mcp)                             | MCP server for Claude Code, Codex, Cursor and other clients |
+| [`@accuard/policy`](packages/policy)         | [![npm @accuard/policy](https://img.shields.io/npm/v/@accuard/policy?logo=npm&label=%40accuard%2Fpolicy&color=cb3837)](https://www.npmjs.com/package/@accuard/policy)                 | Policy file, rules, decisions and the hash-chained log      |
+| [`@accuard/scanner`](packages/scanner)       | [![npm @accuard/scanner](https://img.shields.io/npm/v/@accuard/scanner?logo=npm&label=%40accuard%2Fscanner&color=cb3837)](https://www.npmjs.com/package/@accuard/scanner)             | Finds prompt injections, including hidden encodings         |
+| [`@accuard/provenance`](packages/provenance) | [![npm @accuard/provenance](https://img.shields.io/npm/v/@accuard/provenance?logo=npm&label=%40accuard%2Fprovenance&color=cb3837)](https://www.npmjs.com/package/@accuard/provenance) | Tracks where every value came from                          |
+| [`@accuard/simulator`](packages/simulator)   | [![npm @accuard/simulator](https://img.shields.io/npm/v/@accuard/simulator?logo=npm&label=%40accuard%2Fsimulator&color=cb3837)](https://www.npmjs.com/package/@accuard/simulator)     | Runs a transaction on a private copy of the chain first     |
 
 ## Why this exists
 
@@ -636,8 +655,8 @@ be there. The agent key cannot approve anything; the server refuses an owner key
 **Local mode, check-only.** `ACCUARD_POLICY=./policy.json` runs the firewall in the MCP server
 with no wallet: scanning and checks work, nothing is ever signed.
 
-Until the packages are on npm, run it from a checkout: replace `npx -y @accuard/mcp` below with
-`node /path/to/accuard/packages/mcp/src/main.ts`.
+Each tool starts it with `npx -y @accuard/mcp`, which fetches it from
+[npm](https://www.npmjs.com/package/@accuard/mcp) the first time.
 
 ```bash
 # Claude Code
@@ -672,16 +691,17 @@ Cursor, in `.cursor/mcp.json` (Claude Desktop uses the same shape in its config 
 }
 ```
 
-Check it without a client: `node packages/mcp/scripts/list-tools.ts` starts the server over
-stdio, lists the tools and makes one check.
+Check it without a client: `npx -y @accuard/mcp --version` prints the version. From a
+checkout, `node packages/mcp/scripts/list-tools.ts` starts the server over stdio, lists the
+tools and makes one check.
 
 ### Installing the packages
 
 Each package builds to JavaScript with types (`pnpm build`), and ships only `dist`. Node 24 or
 later. `pnpm pack:check` packs them, installs the tarballs in a new project outside the
 repository, and uses them there: imports, types, a real decision, and the MCP server from its
-installed binary. CI runs it on every push. They are licensed Apache-2.0 and are not published
-to npm yet.
+installed binary. CI runs it on every push. They are licensed Apache-2.0 and published on npm
+under [`@accuard`](https://www.npmjs.com/org/accuard).
 
 ### Known limits of Phase 6
 
