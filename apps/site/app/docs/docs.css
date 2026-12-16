@@ -646,6 +646,25 @@
   }
 }
 
+/* On touch screens every control is at least 44px tall, as on the rest of the site. */
+@media (pointer: coarse) {
+  .docs-code__copy,
+  .docs-bar__section,
+  .docs-side a,
+  .docs-toc a {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
+  .docs-bar__section {
+    display: inline-flex;
+  }
+  .docs-anchor {
+    display: inline-block;
+    min-height: 44px;
+  }
+}
+
 @media print {
   .docs-bar,
   .docs-side,

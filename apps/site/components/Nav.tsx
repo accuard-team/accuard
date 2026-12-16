@@ -71,7 +71,7 @@ export function Nav() {
       {nav.map((n) => (
         <li key={n.id}>
           <a
-            href={`#${n.id}`}
+            href={`/#${n.id}`}
             aria-current={current === n.id ? 'true' : undefined}
             onClick={() => setOpen(false)}
           >
@@ -90,7 +90,7 @@ export function Nav() {
   return (
     <header ref={bar} className="nav">
       <div className="wrap nav__in">
-        <a href="#top" className="nav__logo" onClick={() => setOpen(false)}>
+        <a href="/#top" className="nav__logo" onClick={() => setOpen(false)}>
           <Mark />
           {brand.name}
         </a>

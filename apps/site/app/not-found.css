@@ -1,0 +1,147 @@
+/*
+ * The 404 page (app/not-found.tsx). Same grounds and tokens as the rest of the site: night, the
+ * gate field behind, the decision card as glass. The only colour is the block verdict.
+ */
+
+.nf {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  padding: calc(var(--nav) + 48px) 0 64px;
+}
+.nf > .wrap {
+  position: relative;
+  z-index: 1;
+}
+.nf__in {
+  display: grid;
+  gap: 48px var(--col);
+  align-items: center;
+}
+@media (min-width: 960px) {
+  .nf__in {
+    grid-template-columns: 6fr 5fr;
+  }
+}
+
+.nf__text {
+  display: grid;
+  gap: 24px;
+  justify-items: start;
+}
+.nf__text h1 {
+  max-width: 10em;
+}
+
+/* "4 | | 4": the zero is the gate, its bar down. */
+.nf__code {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.04em;
+  font-size: clamp(5rem, 3rem + 9vw, 10rem);
+  font-weight: 500;
+  line-height: 0.9;
+  letter-spacing: -0.06em;
+  color: var(--fg);
+}
+.nf__gate {
+  width: 0.86em;
+  height: 0.86em;
+  margin: 0 0.02em;
+}
+.nf__bar {
+  transform-box: view-box;
+  transform-origin: 5px 12px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nf__bar {
+    animation: nf-close 1100ms var(--ease) 350ms both;
+  }
+  .nf__text > :not(.nf__code),
+  .nf__card {
+    animation: up 520ms var(--ease) both;
+  }
+  .nf__text > h1 {
+    animation-delay: 120ms;
+  }
+  .nf__text > .lead {
+    animation-delay: 200ms;
+  }
+  .nf__actions {
+    animation-delay: 280ms;
+  }
+  .nf__card {
+    animation-delay: 420ms;
+  }
+}
+/* The barrier swings down from open and settles shut. */
+@keyframes nf-close {
+  0% {
+    transform: rotate(-78deg);
+  }
+  62% {
+    transform: rotate(5deg);
+  }
+  80% {
+    transform: rotate(-2deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+.nf__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* The decision: the audit log's frame, closed on all sides, as glass over the field. */
+.nf__card {
+  height: auto;
+  border-bottom: 1px solid var(--rule);
+  border-radius: var(--r-lg);
+  font-size: var(--t-small);
+  box-shadow:
+    inset 0 1px 0 rgb(237 242 238 / 0.06),
+    0 24px 80px -32px rgb(0 0 0 / 0.7);
+}
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .nf__card {
+    background: color-mix(in srgb, var(--surface) 84%, transparent);
+    -webkit-backdrop-filter: blur(18px) saturate(1.25);
+    backdrop-filter: blur(18px) saturate(1.25);
+  }
+}
+.nf__body {
+  padding: 20px 20px 22px;
+}
+.nf__facts {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px 20px;
+  margin: 0;
+}
+.nf__facts dt {
+  color: var(--mute);
+}
+.nf__facts dd {
+  margin: 0;
+  color: var(--fg);
+}
+.nf__path {
+  overflow-wrap: anywhere;
+}
+.nf__hint {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
+  color: var(--mute);
+}
+.nf__hint a {
+  color: var(--fg);
+}
