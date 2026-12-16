@@ -96,7 +96,9 @@ export class ApprovalError extends Error {
     | 'ALREADY_RESOLVED'
     | 'POLICY_CHANGED'
     | 'EXPIRED'
-    | 'BAD_APPROVER';
+    | 'BAD_APPROVER'
+    | 'NOT_EXECUTABLE'
+    | 'ALREADY_EXECUTED';
   constructor(code: ApprovalError['code'], message: string) {
     super(message);
     this.name = 'ApprovalError';
@@ -462,6 +464,84 @@ export class PolicyEngine {
           }
         : null,
     };
+  }
+
+  /**
+   * Take the right to execute decision `seq`, once. Returns the exact intent that was judged;
+   * sign and send those fields and nothing else.
+   *
+   * Executable: an `allow` decision, or a `needs_approval` one a human approved, within
+   * `approvalTtlMs` (of the decision, or of the approval) and under the same policy version.
+   * A second claim for the same decision throws `ALREADY_EXECUTED`, so a retry or a second
+   * process cannot send it twice.
+   */
+  claimExecution(seq: number): Intent {
+    return this.#store.transaction(() => {
+      const now = this.#clock();
+      const agentId = this.#policy.agentId;
+      const entry = this.#store.getLogEntry(seq);
+      if (!entry || entry.kind !== 'decision' || entry.agentId !== agentId) {
+        throw new ApprovalError('NOT_FOUND', `No decision ${seq} for agent ${agentId}.`);
+      }
+      const body = JSON.parse(entry.body) as {
+        verdict: Verdict;
+        decision: Verdict;
+        policyVersion: Hex;
+        intent: unknown;
+      };
+      let since: number;
+      if (body.decision === 'allow') {
+        since = entry.ts;
+      } else {
+        const approval = this.#store.getApproval(seq);
+        if (body.verdict !== 'needs_approval' || approval?.status !== 'approved') {
+          throw new ApprovalError(
+            'NOT_EXECUTABLE',
+            body.decision === 'block'
+              ? `Decision ${seq} was a block.`
+              : `Decision ${seq} has not been approved.`,
+          );
+        }
+        since = approval.resolvedAt;
+      }
+      if (now - since > this.#approvalTtlMs) {
+        throw new ApprovalError('EXPIRED', `Decision ${seq} is too old to execute. Ask again.`);
+      }
+      if (body.policyVersion !== this.#version) {
+        throw new ApprovalError(
+          'POLICY_CHANGED',
+          `The policy changed since decision ${seq}. Evaluate the intent again.`,
+        );
+      }
+      if (this.#store.getExecution(seq)) {
+        throw new ApprovalError('ALREADY_EXECUTED', `Decision ${seq} was already executed.`);
+      }
+      this.#store.claimExecution(seq, now);
+      return intentSchema.parse(body.intent);
+    });
+  }
+
+  /** Log what happened when a claimed decision was sent: its hash, or why sending failed. */
+  recordExecution(seq: number, outcome: { txHash: Hex } | { error: string }): void {
+    this.#store.transaction(() => {
+      const entry = this.#store.getLogEntry(seq);
+      if (!entry || !this.#store.getExecution(seq)) {
+        throw new ApprovalError('NOT_FOUND', `Decision ${seq} was not claimed for execution.`);
+      }
+      if ('txHash' in outcome) this.#store.setExecutionTx(seq, outcome.txHash);
+      this.#store.appendLog({
+        ts: this.#clock(),
+        agentId: this.#policy.agentId,
+        kind: 'execution',
+        intentHash: entry.intentHash,
+        body: canonicalize({
+          decisionSeq: seq,
+          ...('txHash' in outcome
+            ? { txHash: outcome.txHash }
+            : { error: outcome.error.slice(0, 500) }),
+        }),
+      });
+    });
   }
 
   /**

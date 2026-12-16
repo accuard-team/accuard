@@ -7,11 +7,13 @@
     "policy": "node policy-attacks.ts",
     "typecheck": "tsc --noEmit",
     "simulation": "node simulation-attacks.ts",
-    "grok": "node grok-replay.ts"
+    "grok": "node grok-replay.ts",
+    "agent": "node agent.ts"
   },
   "dependencies": {
     "@accuard/policy": "workspace:*",
     "@accuard/scanner": "workspace:*",
+    "@accuard/sdk": "workspace:*",
     "@accuard/simulator": "workspace:*"
   },
   "devDependencies": {
