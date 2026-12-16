@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from 'react';
 import type { ScanResult } from '@accuard/scanner';
+import { CountUp } from '@/components/CountUp';
 import { Verdict } from '@/components/Verdict';
 import { replay, type Verdict as V } from '@/lib/content';
 
@@ -130,9 +131,11 @@ export function Playground() {
               <p className="mute">Starting the scanner…</p>
             ) : (
               <>
-                <p className="try__verdict">
+                <p className="try__verdict" key={result.verdict}>
                   <Verdict v={tone[result.verdict].v} label={tone[result.verdict].word} />
-                  <span className="try__score">score {result.score} of 100</span>
+                  <span className="try__score">
+                    score <CountUp value={result.score} ms={700} /> of 100
+                  </span>
                 </p>
 
                 <h3>Decoded layers</h3>

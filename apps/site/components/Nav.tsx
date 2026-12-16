@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AccessLink } from '@/components/AccessLink';
 import { brand } from '@/lib/content';
 
@@ -15,6 +15,25 @@ const nav = [
 export function Nav() {
   const [open, setOpen] = useState(false);
   const [current, setCurrent] = useState('');
+
+  // Once the page moves under it, the bar turns translucent and blurs what passes beneath.
+  const bar = useRef<HTMLElement>(null);
+  useEffect(() => {
+    let raf = 0;
+    const onScroll = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        bar.current?.toggleAttribute('data-scrolled', window.scrollY > 8);
+      });
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
 
   // Mark the section being read.
   useEffect(() => {
@@ -63,7 +82,7 @@ export function Nav() {
   );
 
   return (
-    <header className="nav">
+    <header ref={bar} className="nav">
       <div className="wrap nav__in">
         <a href="#top" className="nav__logo" onClick={() => setOpen(false)}>
           <Mark />

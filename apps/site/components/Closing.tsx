@@ -15,8 +15,9 @@ type Fx = {
 
 /**
  * The close and the footer are one screen: the ask, then the name set across the page on a
- * ground of engraved lines, the kind printed on a banknote. The ground is the page's one
- * shader; it is still, stops when off screen, and falls back to a CSS picture without WebGL.
+ * ground of engraved lines, the kind printed on a banknote. The ground is a shader (the
+ * page's other one is the hero's gate field); it is still, stops when off screen, and falls
+ * back to a CSS picture without WebGL.
  */
 export function Closing() {
   const ground = useRef<HTMLDivElement>(null);

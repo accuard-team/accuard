@@ -14,7 +14,7 @@ function Wires({ dir, delay }: { dir: 'out' | 'in'; delay: number }) {
         const d = dir === 'out' ? `M0,50 C55,50 45,${y} 100,${y}` : `M0,${y} C55,${y} 45,50 100,50`;
         return (
           <g key={y}>
-            <path d={d} />
+            <path d={d} pathLength={100} />
             <path
               className="pulse"
               d={d}

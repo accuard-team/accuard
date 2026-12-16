@@ -14,7 +14,12 @@ pnpm --filter @accuard/site build   # writes apps/site/out, ready for any static
   demos change, change this file to match.
 - `app/globals.css`: the design system (tokens, grounds, section box, every component's styles).
 - `components/`: one file per section. `Replay.tsx` and `Statement.tsx` hold the two
-  scroll-driven moments; nothing else moves because the page scrolled.
+  scroll-driven moments (GSAP). Section reveals, the four-checks diagram drawing itself and the
+  approval's "Will happen" wipe are CSS scroll-driven animations in `app/globals.css`; browsers
+  without them show the page still.
+- `lib/gate-field.ts` and `components/GateField.tsx`: the hero's WebGL scene, transactions
+  flowing to a gate (raw WebGL2, WebGL1 fallback, an SVG picture without either). The web app
+  uses the same two files; keep them identical.
 - `public/assets/effects`: the engraved-line shader behind the closing section (third-party, MIT).
 
 ## Rules the design keeps

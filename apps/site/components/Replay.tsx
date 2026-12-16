@@ -206,7 +206,7 @@ export function Replay() {
                 </p>
               </div>
               <div className="rp__panel rp__panel--bare rp__final" data-v={result.verdict}>
-                <p className="rp__word" aria-live="polite">
+                <p className="rp__word" key={word} aria-live="polite">
                   {word}
                 </p>
                 <ul className="rp__reasons">

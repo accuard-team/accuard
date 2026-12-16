@@ -1,4 +1,5 @@
 import { AuditFrame } from '@/components/AuditFrame';
+import { GateField } from '@/components/GateField';
 import { AccessLink } from '@/components/AccessLink';
 import { hero } from '@/lib/content';
 
@@ -6,6 +7,7 @@ export function Hero() {
   const words = hero.title.split(' ');
   return (
     <section id="top" className="hero" data-ground="night" aria-labelledby="hero-title">
+      <GateField gate=".hero__side" quiet=".hero__top h1, .hero__side > *" />
       <div className="wrap hero__top">
         <h1 id="hero-title" aria-label={hero.title}>
           {words.map((w, i) => (

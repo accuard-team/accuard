@@ -1,3 +1,4 @@
+import { CountUp } from '@/components/CountUp';
 import { approvalCard } from '@/lib/content';
 
 export function Approval() {
@@ -19,7 +20,11 @@ export function Approval() {
           <div className="both__does">
             <dt>Will happen</dt>
             <dd>
-              {approvalCard.happens}
+              {approvalCard.happens
+                .split(/(\d[\d,]*)/)
+                .map((part, i) =>
+                  i % 2 ? <CountUp key={i} value={Number(part.replace(/,/g, ''))} /> : part,
+                )}
               <small className="mono">{approvalCard.to}</small>
             </dd>
           </div>
