@@ -120,6 +120,11 @@ responses get `default-src 'none'` and `Cache-Control: no-store`. Every response
 `Permissions-Policy` that turns off camera, microphone, geolocation, payment, USB and the rest,
 and in production `Strict-Transport-Security`. `X-Powered-By` is off.
 
+**The home page's moving background** (`src/lib/gate-field.ts`, `src/components/gate-field.tsx`)
+is raw WebGL from the app's own bundle: no library, no request, no inline style. It pauses off
+screen and in hidden tabs, draws one still frame with reduced motion, and shows an SVG picture
+without WebGL. The marketing site uses the same two files.
+
 **Hostile text.** The scanner's decoded layers are written by attackers. Everything that came
 from a user or an attacker is rendered through `SafeText` (`src/components/safe-text.ts`): as
 React text (never HTML), with every invisible character replaced by a visible marker such as

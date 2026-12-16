@@ -4,6 +4,7 @@ import { useId, useState } from 'react';
 import type { FormEvent } from 'react';
 import { api } from '../lib/api.ts';
 import { LIMITS, utf8Bytes } from '../lib/limits.ts';
+import { runKey } from '../lib/motion.ts';
 import { SCAN_PRESETS } from '../lib/presets.ts';
 import type { ScanPreset } from '../lib/presets.ts';
 import type { ApiError, ScanDTO } from '../lib/types.ts';
@@ -171,12 +172,12 @@ export function ScanTool() {
         <h2 id={`${ids.text}-result`} className="sr-only">
           Result
         </h2>
-        {result ? <ScanVerdictField result={result} /> : null}
+        {result ? <ScanVerdictField key={runKey(result)} result={result} /> : null}
         <div className="panel__body">
           {note ? <p className="mute">{note}</p> : null}
           {error ? <ErrorBox error={error} /> : null}
           {result ? (
-            <ScanResult result={result} />
+            <ScanResult key={runKey(result)} result={result} />
           ) : !error ? (
             <p className="mute">
               Scan some text, or pick an example, to see what the scanner finds.
