@@ -11,7 +11,14 @@ export type Verdict = 'allow' | 'needs_approval' | 'block';
 
 export const links = {
   org: 'https://github.com/accuard-team',
-  security: 'https://github.com/accuard-team/.github/blob/main/SECURITY.md',
+  /** The security policy, on this site. */
+  security: '/security',
+  /**
+   * Where vulnerabilities are reported: GitHub private vulnerability reporting on the public
+   * accuard-bench repository. The other repositories are private, so their Security tab is not
+   * open to outside reporters.
+   */
+  report: 'https://github.com/accuard-team/accuard-bench/security/advisories/new',
   /**
    * The web app (apps/web), where the scanner, transaction checks, approvals and benchmark run.
    * The app is live at app.accuard.sh. Set NEXT_PUBLIC_APP_URL at build time to point elsewhere,

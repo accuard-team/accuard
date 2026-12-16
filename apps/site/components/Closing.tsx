@@ -69,7 +69,7 @@ export function Closing() {
         <div className="closing__foot">
           <span>{brand.name} is pre-release and is not affiliated with Robinhood.</span>
           <span style={{ display: 'flex', gap: 24 }}>
-            <a href={links.security} className="link" target="_blank" rel="noreferrer">
+            <a href={links.security} className="link">
               Report a vulnerability
             </a>
             <a href={links.org} className="link" target="_blank" rel="noreferrer">

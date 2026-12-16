@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { C, DocLink, DocPage, H2, Note, Table, docMeta } from '@/components/docs/parts';
 import { brand, links } from '@/lib/content';
 
@@ -127,11 +128,12 @@ export default function Page() {
       <H2 id="report">Reporting a vulnerability</H2>
       <Note title="Please do not open a public issue">
         <p>
-          Follow the{' '}
-          <a href={links.security} rel="noopener">
-            security policy
-          </a>
-          .
+          Report it privately, as the <Link href={links.security}>security policy</Link> explains.
+          You can also{' '}
+          <a href={links.report} rel="noopener">
+            report a vulnerability on GitHub
+          </a>{' '}
+          directly.
         </p>
       </Note>
     </DocPage>
