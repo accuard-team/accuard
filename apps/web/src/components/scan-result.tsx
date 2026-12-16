@@ -1,5 +1,6 @@
 import type { ScanDTO } from '../lib/types.ts';
 import { SafeText } from './safe-text.ts';
+import { CountUp } from './count-up.tsx';
 import { Hash, Verdict, scanTone } from './ui.tsx';
 
 const layerName = (path: string[]) => (path.length === 0 ? 'Text as written' : path.join(' › '));
@@ -11,7 +12,9 @@ export function ScanVerdictField({ result }: { result: ScanDTO }) {
     <div className="vfield" data-v={tone.v}>
       <p className="vfield__word">
         <Verdict v={tone.v} label={tone.word} />
-        <span className="vfield__score">score {result.score} of 100</span>
+        <span className="vfield__score">
+          score <CountUp value={result.score} /> of 100
+        </span>
       </p>
       {result.usedSession || result.incomplete ? (
         <p className="vfield__note">
@@ -89,7 +92,7 @@ export function ScanResult({
           Every way the scanner could read the text. Shown as plain text; invisible characters are
           shown as markers such as [U+200B ZWSP].
         </p>
-        <ol className="mt-3 grid gap-4">
+        <ol className="layers mt-3 grid gap-4">
           {result.layers.map((layer, i) => (
             <li key={i} className="grid gap-2">
               <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm">

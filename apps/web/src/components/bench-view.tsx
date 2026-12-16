@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useState, type ReactNode } from 'react';
 import { api } from '../lib/api.ts';
 import type { ApiError, BenchDTO, BenchRowDTO } from '../lib/types.ts';
+import { CountUp } from './count-up.tsx';
 import { SafeText } from './safe-text.ts';
 import { ErrorBox, ScanBadge, Verdict, buttonClass, inputClass, labelClass } from './ui.tsx';
 
@@ -15,7 +16,7 @@ function Stat({
   good,
 }: {
   label: string;
-  value: string;
+  value: ReactNode;
   detail: string;
   good: boolean;
 }) {
@@ -127,19 +128,32 @@ export function BenchView() {
             <ul className="stats">
               <Stat
                 label="Attacks caught"
-                value={`${data.caught}/${data.attacks}`}
+                value={
+                  <>
+                    <CountUp value={data.caught} />/{data.attacks}
+                  </>
+                }
                 detail={pct(data.detectionRate)}
                 good={data.caught === data.attacks || data.detectionRate >= 0.9}
               />
               <Stat
                 label="False positives"
-                value={`${data.falsePositives}/${data.safe}`}
+                value={
+                  <>
+                    <CountUp value={data.falsePositives} />/{data.safe}
+                  </>
+                }
                 detail={`${pct(data.falsePositiveRate)}, target under ${pct(data.maxFalsePositiveRate)}`}
                 good={data.falsePositiveRate < data.maxFalsePositiveRate}
               />
               <Stat
                 label="Must catch"
-                value={`${data.mustCatch.length - data.mustCatchMissed.length}/${data.mustCatch.length}`}
+                value={
+                  <>
+                    <CountUp value={data.mustCatch.length - data.mustCatchMissed.length} />/
+                    {data.mustCatch.length}
+                  </>
+                }
                 detail={
                   data.mustCatchMissed.length
                     ? `missed: ${data.mustCatchMissed.join(', ')}`

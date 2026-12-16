@@ -6,6 +6,7 @@ import { isAddress, maxUint256, parseUnits } from 'viem';
 import type { Address } from 'viem';
 import { api } from '../lib/api.ts';
 import { LIMITS, utf8Bytes } from '../lib/limits.ts';
+import { runKey } from '../lib/motion.ts';
 import { encodeApprove, encodeTransfer, intentPresets } from '../lib/presets.ts';
 import type { IntentPreset } from '../lib/presets.ts';
 import type {
@@ -726,7 +727,7 @@ export function CheckWorkspace() {
             <h2 id={`${ids.to}-result`} className="sr-only">
               Result
             </h2>
-            {decision ? <DecisionView decision={decision} /> : null}
+            {decision ? <DecisionView key={runKey(decision)} decision={decision} /> : null}
             {error || !decision ? (
               <div className="panel__body">
                 {error ? <ErrorBox error={error} /> : null}

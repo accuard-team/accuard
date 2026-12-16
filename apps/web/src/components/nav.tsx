@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { BRAND } from '../brand.ts';
 import { NAV } from '../lib/nav.ts';
 
@@ -28,6 +28,25 @@ export function Nav({ siteUrl }: { siteUrl: string }) {
     };
   }, [open]);
 
+  // Once the page has scrolled, the bar turns translucent and blurs what passes under it.
+  const bar = useRef<HTMLElement>(null);
+  useEffect(() => {
+    let raf = 0;
+    const onScroll = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        bar.current?.toggleAttribute('data-scrolled', window.scrollY > 8);
+      });
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
+
   const items = NAV.map((item) => {
     const current = item.href === '/' ? pathname === '/' : pathname.startsWith(item.href);
     return (
@@ -44,7 +63,7 @@ export function Nav({ siteUrl }: { siteUrl: string }) {
   });
 
   return (
-    <header className="nav">
+    <header ref={bar} className="nav">
       <div className="wrap nav__in">
         <Link href="/" className="nav__logo" onClick={() => setOpen(false)}>
           <Mark />

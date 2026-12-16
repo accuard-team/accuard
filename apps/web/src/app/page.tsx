@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { BRAND } from '../brand.ts';
+import { GateField } from '../components/gate-field.tsx';
 import { Verdict } from '../components/ui.tsx';
 import { ROADMAP } from '../lib/roadmap.ts';
 import type { Verdict as V } from '../lib/types.ts';
@@ -63,8 +64,9 @@ const TOOLS = [
 export default function Home() {
   return (
     <>
-      <section data-ground="night" className="band band--head" aria-labelledby="intro">
-        <div className="wrap section-head">
+      <section data-ground="night" className="band band--head hero" aria-labelledby="intro">
+        <GateField gate=".hero__side" quiet=".section-head h1, .hero__side > *" />
+        <div className="wrap section-head hero__in">
           <h1 id="intro">{BRAND.tagline}</h1>
           <div className="hero__side">
             <p className="lead">
