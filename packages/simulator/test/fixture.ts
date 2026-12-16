@@ -75,10 +75,9 @@ export async function buildWorld(): Promise<World> {
   }
 }
 
-async function deployWorld(anvil: AnvilInstance): Promise<World> {
-  const url = anvil.url;
+/** Send transactions and deploy fixture contracts on a local anvil. */
+export function chainTools(url: string) {
   const client = createPublicClient({ transport: http(url) });
-
   const send = async (from: Address, to: Address | null, data: Hex): Promise<Address | null> => {
     const tx: Record<string, string> = { from, data };
     if (to) tx['to'] = to;
@@ -93,8 +92,25 @@ async function deployWorld(anvil: AnvilInstance): Promise<World> {
     const { encodeDeployData } = await import('viem');
     return (await send(DEPLOYER, null, encodeDeployData({ abi: a, bytecode, args })))!;
   };
-  const call = (from: Address, to: Address, functionName: string, args: unknown[] = []) =>
-    send(from, to, encodeFunctionData({ abi, functionName, args } as never));
+  const call = (
+    from: Address,
+    to: Address,
+    functionName: string,
+    args: unknown[] = [],
+    callAbi: Abi = abi,
+  ) => send(from, to, encodeFunctionData({ abi: callAbi, functionName, args } as never));
+  return {
+    client,
+    send,
+    deploy,
+    call,
+    rpc: <T>(method: string, params: unknown[]) => rpc<T>(url, method, params),
+  };
+}
+
+async function deployWorld(anvil: AnvilInstance): Promise<World> {
+  const url = anvil.url;
+  const { client, deploy, call } = chainTools(url);
 
   const usdc = await deploy('MockERC20.sol', 'MockERC20', ['USD Coin', 'USDC', 6]);
   const drb = await deploy('MockERC20.sol', 'MockERC20', ['Debt Relief Bot', 'DRB', 18]);

@@ -2,6 +2,8 @@ import type { Analysis } from '../analyze.ts';
 import type { Action } from '../decode.ts';
 import type { ExpectedEffects } from '../effects.ts';
 import type { Intent, Policy, TokenPolicy } from '../schema.ts';
+import type { MarketData } from '../market.ts';
+import type { StockRegistry } from '../registry.ts';
 import type { Simulation } from '../simulation.ts';
 import type { PolicyStore } from '../store.ts';
 import type { Address, Hex, TokenId } from '../util.ts';
@@ -25,6 +27,10 @@ export interface RuleContext {
   /** What the transaction should do, from calldata or (for opaque calls) the agent's statement. */
   expected: ExpectedEffects;
   simulation: Simulation | undefined;
+  /** Chain readings for the touched tokens, if the caller supplied them (stock rules). */
+  market: MarketData | undefined;
+  /** The verified stock registry, when the policy enables the stock rules. */
+  registry: StockRegistry | null;
   policy: Policy;
   store: PolicyStore;
   /** Milliseconds since the Unix epoch. */

@@ -1,0 +1,2829 @@
+{
+  "payload": {
+    "format": "stock-registry/1",
+    "chainId": 4663,
+    "issuedAt": "2026-12-15T13:59:05.660Z",
+    "sources": [
+      "https://api.robinhood.com/rhj/assets",
+      "https://reference-data-directory.vercel.app/feeds-robinhood-mainnet.json"
+    ],
+    "restrictedJurisdictions": ["CU", "IR", "KP", "SY"],
+    "tokens": [
+      {
+        "symbol": "AAOI",
+        "name": "Applied Optoelectronics • Robinhood Token",
+        "isin": "US03823U1025",
+        "address": "0x521cf887e6531c6f667b5bc4d896e5d9bfe8eb2e",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "AAPL",
+        "name": "Apple • Robinhood Token",
+        "isin": "US0378331005",
+        "address": "0xaf3d76f1834a1d425780943c99ea8a608f8a93f9",
+        "feed": "0x6b22a786baa607d76728168703a39ea9c99f2cd0",
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "ABCL",
+        "name": "Abcellera Biologics • Robinhood Token",
+        "isin": "CA00288U1066",
+        "address": "0x3139d77ace0cbaa5bdfd38bd1f1911a794af0b0e",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "ADBE",
+        "name": "Adobe • Robinhood Token",
+        "isin": "US00724F1012",
+        "address": "0x232b8ed6377be97813853b0ac104c4cda8378d1b",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "AEHR",
+        "name": "Aehr • Robinhood Token",
+        "isin": "US00760J1088",
+        "address": "0x5f604fba1162193a4388a5dfa56f556f3e133cc2",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "AEIS",
+        "name": "Advanced Energy • Robinhood Token",
+        "isin": "US0079731008",
+        "address": "0xfaf9cb261b5fcc1f404bb10cd39c5c6c1974e612",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "ALAB",
+        "name": "Astera Labs, Inc. • Robinhood Token",
+        "isin": "US04626A1034",
+        "address": "0x748c32c3ca24edf31ea597db1f3d330a7a6da3dc",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "AMAT",
+        "name": "Applied Materials • Robinhood Token",
+        "isin": "US0382221051",
+        "address": "0x36046893810a7e7fce501229d57dc3fc8c8716d0",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "AMBA",
+        "name": "Ambarella • Robinhood Token",
+        "isin": "KYG037AX1015",
+        "address": "0x99d9d8663545151603863c5acbd6fc3218899009",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "AMC",
+        "name": "AMC Entertainment • Robinhood Token",
+        "isin": "US00165C3025",
+        "address": "0x05a3d1cd21d0c88145e82600e62e7e496e0f222b",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "AMD",
+        "name": "AMD • Robinhood Token",
+        "isin": "US0079031078",
+        "address": "0x86923f96303d656e4aa86d9d42d1e57ad2023fdc",
+        "feed": "0x943a29e7ae51a4798823ca9eed2ed533b2a22c72",
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "AMKR",
+        "name": "Amkor Technology • Robinhood Token",
+        "isin": "US0316521006",
+        "address": "0xdd356aa38f40a7b7076755ac854b6fbb1f0d305b",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "AMZN",
+        "name": "Amazon • Robinhood Token",
+        "isin": "US0231351067",
+        "address": "0x12f190a9f9d7d37a250758b26824b97ce941bf54",
+        "feed": "0xd5a1508ced74c084ebf3cbe853e2c968fb2a651c",
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "ANET",
+        "name": "Arista • Robinhood Token",
+        "isin": "US0404132054",
+        "address": "0x28babd556b60e53663b8615036479a29c2cdd1bf",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "ANT",
+        "name": "Anthropic, PBC Class A Common Stock • Robinhood Token",
+        "isin": "US03703U1079",
+        "address": "0xbbb6c29bcc3a1028a2b54310df73f4f7a3bcb373",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "APLD",
+        "name": "Applied Digital • Robinhood Token",
+        "isin": "US0381692070",
+        "address": "0xb8dbf92f9741c9ac1c32115e78581f23509916fd",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "APP",
+        "name": "AppLovin • Robinhood Token",
+        "isin": "US03831W1080",
+        "address": "0xa249baf1063af884807c1e1400aef7784836917e",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "ASML",
+        "name": "ASML Holding NV • Robinhood Token",
+        "isin": "USN070592100",
+        "address": "0x47f93d52cbec7c6d2cfc080e154002370a60daea",
+        "feed": "0xb4106147e8cce40b7d46124090d373a71b70f87d",
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "ASTS",
+        "name": "AST SpaceMobile • Robinhood Token",
+        "isin": "US00217D1000",
+        "address": "0x1af6446f07eb1d97c546afc8c9544cbdf3ad5137",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "AUR",
+        "name": "Aurora Innovation • Robinhood Token",
+        "isin": "US0517741072",
+        "address": "0x373c06c4f7bde527d7dae4ba169e42b55e393ced",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "AVAV",
+        "name": "AeroVironment • Robinhood Token",
+        "isin": "US0080731088",
+        "address": "0xf6290b5e7c26502e2da514c31509849718ea76a5",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "AVGO",
+        "name": "Broadcom • Robinhood Token",
+        "isin": "US11135F1012",
+        "address": "0x156e175dd063a8ce274c50654ef40e0032b3fbcf",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "AXON",
+        "name": "Axon • Robinhood Token",
+        "isin": "US05464C1018",
+        "address": "0xc27dbd474af5181c5a8777903690d8d262d12648",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "AXTI",
+        "name": "AXT • Robinhood Token",
+        "isin": "US00246W1036",
+        "address": "0x141eea040c2250eec0314e336975e81f85f6585e",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "BA",
+        "name": "Boeing • Robinhood Token",
+        "isin": "US0970231058",
+        "address": "0x4d21483a44bf67a86b77e3da301411880797d452",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "BABA",
+        "name": "Alibaba • Robinhood Token",
+        "isin": "US01609W1027",
+        "address": "0xad25ac6c84d497db898fa1e8387bf6af3532a1c4",
+        "feed": "0x62cc8f9b5f56a33c9c8a60c8b92779f523c4e984",
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "BB",
+        "name": "Blackberry • Robinhood Token",
+        "isin": "CA09228F1036",
+        "address": "0x48e39e56acdba37b09020c0b734a613c9a2f100a",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "BE",
+        "name": "Bloom Energy • Robinhood Token",
+        "isin": "US0937121079",
+        "address": "0x822cc93ffd030293e9842c30bbd678f530701867",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "BMNR",
+        "name": "BitMine Immersion Technologies • Robinhood Token",
+        "isin": "US09175A2069",
+        "address": "0x9a7842eded60b0fe1e03eec342c82a397c821ed0",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "BND",
+        "name": "Vanguard Total Bond Market ETF • Robinhood Token",
+        "isin": "US9219378356",
+        "address": "0x2f62fc9fabb470c690f141c28340ed832bb27020",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "BULL",
+        "name": "Webull • Robinhood Token",
+        "isin": "KYG9572D1034",
+        "address": "0xcef9027c7d6985b85f0ba431125073529a947a68",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "CBRS",
+        "name": "Cerebras Systems • Robinhood Token",
+        "isin": "US15675D1037",
+        "address": "0x5c90450bbb4273d7b2f17cf6917aeb237a569679",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "CCL",
+        "name": "Carnival Corporation • Robinhood Token",
+        "isin": "BMG2004J1036",
+        "address": "0x9651342cea770ae9a2969ba2a52611523146aef9",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "CEG",
+        "name": "Constellation Energy • Robinhood Token",
+        "isin": "US21037T1097",
+        "address": "0xae517a2903e68bd929dfd15be875f8369d53e94a",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "CELH",
+        "name": "Celsius • Robinhood Token",
+        "isin": "US15118V2079",
+        "address": "0x8cf07c5a878945185d327aaa6e33faa95f95e7bf",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "CIEN",
+        "name": "Ciena • Robinhood Token",
+        "isin": "US1717793095",
+        "address": "0x44f6d488021f8233b9416294d1fe9b1fee28382d",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "CLOV",
+        "name": "Clover Health Investments • Robinhood Token",
+        "isin": "US18914F1030",
+        "address": "0x62200915e7deab1ec7f79fb246dadbb80eacddd0",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "CLS",
+        "name": "Celestica • Robinhood Token",
+        "isin": "CA15101Q2071",
+        "address": "0xbf449977089c718c004a66c554b26b94ef3ad4de",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "CLSK",
+        "name": "CleanSpark • Robinhood Token",
+        "isin": "US18452B2097",
+        "address": "0xcbb95bbf36099d34da091dc6fa6f49efa257cee3",
+        "feed": "0x810c12d3a554bc47fd39597fe3b3aac4941f50ef",
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "CMG",
+        "name": "Chipotle • Robinhood Token",
+        "isin": "US1696561059",
+        "address": "0x677406e6d47a78dd9416cad79d93f8551282e5f6",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "COHR",
+        "name": "Coherent • Robinhood Token",
+        "isin": "US19247G1076",
+        "address": "0x92f9f459f1a9a5ad266b182be7bffd1c6c666894",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "COIN",
+        "name": "Coinbase • Robinhood Token",
+        "isin": "US19260Q1076",
+        "address": "0x6330d8c3178a418788df01a47479c0ce7ccf450b",
+        "feed": "0xa3a468a452940b7d6b69991207b508c609a98ef2",
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "COST",
+        "name": "Costco • Robinhood Token",
+        "isin": "US22160K1051",
+        "address": "0x4ea005168d7f09a7a0ba9d1def21a479950e44c2",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "CRCL",
+        "name": "Circle Internet Group • Robinhood Token",
+        "isin": "US1725731079",
+        "address": "0xdf0992e440dd0be65bd8439b609d6d4366bf1cb5",
+        "feed": "0x6652edf64ba3731c4f2d3ce821a0fb1f1f6b482a",
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "CRDO",
+        "name": "Credo Technology Group • Robinhood Token",
+        "isin": "KYG254571055",
+        "address": "0x4d67253bc223e6b0e104f1084c1fb2b669ddc41b",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "CRM",
+        "name": "Salesforce • Robinhood Token",
+        "isin": "US79466L3024",
+        "address": "0xd95b44124e475743a7589e68f3d74008a5536d44",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "CRWD",
+        "name": "CrowdStrike Holdings • Robinhood Token",
+        "isin": "US22788C1053",
+        "address": "0xea72ecca2d0f6bfa1394dbbcff85b52cd4233931",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "CRWV",
+        "name": "CoreWeave • Robinhood Token",
+        "isin": "US21873S1087",
+        "address": "0x5f10a1c971b69e47e059e1dc91901b59b3fb49c3",
+        "feed": "0xe1b3aabcafad1c94708dc1367dcff8aa4407487c",
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "CSCO",
+        "name": "Cisco Systems • Robinhood Token",
+        "isin": "US17275R1023",
+        "address": "0xf543967eebb6f1917992ef0e68de63ab07a5a0da",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "CTSH",
+        "name": "Cognizant • Robinhood Token",
+        "isin": "US1924461023",
+        "address": "0x63d5a3b6939a33f1e75d8bcd85759858239600db",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "CVNA",
+        "name": "Carvana • Robinhood Token",
+        "isin": "US1468691027",
+        "address": "0xa4f319104089fe321dc8093c6e707d4fe190a988",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "DASH",
+        "name": "DoorDash • Robinhood Token",
+        "isin": "US25809K1051",
+        "address": "0x9ceed531991d5c04c69a2497056c4b3e984bca4d",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "DDOG",
+        "name": "Datadog • Robinhood Token",
+        "isin": "US23804L1035",
+        "address": "0x27c99fbde9d0d2aa4f4bfb4943f237843ddf6958",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "DELL",
+        "name": "Dell • Robinhood Token",
+        "isin": "US24703L2025",
+        "address": "0x941ae714ec6d8130c7b75d67160ca08f1e7d11dd",
+        "feed": "0x1c6c8cadbe02e19129c39ddb92281ce4c0bf206b",
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "DIS",
+        "name": "Disney • Robinhood Token",
+        "isin": "US2546871060",
+        "address": "0x501b1b3b79750313ad2c4cccd08586c4c17d7283",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "DJT",
+        "name": "Trump Media & Technology Group • Robinhood Token",
+        "isin": "US25400Q1058",
+        "address": "0x1d11f0496982706c5e14a514d4e79f2e6bde4516",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "DKNG",
+        "name": "DraftKings • Robinhood Token",
+        "isin": "US26142V1052",
+        "address": "0x0ef754390ff70ee1f2326b3be86f3e51bd0e425c",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "DOCN",
+        "name": "DigitalOcean • Robinhood Token",
+        "isin": "US25402D1028",
+        "address": "0xc02f12b9fe9e707079ec0d546f3050d3f6c1f8bd",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "DPZ",
+        "name": "Domino's Pizza • Robinhood Token",
+        "isin": "US25754A2015",
+        "address": "0x999129f011665f03516186bbf1a61476bc531323",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "ELF",
+        "name": "e.l.f. Beauty • Robinhood Token",
+        "isin": "US26856L1035",
+        "address": "0x39ec44bee4f6a116c6f9b8de566848a985c53c60",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "EWT",
+        "name": "iShares MSCI Taiwan Capped ETF • Robinhood Token",
+        "isin": "US46434G7723",
+        "address": "0x1c690498150252222c275a5ced69d3a6b1f52d5e",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "EWY",
+        "name": "iShares MSCI South Korea fund • Robinhood Token",
+        "isin": "US4642867729",
+        "address": "0x7f0abef0c07280f82c6a08ead09ded6bae2c13fc",
+        "feed": "0xefdf54610b62a7753ec30bdc380847c12d32e1d1",
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "F",
+        "name": "Ford Motor • Robinhood Token",
+        "isin": "US3453708600",
+        "address": "0x25c288e6d899b9bc30160965ad9644c67e73be0c",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "FICO",
+        "name": "Fair Isaac • Robinhood Token",
+        "isin": "US3032501047",
+        "address": "0xa48f22a46c0f1c46ca7d111cb6c137c271987180",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "FIG",
+        "name": "Figma • Robinhood Token",
+        "isin": "US3168411052",
+        "address": "0x41f4267525a8aff329540ef24fd83d9044758b33",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "FISV",
+        "name": "Fiserv • Robinhood Token",
+        "isin": "US3377381088",
+        "address": "0x9ece29a4a2397c0a35fb5fa8ee2b9509130a98cc",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "FIX",
+        "name": "Comfort Systems • Robinhood Token",
+        "isin": "US1999081045",
+        "address": "0x93dbb1d2dc5d63f4abacff30485273f538df68ac",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "FLNC",
+        "name": "Fluence Energy • Robinhood Token",
+        "isin": "US34379V1035",
+        "address": "0x282e87451e10fa6679bc7d76c69be44cd3fc777c",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "FLY",
+        "name": "Firefly Aerospace Inc. • Robinhood Token",
+        "isin": "US31816X1063",
+        "address": "0x03bc731ffb162cdd7b98d3c6542bfc291126075d",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "FTNT",
+        "name": "Fortinet • Robinhood Token",
+        "isin": "US34959E1091",
+        "address": "0x3fb8976980d486084b2eb4a404bd12e72823958f",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "FUTU",
+        "name": "Futu Holdings • Robinhood Token",
+        "isin": "US36118L1061",
+        "address": "0xeb30663bdff0622ef4e4e5cbb4e975f19f33f51d",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "GDX",
+        "name": "VanEck Gold Miners ETF • Robinhood Token",
+        "isin": "US92189F1066",
+        "address": "0xbdfa7a06458aa26b8e736e0fc87ad37c3bb8ac2e",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "GE",
+        "name": "General Electric • Robinhood Token",
+        "isin": "US3696043013",
+        "address": "0x63b814ddbd6bf339f25fed8c36158a008d5b373e",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "GEV",
+        "name": "GE Vernova • Robinhood Token",
+        "isin": "US36828A1016",
+        "address": "0x94b8aae43a1ccc08aa64b7d1f29b4d920af4a0c9",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "GLD",
+        "name": "SPDR Gold Trust • Robinhood Token",
+        "isin": "US78463V1070",
+        "address": "0xc9a981fee1f9dec688bb123ccdecc63d0debfc4e",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "GLW",
+        "name": "Corning • Robinhood Token",
+        "isin": "US2193501051",
+        "address": "0x7c04e6a3368f2a1de3874f0e80d2e0a1a9915da6",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "GLXY",
+        "name": "Galaxy Digital Inc. • Robinhood Token",
+        "isin": "US36317J2096",
+        "address": "0x2d427692e928fa156ec22acfabafa0447c5805b7",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "GME",
+        "name": "GameStop • Robinhood Token",
+        "isin": "US36467W1099",
+        "address": "0x1b0e319c6a659f002271b69db8a7df2f911c153e",
+        "feed": "0x27c71df6a64fb476468edf256cf72c038bab5b67",
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "GOOGL",
+        "name": "Alphabet Class A • Robinhood Token",
+        "isin": "US02079K3059",
+        "address": "0x2e0847e8910a9732eb3fb1bb4b70a580adad4fe3",
+        "feed": "0xf6f373a037c30f0e5010d854385ca89185ae638b",
+        "feed247": "0x53e040d2c8c9278cbc4b702328ac652068a0e063",
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "HAS",
+        "name": "Hasbro • Robinhood Token",
+        "isin": "US4180561072",
+        "address": "0x4cb1967bf60deeb4be4d3274dc319958eff2f0aa",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "HII",
+        "name": "Huntington Ingalls • Robinhood Token",
+        "isin": "US4464131063",
+        "address": "0xeb61c0ed490a367d4e3631ccf8a74b3bfc7e775d",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "HIMS",
+        "name": "Hims & Hers Health • Robinhood Token",
+        "isin": "US4330001060",
+        "address": "0xccee82fe024c36fa15e1005ede3e9e4787e23d09",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "HPE",
+        "name": "HP Enterprise • Robinhood Token",
+        "isin": "US42824C1099",
+        "address": "0x59dd09d4900c2e4b5f75b7c0d4e6796fcc234cb1",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "HWM",
+        "name": "Howmet Aerospace • Robinhood Token",
+        "isin": "US4432011082",
+        "address": "0xaea445c5f3db1a462998ccc422a875a361ee5d99",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "IBM",
+        "name": "IBM • Robinhood Token",
+        "isin": "US4592001014",
+        "address": "0x980dcf6766fa79f5cf0c4aadb3ab477ff15a9619",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "IBRX",
+        "name": "ImmunityBio, Inc. • Robinhood Token",
+        "isin": "US45256X1037",
+        "address": "0x7c148f74ac7445d1f28366b7fcdc6792a9fcd0cf",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "INDA",
+        "name": "iShares MSCI India ETF • Robinhood Token",
+        "isin": "US46429B5984",
+        "address": "0xacef2e09adb47ad6abebad9ff06689e60615c2b6",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "INFQ",
+        "name": "Infleqtion • Robinhood Token",
+        "isin": "US45676K1034",
+        "address": "0xb853bc83a753342a4f8320ea680b4b1e84118d21",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "INOD",
+        "name": "Innodata • Robinhood Token",
+        "isin": "US4576422053",
+        "address": "0xf1953dab6fad537488d5a022361ffaa8b4c95ec6",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "INTC",
+        "name": "Intel • Robinhood Token",
+        "isin": "US4581401001",
+        "address": "0xc72b96e0e48ecd4dc75e1e45396e26300bc39681",
+        "feed": "0x3f390c5c24628ac7c489515402235fead71d1913",
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "INTU",
+        "name": "Intuit • Robinhood Token",
+        "isin": "US4612021034",
+        "address": "0x56d23bee5f41a7120170b0c603dae30128e460e9",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "IONQ",
+        "name": "IonQ • Robinhood Token",
+        "isin": "US46222L1089",
+        "address": "0x558378e000d634a36593e338ebacdd6207640efe",
+        "feed": "0x22efec4919baf55f360e0edee4abeb26de4971eb",
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "IREN",
+        "name": "IREN Limited • Robinhood Token",
+        "isin": "AU0000185993",
+        "address": "0xf0ab0c93be6f41369d302e55db1a96b3c430212d",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "JBL",
+        "name": "Jabil Inc. • Robinhood Token",
+        "isin": "US4663131039",
+        "address": "0xeaf2512dfc1beac608f8794b3793cd4e02894aa6",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "JNJ",
+        "name": "Johnson & Johnson • Robinhood Token",
+        "isin": "US4781601046",
+        "address": "0x03dfbbe0ac4e7bcdafd08ed41a400326b77d8c80",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "JOBY",
+        "name": "Joby Aviation • Robinhood Token",
+        "isin": "KYG651631007",
+        "address": "0xb334c5ce741b80b5b671f47f5c269cb193fe8e24",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "JPM",
+        "name": "JPMorgan Chase • Robinhood Token",
+        "isin": "US46625H1005",
+        "address": "0x07c44da0848960bff894f17584db8b2f60b2409e",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "KLAC",
+        "name": "KLA • Robinhood Token",
+        "isin": "US4824801009",
+        "address": "0x96b933c74ecb4a0926b9210cef7b743ef46be2e9",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "KO",
+        "name": "Coca-Cola • Robinhood Token",
+        "isin": "US1912161007",
+        "address": "0xd938e7a9dfc827151815f0caa2da82dca01de137",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "KSS",
+        "name": "Kohls Corporation • Robinhood Token",
+        "isin": "US5002551043",
+        "address": "0x12e3c047bf9aecaf9ddc98c05c31bfd1dd043993",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "KTOS",
+        "name": "Kratos Defense & Security Solutions • Robinhood Token",
+        "isin": "US50077B2079",
+        "address": "0x7fd06a4d81ccfa3f351394e144d5191874c31313",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "LHX",
+        "name": "L3Harris • Robinhood Token",
+        "isin": "US5024311095",
+        "address": "0x48d60243c66437c6ac3c2495be94747aed5dfe25",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "LITE",
+        "name": "Lumentum • Robinhood Token",
+        "isin": "US55024U1097",
+        "address": "0x8ef20885f94e3d9bc7eb3080279188bd5ed7c08c",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "LLY",
+        "name": "Eli Lilly • Robinhood Token",
+        "isin": "US5324571083",
+        "address": "0x8005d266423c7ea827372c9c864491e5786600ea",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "LMT",
+        "name": "Lockheed • Robinhood Token",
+        "isin": "US5398301094",
+        "address": "0x329fcaceb9ad6f9580dd5f643fed0646900d043c",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "LRCX",
+        "name": "Lam Research Corp • Robinhood Token",
+        "isin": "US5128073062",
+        "address": "0x57b0030166db0c31690d1a5aa167e2e26e2c29a4",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "LULU",
+        "name": "Lululemon • Robinhood Token",
+        "isin": "US5500211090",
+        "address": "0x4e62068525ab11fe768e29dfd00ef909b9803016",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "LUNR",
+        "name": "Intuitive Machines • Robinhood Token",
+        "isin": "US46125A1007",
+        "address": "0xa5d4968421ba94814be3b136b15cf422101ac1a3",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "MCD",
+        "name": "McDonald's • Robinhood Token",
+        "isin": "US5801351017",
+        "address": "0x2fdaa4604f10f4ae7f66fa48a174bcd25b1ece20",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "MDB",
+        "name": "MongoDB • Robinhood Token",
+        "isin": "US60937P1066",
+        "address": "0xddf2266b79abf0b48898959b0ed6e6adf512be74",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "META",
+        "name": "Meta Platforms • Robinhood Token",
+        "isin": "US30303M1027",
+        "address": "0xc0d6457c16cc70d6790dd43521c899c87ce02f35",
+        "feed": "0x7c38c00c30bee9378381e7b6135d7283356d71b1",
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "MNST",
+        "name": "Monster • Robinhood Token",
+        "isin": "US61174X1090",
+        "address": "0x22d8e3b004288da6da60195a17031eba47d537e7",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "MOD",
+        "name": "Modexus Solutions, Inc. • Robinhood Token",
+        "isin": "US6078281002",
+        "address": "0xc6cbad1016b38b797610c25e1dc7d95988b1f362",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "MPWR",
+        "name": "Monolithic Power Systems • Robinhood Token",
+        "isin": "US6098391054",
+        "address": "0x52d50d0280ad1054b43f052bd70a49a212a1b128",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "MRNA",
+        "name": "Moderna • Robinhood Token",
+        "isin": "US60770K1079",
+        "address": "0x43b07d15ce533bec5476d70c22a78a1b2b662155",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "MRVL",
+        "name": "Marvell Technology • Robinhood Token",
+        "isin": "US5738741041",
+        "address": "0x62fd0668e10d8b72339be2dcf7643001688ff13b",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "MSFT",
+        "name": "Microsoft • Robinhood Token",
+        "isin": "US5949181045",
+        "address": "0xe93237c50d904957cf27e7b1133b510c669c2e74",
+        "feed": "0x45c3c877c15e6ba2ebb19ea114ea508d14c1af2e",
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "MSTR",
+        "name": "Strategy Inc. • Robinhood Token",
+        "isin": "US5949724083",
+        "address": "0xec262a75e413fafd0df80480274532c79d42da09",
+        "feed": "0x396118bdfb181e6240e74d243f266b061c0edc3d",
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "MTSI",
+        "name": "MACOM • Robinhood Token",
+        "isin": "US55405Y1001",
+        "address": "0xc93f4d80e268ab922e871bd169156c3cc41894e6",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "MU",
+        "name": "Micron Technology • Robinhood Token",
+        "isin": "US5951121038",
+        "address": "0xff080c8ce2e5feadaca0da81314ae59d232d4afd",
+        "feed": "0x425eefdcf05ed6526c3ce61af99429a228a6d596",
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "MXL",
+        "name": "MaxLinear • Robinhood Token",
+        "isin": "US57776J1007",
+        "address": "0x48961813349333209994750ffa89b3c5c22ec969",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "NAVN",
+        "name": "Navan • Robinhood Token",
+        "isin": "US6391931010",
+        "address": "0xf7181b63fdb858558a74ba96bc42732684cd7965",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "NBIS",
+        "name": "Nebius Group • Robinhood Token",
+        "isin": "NL0009805522",
+        "address": "0x9d9c6684f596f66a64c030b93a886d51fd4d7931",
+        "feed": "0xe1d87b116ba0fe898998f1d140339d1fa1e09705",
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "NET",
+        "name": "Cloudflare, Inc. Class A common stock • Robinhood Token",
+        "isin": "US18915M1071",
+        "address": "0x116f00968269b7bfbad4109ce591d6e74c0601d4",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "NFLX",
+        "name": "Netflix • Robinhood Token",
+        "isin": "US64110L1061",
+        "address": "0xe0444ef8bf4ed74f74fd73686e2ddf4c1c5591e8",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "NNE",
+        "name": "Nano Nuclear Energy • Robinhood Token",
+        "isin": "US63010H1086",
+        "address": "0xbef75684c43c4ea7bd18dd532a2244674ee8b926",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "NOW",
+        "name": "ServiceNow • Robinhood Token",
+        "isin": "US81762P1021",
+        "address": "0x0c3260af4b8f13a69c4c2dfb84fd667890cdfa14",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "NU",
+        "name": "Nu • Robinhood Token",
+        "isin": "KYG6683N1034",
+        "address": "0x408c14038a04f7bd235329e26d2bf569ee20e250",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "NVDA",
+        "name": "NVIDIA • Robinhood Token",
+        "isin": "US67066G1040",
+        "address": "0xd0601ce157db5bdc3162bbac2a2c8af5320d9eec",
+        "feed": "0x379ec4f7c378f34a1b47e4f3cbebcbac3e8e9f15",
+        "feed247": "0x321a36e441dfbada01aa6f9884f14a344e133d1f",
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "NVTS",
+        "name": "Navitas Semiconductor • Robinhood Token",
+        "isin": "US63942X1063",
+        "address": "0xbe6702d7b70315376dc48a3293f24f0982f86386",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "OKLO",
+        "name": "Oklo • Robinhood Token",
+        "isin": "US02156V1098",
+        "address": "0x8b2f88497f15a18e9d4ffa1a8ffb8538399ae774",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "ON",
+        "name": "ON Semiconductor • Robinhood Token",
+        "isin": "US6821891057",
+        "address": "0xbbd09f72b025360fee5c928053dca6248d35be54",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "ONTO",
+        "name": "Onto Innovation • Robinhood Token",
+        "isin": "US6833441057",
+        "address": "0x8ff63eaeee3fe54ba450c4f5538064ec5a893aef",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "ORCL",
+        "name": "Oracle • Robinhood Token",
+        "isin": "US68389X1054",
+        "address": "0xb0992820e760d836549ba69bc7598b4af75dee03",
+        "feed": "0x0e6a64a2b58a6693a531e6c555f3a5d042eea844",
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "OUST",
+        "name": "Ouster • Robinhood Token",
+        "isin": "US68989M2026",
+        "address": "0x40e7a279850e443f582059ae5dc1c3b6563e6395",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "P",
+        "name": "Everpure • Robinhood Token",
+        "isin": "US74624M1027",
+        "address": "0x1cdad396db64bda184d5182a97dd9b3c62100b7d",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "PANW",
+        "name": "Palo Alto Networks • Robinhood Token",
+        "isin": "US6974351057",
+        "address": "0xb039597ed45cba7b6e2fb9e8be51802969cee5be",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "PATH",
+        "name": "UiPath • Robinhood Token",
+        "isin": "US90364P1057",
+        "address": "0xfb2664f07b6aadd29ea7a59d8859b1aeb8645cda",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "PENG",
+        "name": "Penguin Solutions • Robinhood Token",
+        "isin": "US7069151055",
+        "address": "0x9b23573b156b52565012f5ce02cdf60afbaa70be",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "PEP",
+        "name": "PepsiCo • Robinhood Token",
+        "isin": "US7134481081",
+        "address": "0x9b9c7ef9f0831dd4af6de6c525a04a792d577cc4",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "PFE",
+        "name": "Pfizer • Robinhood Token",
+        "isin": "US7170811035",
+        "address": "0x7066a64c24e4206cd62e83bf198c1e7eb361f51e",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "PL",
+        "name": "Planet Labs • Robinhood Token",
+        "isin": "US72703X1063",
+        "address": "0xaa4d64474c172010ab57719cb9951e6142a100d3",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "PLTR",
+        "name": "Palantir Technologies • Robinhood Token",
+        "isin": "US69608A1088",
+        "address": "0x894e1ec2d74ffe5aef8dc8a9e84686accb964f2a",
+        "feed": "0x820abedff239034956b7a9d2f0a331f9f075eb4c",
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "POET",
+        "name": "POET Technologies • Robinhood Token",
+        "isin": "CA73044W3021",
+        "address": "0xcf6b2d875361be807eafa57458c80f28521f9333",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "POWL",
+        "name": "Powell Industries • Robinhood Token",
+        "isin": "US7391281067",
+        "address": "0x237c16d66590f67b886d978acd362eaead8b18c7",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "PR",
+        "name": "Permian Resources • Robinhood Token",
+        "isin": "US71424F1057",
+        "address": "0x4189f0c66ebbb0bfef1c31f763131361ef32f77c",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "PWR",
+        "name": "Quanta • Robinhood Token",
+        "isin": "US74762E1029",
+        "address": "0x9ab02ead789b6903c3c44d0ed32f9c707cdf12fd",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "PYPL",
+        "name": "PayPal • Robinhood Token",
+        "isin": "US70450Y1038",
+        "address": "0xa45abdc77918f7b9199b022eee400c0bc5712bd2",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "QBTS",
+        "name": "D-Wave Quantum Inc. Common Stock • Robinhood Token",
+        "isin": "US26740W1099",
+        "address": "0xc583c60aef9dc401da72cec1b404743a93cea1cc",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "QCOM",
+        "name": "Qualcomm • Robinhood Token",
+        "isin": "US7475251036",
+        "address": "0x0f17206447090e464c277571124dd2688e48aea9",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "QQQ",
+        "name": "Invesco QQQ • Robinhood Token",
+        "isin": "US46090E1038",
+        "address": "0xd5f3879160bc7c32ebb4dc785f8a4f505888de68",
+        "feed": "0x80901d846d5d7b030f26b480776ee3b29374c2ae",
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "QUBT",
+        "name": "Quantum Computing • Robinhood Token",
+        "isin": "US74766W1080",
+        "address": "0x59818904ab4ce163b3ce4ffb64f2d6ca02c434b4",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "RBLX",
+        "name": "Roblox • Robinhood Token",
+        "isin": "US7710491033",
+        "address": "0xf0c4bf4c582cb3836e98394b1d4e7b7281101be8",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "RCAT",
+        "name": "Red Cat • Robinhood Token",
+        "isin": "US75644T1007",
+        "address": "0xfde6b5d9bb419b10c23268c74e369abff39c0460",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "RDDT",
+        "name": "Reddit • Robinhood Token",
+        "isin": "US75734B1008",
+        "address": "0x05b37fb53a299a1b874a619e1c4c404d52c36f4c",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "RDW",
+        "name": "Redwire • Robinhood Token",
+        "isin": "US75776W1036",
+        "address": "0x92ef19e82bd8ff36661de838d5eae7e5cef0effe",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "RGTI",
+        "name": "Rigetti Computing • Robinhood Token",
+        "isin": "US76655K1034",
+        "address": "0x284358abc07f9359f19f4b5b4ac91901be2597ba",
+        "feed": "0x2a045cf1c49c61c166c036d2f06fa2d2d984f765",
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "RIVN",
+        "name": "Rivian Automotive • Robinhood Token",
+        "isin": "US76954A1034",
+        "address": "0xb1bf26c1d20ff267a4f93550d1e0d06ac40a114b",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "RKLB",
+        "name": "Rocket Lab Corporation • Robinhood Token",
+        "isin": "US7731211089",
+        "address": "0x3b14c39e89d60d627b42a1a4ca45b5bb45fc12e2",
+        "feed": "0x045477bf65aef6f4f2386ad0164579e48381cc74",
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "RUN",
+        "name": "Sunrun • Robinhood Token",
+        "isin": "US86771W1053",
+        "address": "0x756bc80af765c82da966a788858d65adf14f3793",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "SATS",
+        "name": "EchoStar • Robinhood Token",
+        "isin": "US2787681061",
+        "address": "0x95052ddcd5dc25641657424a8cf04834997e1730",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "SBUX",
+        "name": "Starbucks • Robinhood Token",
+        "isin": "US8552441094",
+        "address": "0x176cde2a6ae48dc6af7c3b6fff52b3f15cdda6d2",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "SCHD",
+        "name": "Schwab US Dividend Equity ETF • Robinhood Token",
+        "isin": "US8085247976",
+        "address": "0xd63abb2c13d7a8421a8017a712802053568e3c1d",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "SGOV",
+        "name": "iShares 0-3 Month Treasury Bond • Robinhood Token",
+        "isin": "US46436E7186",
+        "address": "0x92fd66527192e3e61d4ddd13322aa222de86f9b5",
+        "feed": "0xa0df4ee0fff975306345875e3548fcc519577a11",
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "SHOP",
+        "name": "Shopify • Robinhood Token",
+        "isin": "CA82509L1076",
+        "address": "0xf53f66751b1eff985311b693531e3290f600c410",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "SHY",
+        "name": "iShares 1-3 Year Treasury Bond ETF • Robinhood Token",
+        "isin": "US4642874576",
+        "address": "0xbe274710bf3d9567e1b290ef6a5f9f90ca016fd8",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "SIMO",
+        "name": "Silicon Motion • Robinhood Token",
+        "isin": "US82706C1080",
+        "address": "0x77e655e37f4d913fb9540e0d541d824171a60e81",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "SKHY",
+        "name": "SK hynix Inc. American Depositary Shares • Robinhood Token",
+        "isin": "US78392B2060",
+        "address": "0x84cab63bc87912e71ad199ff14a0ba45de68fef8",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "SLS",
+        "name": "SELLAS Life Sciences • Robinhood Token",
+        "isin": "US81642T2096",
+        "address": "0x285b231728c7e4333799183df1094d775246a535",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "SLV",
+        "name": "iShares Silver Trust • Robinhood Token",
+        "isin": "US46428Q1094",
+        "address": "0x411efb0e7f985935daec3d4c3ebaea0d0ad7d89f",
+        "feed": "0x209b73908e92ae021826ed79609845451ecba2ce",
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "SMCI",
+        "name": "Super Micro Computer • Robinhood Token",
+        "isin": "US86800U3023",
+        "address": "0xc01aa1fecec0605b13bc84874ff7256c0f5f562a",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "SMH",
+        "name": "VanEck Semiconductor ETF • Robinhood Token",
+        "isin": "US92189F6768",
+        "address": "0x072f979c2cac8e1391b0162a87fee094bf8744a0",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "SMR",
+        "name": "NuScale Power • Robinhood Token",
+        "isin": "US67079K1007",
+        "address": "0x1eebee7f74517e0279dfb09d25b0407beec3fdd6",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "SNAP",
+        "name": "Snap • Robinhood Token",
+        "isin": "US83304A1060",
+        "address": "0xf6589f11bc40b669e584073f428b05562f568733",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "SNDK",
+        "name": "Sandisk Corporation • Robinhood Token",
+        "isin": "US80004C2008",
+        "address": "0xb90a19ff0af67f7779aff50a882a9cff42446400",
+        "feed": "0xfb133fa4b7b385802b693a293606682df47109a3",
+        "feed247": "0x7fa2c251b345b8492c039a59a42b38603a05ed9b",
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "SNOW",
+        "name": "Snowflake • Robinhood Token",
+        "isin": "US8334451098",
+        "address": "0xba0cab75495255d0cb58e22b648bfed4ecd1f47e",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "SOFI",
+        "name": "SoFi Technologies • Robinhood Token",
+        "isin": "US83406F1021",
+        "address": "0x98e75885157c80992a8d41b696d8c9c6fb30a926",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "SONY",
+        "name": "Sony • Robinhood Token",
+        "isin": "US8356993076",
+        "address": "0x8b8daa9d27741528f567221ed724abb963d9ab26",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "SOUN",
+        "name": "SoundHound AI • Robinhood Token",
+        "isin": "US8361001071",
+        "address": "0x6e3dfd9f7e1649baa14d25cac18c94d62db10a54",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "SOXX",
+        "name": "iShares Semiconductor ETF • Robinhood Token",
+        "isin": "US4642875235",
+        "address": "0x75742c18bc1f1c5c5f448f4c9d9c6f66dafaaa38",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "SPCX",
+        "name": "Space Exploration Technologies Corp. Class A Common Stock • Robinhood Token",
+        "isin": "US84615Q1031",
+        "address": "0x4a0e65a3eccec6dbe60ae065f2e7bb85fae35eea",
+        "feed": "0xb265810950ba6c5c0ff821c9963014a56fd8bffb",
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "SPMO",
+        "name": "Invesco S&P 500 Momentum ETF • Robinhood Token",
+        "isin": "US46138E3392",
+        "address": "0xad622320e520de39e72d41ef07438c3fd3354875",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "SPOT",
+        "name": "Spotify • Robinhood Token",
+        "isin": "LU1778762911",
+        "address": "0x94e1c8e6009f4e4717388c02bed4c08f1fce7407",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "SPY",
+        "name": "SPDR S&P 500 ETF Trust • Robinhood Token",
+        "isin": "US78462F1030",
+        "address": "0x117cc2133c37b721f49de2a7a74833232b3b4c0c",
+        "feed": "0x319724394d3a0e3669269846abe664cd621f9f6a",
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "TE",
+        "name": "T1 Energy • Robinhood Token",
+        "isin": "US35834F1049",
+        "address": "0xb1969f6604ca1ae7a2cd3f1827876e914594ca2d",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "TEAM",
+        "name": "Atlassian Corporation • Robinhood Token",
+        "isin": "US0494681010",
+        "address": "0x5b97476b922f3305131b8f0b9d333172e87f4aae",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "TEM",
+        "name": "Tempus AI • Robinhood Token",
+        "isin": "US88023B1035",
+        "address": "0xb1cc0ec7db69cf43539119814df40071b9d61793",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "TER",
+        "name": "Teradyne • Robinhood Token",
+        "isin": "US8807701029",
+        "address": "0x2778c5024d5ca2cdb0f8ead671ffc69963adcd9c",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "TSEM",
+        "name": "Tower Semiconductor • Robinhood Token",
+        "isin": "IL0010823792",
+        "address": "0x89776d4cd68193597a2fc132cfac1fde36ccea8a",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "TSLA",
+        "name": "Tesla • Robinhood Token",
+        "isin": "US88160R1014",
+        "address": "0x322f0929c4625ed5bad873c95208d54e1c003b2d",
+        "feed": "0x4a1166a659a55625345e9515b32adecea5547c38",
+        "feed247": "0x39edf5ef54150a30d2c4f1b982fbb8f93050bc37",
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "TSM",
+        "name": "Taiwan Semiconductor Manufacturing • Robinhood Token",
+        "isin": "US8740391003",
+        "address": "0x58ffe4a942d3885baa22d7520691f611ef09e7aa",
+        "feed": "0x874cf94aa8ec88fd9560094dd065f2fb3e41fc2f",
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "TTD",
+        "name": "Trade Desk • Robinhood Token",
+        "isin": "US88339J1051",
+        "address": "0x0b5fb4031cae9163db10b169ee72685f0edc8545",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "TTEQ",
+        "name": "T. Rowe Price Exchange-Traded Funds, Inc. T. Rowe Price Technology ETF • Robinhood Token",
+        "isin": "US87283Q7925",
+        "address": "0x80e10255a83b257f5a8674d363f547842aa53b8e",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "TTWO",
+        "name": "Take-Two Interactive Software • Robinhood Token",
+        "isin": "US8740541094",
+        "address": "0x5e81213613b6b86eab4c6c50d718d34359459786",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "UBER",
+        "name": "Uber • Robinhood Token",
+        "isin": "US90353T1007",
+        "address": "0xbd335aa5a1693f0121a5c0ef18a080e9958da78b",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "UMC",
+        "name": "United Microelectronics • Robinhood Token",
+        "isin": "US9108734057",
+        "address": "0x0e6e67ba88e7b5d9b67636a215c76779b948de79",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "UNH",
+        "name": "UnitedHealth • Robinhood Token",
+        "isin": "US91324P1021",
+        "address": "0xcf364ea52787e289de6f32077834056e3e70d6a8",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "UPS",
+        "name": "UPS • Robinhood Token",
+        "isin": "US9113121068",
+        "address": "0xf23250dac154d05bb671cb0d0ebef3c635c79ce2",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "USAR",
+        "name": "USA Rare Earth • Robinhood Token",
+        "isin": "US91733P1075",
+        "address": "0xd917b029c761d264c6a312bbbcda868658ef86a6",
+        "feed": "0xa994d3684e8400a6c8078226925779fdee682dd9",
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "USO",
+        "name": "United States Oil Fund • Robinhood Token",
+        "isin": "US91232N2071",
+        "address": "0xa30fa36db767ad9ed3f7a60fc79526fb4d56d344",
+        "feed": "0x75a9c76ef439e2c7c2e5a34ab105ecfe3766431c",
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "V",
+        "name": "Visa • Robinhood Token",
+        "isin": "US92826C8394",
+        "address": "0x9bff87700337babf5099e99f322f888dafb1d551",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "VICR",
+        "name": "Vicor • Robinhood Token",
+        "isin": "US9258151029",
+        "address": "0x6006ed4b2f94110851ff7509d97d034f0eed9226",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "VRT",
+        "name": "Vertiv • Robinhood Token",
+        "isin": "US92537N1081",
+        "address": "0xfa78c12e6488814a0262e4e802749a4a737d5fb7",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "VSAT",
+        "name": "ViaSat • Robinhood Token",
+        "isin": "US92552V1008",
+        "address": "0x26dcbfb34fc83cabd6990f449674efdc6097ff85",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "VST",
+        "name": "Vistra • Robinhood Token",
+        "isin": "US92840M1027",
+        "address": "0x561e2a49212b7ccf47f2744ccb83e200722fadbc",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "VTI",
+        "name": "Vanguard Morningstar Total Stock Market ETF • Robinhood Token",
+        "isin": "US9229087690",
+        "address": "0x0594134df3f171a354d9c85ebd65b7a6148f6d09",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "WDAY",
+        "name": "Workday • Robinhood Token",
+        "isin": "US98138H1014",
+        "address": "0x82da4646242e1d962e96e932269dc644c94a9caa",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "WDC",
+        "name": "Western Digital • Robinhood Token",
+        "isin": "US9581021055",
+        "address": "0xf52597345a8edf418bc4071b4a35112472277d3e",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "WULF",
+        "name": "TeraWulf • Robinhood Token",
+        "isin": "US88080T1043",
+        "address": "0x348be1a8663f15edde5cdf8a96bb69078f7ab6fd",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "WYFI",
+        "name": "WhiteFiber, Inc. • Robinhood Token",
+        "isin": "KYG961151035",
+        "address": "0x9e7abd3c9139d14e4c86dce0e455aab7a0c2fb3e",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "XLK",
+        "name": "State Street Technology Select Sector SPDR ETF • Robinhood Token",
+        "isin": "US81369Y8030",
+        "address": "0x15cd20759ce7f3285c29a319de2d1a2e098c6f43",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "XNDU",
+        "name": "Xanadu Quantum • Robinhood Token",
+        "isin": "CA98390R1029",
+        "address": "0xa8eb3bccbf2017ee7cbfb652eb51cf2e1b153289",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "XOM",
+        "name": "ExxonMobil Holdings Corporation • Robinhood Token",
+        "isin": "US30233Q1085",
+        "address": "0xf9b46d3d1b22199d4d1025a9cedb540a33f1a2d5",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "ZETA",
+        "name": "Zeta Global • Robinhood Token",
+        "isin": "US98956A1051",
+        "address": "0xe674c5c071821f48bb2d12cadb83617eff438f9e",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "ZM",
+        "name": "Zoom • Robinhood Token",
+        "isin": "US98980L1017",
+        "address": "0x44c4f142009036cf477ed2d09932051843137cf1",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      },
+      {
+        "symbol": "ZS",
+        "name": "Zscaler • Robinhood Token",
+        "isin": "US98980G1022",
+        "address": "0x7dc013eb55e436f30d7ed1afe4e36d6e45e3c3f7",
+        "feed": null,
+        "feed247": null,
+        "tradable": {
+          "regular": true,
+          "extended": true,
+          "overnight": true
+        }
+      }
+    ]
+  },
+  "signatures": [
+    {
+      "alg": "ed25519",
+      "publicKey": "1adb32fab1cb978b0a4ae6f8936cdf26702a91b6572846f50a682f3ed85febea",
+      "signature": "ad29c06f87650b683976affea637c8dc26b51cca1d4d17be73fda318045894ca0b4793d7768d3f1073b24b6d16565a574272acdee65fe1fb92311644fe86b907"
+    }
+  ]
+}

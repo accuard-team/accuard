@@ -1,4 +1,4 @@
-export { MAX_TEXT_LENGTH, extract, normalize } from './extract.ts';
+export { LOOK_ALIKES, MAX_TEXT_LENGTH, extract, normalize, skeleton } from './extract.ts';
 export type { Extracted } from './extract.ts';
 export {
   PROVENANCE_FIELDS,

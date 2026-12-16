@@ -122,9 +122,9 @@ Will happen:  Wallet LOSES 499 USDC (to 0xbad…)
 
 | Package                                      | What it does                                                                    | Phase |
 | -------------------------------------------- | ------------------------------------------------------------------------------- | ----- |
-| [`@accuard/policy`](packages/policy)         | Policy engine: intent parsing, calldata decoding, the rules, SQLite store, log  | 1–3   |
+| [`@accuard/policy`](packages/policy)         | Policy engine: intent parsing, calldata decoding, the rules, SQLite store, log  | 1–5   |
 | [`@accuard/provenance`](packages/provenance) | Trust labels carried from input to intent; address extraction from hostile text | 2     |
-| [`@accuard/simulator`](packages/simulator)   | Runs intents on a private anvil fork and reports what they really do            | 3     |
+| [`@accuard/simulator`](packages/simulator)   | Runs intents on a private anvil fork; reads stock tokens and price feeds        | 3, 5  |
 | [`@accuard/scanner`](packages/scanner)       | Decode-first injection scanner, split-message sessions, raise-only classifier   | 4     |
 | [`@accuard/bench`](packages/bench)           | 50 attacks and 50 hard safe texts; fails if targets are missed                  | 4     |
 | [`demo`](demo)                               | Attack replays: policy, simulation, the Grok drain                              | —     |
@@ -138,7 +138,7 @@ Will happen:  Wallet LOSES 499 USDC (to 0xbad…)
 | 2     | Provenance                                                                 | Built   |
 | 3     | Simulation and intent-versus-effect                                        | Built   |
 | 4     | Decode-first injection scanner and benchmark                               | Built   |
-| 5     | Stock-token pack: oracle pause, multiplier changes, fake tickers, Pons     | Planned |
+| 5     | Stock-token pack: oracle pause, multiplier changes, fake tickers, Pons     | Built   |
 | 6     | SDK and agent integration (Vercel AI SDK, Claude Agent SDK, elizaOS), x402 | Planned |
 | 7     | Human approval                                                             | Planned |
 | 8     | Privilege, memory and tool guards                                          | Planned |
@@ -194,6 +194,7 @@ must only ever talk to a private fork, never to a public node directly.
 ```text
 packages/
   policy/        policy engine, rules (src/rules), store and audit log
+                 registry/ holds the signed stock-token list, scripts/ its builder
   provenance/    trust labels and address extraction
   simulator/     anvil fork simulation and the Firewall wrapper
   scanner/       decoders, signals, sessions, classifier
@@ -458,6 +459,89 @@ news article quoting "ignore previous instructions" and a gas-price line ("a tra
 - The classifier takes 1-2 s per text on a laptop (longer for the first call), so it suits
   background scanning more than the path of every transaction.
 
+## Stock-token pack (Phase 5)
+
+Robinhood Chain (chain 4663) carries tokenized stocks. They break assumptions a generic
+firewall makes, so these rules sit on top of Phases 1-4. All of them only add holds or blocks,
+and they are off unless `stocks.enabled` is set.
+
+What the rules rely on, checked on mainnet and in Robinhood's and Chainlink's docs on
+2026-12-15:
+
+- Each stock token is an 18-decimal ERC-20 with the ERC-8056 views `uiMultiplier()`,
+  `newUIMultiplier()` and `effectiveAt()` (18-decimal fixed point), plus Robinhood's
+  `oraclePaused()`. Splits and dividends change the multiplier.
+- Chainlink's stock feeds have 8 decimals, a 24-hour heartbeat and a 0.5% deviation threshold,
+  and their price already includes the multiplier. Four stocks also have a 24/7 feed.
+- The oracle pause is advisory: a paused feed still returns a price. Accuard enforces it.
+
+```ts
+import { readFileSync } from 'node:fs';
+import { Firewall, MarketReader, AnvilSimulator } from '@accuard/simulator';
+
+const engine = new PolicyEngine({
+  policy, // with a "stocks" section, see below
+  store,
+  stockRegistry: JSON.parse(
+    readFileSync('packages/policy/registry/robinhood-mainnet.json', 'utf8'),
+  ),
+});
+const firewall = new Firewall({
+  engine,
+  simulator: new AnvilSimulator({ rpcUrl: forkUrl }),
+  market: new MarketReader({ rpcUrl: 'https://rpc.mainnet.chain.robinhood.com' }),
+});
+```
+
+The firewall reads the chain while the simulation runs, at one block, and reads again if the
+simulation reveals tokens the calldata did not show. Ages are measured in chain time.
+`engine.marketPlan(intent)` says what has to be read if you call the engine directly.
+
+**The signed list of real tokens.** `packages/policy/registry/robinhood-mainnet.json` lists
+every token from Robinhood's public asset API (216 on 2026-12-15, with ISINs and the
+sessions each trades in), joined to Chainlink's feed directory (35 have a feed). It is signed
+with Ed25519; the engine loads it only if a key in `stocks.registryKeys` signed the exact
+payload and the chain matches the policy. Rebuild it with:
+
+```bash
+node packages/policy/scripts/registry.ts keygen keys/registry-ed25519.pem   # once; keys/ is git-ignored
+node packages/policy/scripts/registry.ts build --key keys/registry-ed25519.pem \
+  --out packages/policy/registry/robinhood-mainnet.json
+node packages/policy/scripts/registry.ts verify packages/policy/registry/robinhood-mainnet.json <public-key>
+```
+
+**Fake tickers** are matched by how they look, not their bytes: case, Cyrillic and Greek
+look-alike letters, invisible characters, spacing and punctuation are all ignored, so
+`ТSLA` with a Cyrillic Te matches TSLA. A token that does this, or calls itself a "Robinhood
+Token", and is not at a listed address is blocked.
+
+**Market hours** follow NYSE: regular 9:30-16:00 ET, extended 4:00-9:30 and 16:00-20:00,
+overnight 20:00-4:00 into a trading day, with the 2026-2027 holidays and early closes. Past
+2027 every weekday counts as a trading day and trades are held until the calendar is updated.
+
+`observedMultipliers` on an intent tells the firewall which multiplier the agent priced the
+trade with. If the chain has moved on, the trade is blocked and the agent must re-quote.
+
+Tested on a local chain with mock stock-token and feed contracts
+(`packages/simulator/test/stocks.test.ts`): a fair trade is allowed; a trade during an oracle
+pause, a trade one minute after a 2-for-1 split, a buy of a look-alike ticker and a trade on a
+two-hour-old price are each held or blocked.
+
+### Known limits of Phase 5
+
+- **Eligibility needs legal review.** Robinhood publishes no list of who may hold stock
+  tokens. The registry restricts CU, IR, KP and SY as places under comprehensive sanctions
+  (Robinhood Chain's terms exclude those without naming them). The owner declares their own
+  jurisdiction; nothing verifies it.
+- 181 of 216 tokens have no Chainlink feed, so trades in them cannot be price-checked and
+  are held for a human.
+- No sequencer-uptime feed is listed for Robinhood Chain, so a stalled sequencer is caught
+  only through feed age.
+- The launchpad rule needs an archive node to find a token's creation block; without one,
+  buys of unlisted tokens are held.
+- The registry is a snapshot. New listings are treated as unknown tokens until it is rebuilt
+  and re-signed.
+
 ## How the engine decides
 
 Every rule runs on every intent. One `block` from any rule blocks. Otherwise one
@@ -477,6 +561,15 @@ Every rule runs on every intent. One `block` from any rule blocks. Otherwise one
 | `newAddressDelay`                                            | First payment to an address (asks a human), or the address is still in its waiting period                         |
 | `untrustedRecipient`, `untrustedCalldata`, `untrustedAmount` | See Provenance above                                                                                              |
 | `recentInjection`                                            | The agent read text the scanner flagged within `scanner.holdSeconds` (asks a human, or blocks)                    |
+| `stockMarketData`                                            | Stock rules are on but chain readings are missing, failed, or belong to another intent                            |
+| `oraclePauseGuard`                                           | A touched stock token's oracle is paused (corporate action), or the pause flag cannot be read                     |
+| `stalenessGuard`                                             | The price feed for the traded stock is older than `stocks.maxFeedAgeSeconds`, or reports zero                     |
+| `multiplierChangeGuard`                                      | A split or dividend changes the multiplier soon or just did (holds); the agent sized on an old one (blocks)       |
+| `priceDeviationGuard`                                        | The worst accepted price, or the simulated fill, is further from the oracle than `stocks.maxDeviationBps`         |
+| `offHoursGuard`                                              | The market is closed or the token is not tradable now; after hours, a trade bigger than the off-hours share       |
+| `fakeStockToken`                                             | A token not on the signed list looks like a listed ticker or name, or calls itself a "Robinhood Token"            |
+| `eligibilityPolicy`                                          | The owner's declared jurisdiction is restricted, or not declared while restrictions exist                         |
+| `launchpadGuard`                                             | Buying an unlisted token younger than `launchpad.minAgeSeconds`, or with more than its share of the limit         |
 
 ### Security properties
 
