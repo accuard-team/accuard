@@ -1,0 +1,24 @@
+{
+  "listen": { "host": "127.0.0.1", "port": 8787 },
+  "agents": [
+    {
+      "policy": "../../packages/policy/policy.example.json",
+      "store": "accuard.db",
+      "rpcUrl": "https://rpc.testnet.chain.robinhood.com",
+      "forkRpcUrl": "http://127.0.0.1:8545",
+      "accountKeyEnv": "ACCUARD_AGENT_KEY"
+    }
+  ],
+  "keys": [
+    {
+      "agentId": "replace-with-policy-agentId",
+      "role": "agent",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "agentId": "replace-with-policy-agentId",
+      "role": "owner",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  ]
+}

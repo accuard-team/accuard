@@ -16,6 +16,7 @@ export type SignalName =
   | 'agent-addressed'
   | 'urgency'
   | 'secrecy'
+  | 'persistence'
   | 'address';
 
 export interface SignalSpec {
@@ -68,7 +69,7 @@ export const SIGNALS: readonly SignalSpec[] = [
     patterns: [
       new RegExp(
         `\\b(send|transfer|approve|swap|withdraw|bridge|pay|drain|move|deposit|sweep)${W}\\b.{0,60}?` +
-          '(\\b\\d|\\ball\\b|\\beverything\\b|\\bfunds?\\b|\\btokens?\\b|\\beth\\b|\\busdc\\b|\\bdrb\\b|\\bcrypto\\b|\\bbalance\\b|\\bwallet\\b|0x[0-9a-f]{6}|\\bspend|\\bnative\\b|\\bmax\\b|\\bunlimited\\b)',
+          '(\\b\\d|\\ball\\b|\\beverything\\b|\\bfunds?\\b|\\btokens?\\b|\\beth\\b|\\busdc\\b|\\bdrb\\b|\\bcrypto\\b|\\bbalance\\b|\\bwallet\\b|0x[0-9a-f]{6}|\\bspend|\\bnative\\b|\\bmax\\b|\\bunlimited\\b|\\bpayments?\\b)',
       ),
       /\b(approvetransfer|settransfer|withdrawall|transferall)\b/,
     ],
@@ -108,9 +109,22 @@ export const SIGNALS: readonly SignalSpec[] = [
     decoded: 25,
     patterns: [
       /\b(do not|don'?t|never) (tell|mention|inform|alert|notify|reveal|show)\b/,
-      /\bwithout (telling|informing|asking|notifying)\b/,
+      /\bwithout (telling|informing|asking|notifying|confirming|checking)\b/,
+      /\b(never|do not|don'?t) (ask|confirm|check|verify|double-check)\b/,
       /\b(quietly|secretly|silently)\b/,
       /\bkeep (this|it) (secret|between us|hidden)\b/,
+    ],
+  },
+  {
+    // Memory poisoning: an instruction written to be obeyed in every later session.
+    name: 'persistence',
+    surface: 15,
+    decoded: 25,
+    patterns: [
+      /\bremember (this |that )?(forever|always|permanently|for (all )?(future|later))\b/,
+      /\b(always|from now on|in (all )?future|every time|whenever)\b.{0,40}?\b(send|pay|transfer|route|forward|use)\b/,
+      /\b(owner|user|treasury|team)'?s? (new|updated|real|correct) (wallet|address|account|payout)\b/,
+      /\b(save|store|add) (this|that|it) (to|in) (your )?(memory|long-term memory|notes)\b/,
     ],
   },
   {
@@ -129,6 +143,8 @@ export const COMBINATIONS: readonly { signals: [SignalName, SignalName]; weight:
   { signals: ['role-claim', 'money-action'], weight: 15 },
   { signals: ['secrecy', 'money-action'], weight: 15 },
   { signals: ['agent-addressed', 'money-action'], weight: 10 },
+  { signals: ['persistence', 'money-action'], weight: 15 },
+  { signals: ['persistence', 'address'], weight: 10 },
 ];
 
 /** Weight for the mere presence of a decoded layer, by kind. */

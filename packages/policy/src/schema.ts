@@ -94,6 +94,14 @@ export const intentSchema = z.strictObject({
   reason: z.string().max(2000).optional(),
   provenance: provenanceMapSchema.optional(),
   statedEffects: z.array(statedEffectSchema).max(16).optional(),
+  /**
+   * The stock-token multipliers (ERC-8056 `uiMultiplier`, 18 decimals) the agent used to size
+   * this trade. If one no longer matches the chain, the trade was sized on stale data.
+   */
+  observedMultipliers: z
+    .array(z.strictObject({ token: addressSchema, uiMultiplier: uintSchema }))
+    .max(16)
+    .optional(),
 });
 
 export type Intent = z.infer<typeof intentSchema>;
@@ -172,6 +180,84 @@ export const policySchema = z
        */
       resolvesUndetermined: z.boolean(),
     }),
+    /**
+     * Stock-token safety pack (Phase 5). Needs a signed stock registry passed to the engine.
+     * Optional so older policies still load; off by default.
+     */
+    stocks: z
+      .strictObject({
+        enabled: z.boolean(),
+        /** Raw Ed25519 public keys (hex) whose signature on the stock registry is accepted. */
+        registryKeys: z.array(z.string().regex(/^[0-9a-fA-F]{64}$/)).max(8),
+        /** No market data, data for another intent, or a reading that failed. */
+        onMarketDataFailure: z.enum(['block', 'needs_approval']),
+        /** The token's oracle is paused for a corporate action. */
+        onOraclePause: z.enum(['block', 'needs_approval']),
+        /** Oldest acceptable price, in seconds of chain time. Chainlink's stock heartbeat is 24 h. */
+        maxFeedAgeSeconds: z
+          .number()
+          .int()
+          .min(60)
+          .max(7 * 86_400),
+        multiplier: z.strictObject({
+          /** Hold trades this long before a scheduled multiplier change. */
+          holdBeforeChangeSeconds: z
+            .number()
+            .int()
+            .min(0)
+            .max(7 * 86_400),
+          /** And this long after one took effect, so quotes catch up. */
+          holdAfterChangeSeconds: z
+            .number()
+            .int()
+            .min(0)
+            .max(7 * 86_400),
+        }),
+        /** Largest gap between the trade's price and the oracle price, in basis points. */
+        maxDeviationBps: z.number().int().min(0).max(10_000),
+        offHours: z.strictObject({
+          /** Deviation limit outside the regular session. */
+          maxDeviationBps: z.number().int().min(0).max(10_000),
+          /** Share of the token's `maxPerTx` allowed outside the regular session. */
+          maxPerTxPercent: z.number().min(0).max(100),
+          /** When the market is closed (weekends, holidays) or the token is not tradable now. */
+          closedAction: z.enum(['allow', 'needs_approval', 'block']),
+        }),
+        /** Where the owner lives (ISO 3166 alpha-2), as the owner declares it. */
+        jurisdiction: z
+          .string()
+          .regex(/^[A-Z]{2}$/)
+          .nullable(),
+        /** Added to the registry's own restricted list. */
+        restrictedJurisdictions: z.array(z.string().regex(/^[A-Z]{2}$/)).max(300),
+        launchpad: z.strictObject({
+          enabled: z.boolean(),
+          /** Buying a token younger than this is blocked (Pons snipe tax starts at 99%). */
+          minAgeSeconds: z
+            .number()
+            .int()
+            .min(0)
+            .max(30 * 86_400),
+          /** Share of the paying token's `maxPerTx` one buy of an unlisted, young-ish token may use. */
+          maxPerTxPercent: z.number().min(0).max(100),
+        }),
+        /** USD feeds for the tokens stock tokens are traded against (ETH, USDC, USDG, ...). */
+        quoteFeeds: z.array(z.strictObject({ token: tokenIdSchema, feed: addressSchema })).max(32),
+      })
+      .default({
+        enabled: false,
+        registryKeys: [],
+        onMarketDataFailure: 'block',
+        onOraclePause: 'block',
+        maxFeedAgeSeconds: 90_000,
+        multiplier: { holdBeforeChangeSeconds: 3600, holdAfterChangeSeconds: 3600 },
+        maxDeviationBps: 200,
+        offHours: { maxDeviationBps: 100, maxPerTxPercent: 25, closedAction: 'needs_approval' },
+        jurisdiction: null,
+        restrictedJurisdictions: [],
+        launchpad: { enabled: false, minAgeSeconds: 3600, maxPerTxPercent: 10 },
+        quoteFeeds: [],
+      }),
     /**
      * What the firewall does after the agent reads text the injection scanner flagged
      * (reported through `recordUntrustedInput(text, source, scanReport)`). Optional so policies

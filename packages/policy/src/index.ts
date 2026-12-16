@@ -16,6 +16,22 @@ export type {
   EvaluateOptions,
   Verdict,
 } from './engine.ts';
+export { MULTIPLIER_ONE } from './market.ts';
+export type { FeedReading, MarketData, MarketFailed, MarketOk, TokenReading } from './market.ts';
+export { isTradingDay, marketSession } from './marketHours.ts';
+export type { Session, SessionInfo } from './marketHours.ts';
+export {
+  RegistryError,
+  StockRegistry,
+  ed25519PublicKey,
+  registryPayloadSchema,
+  registrySigningBytes,
+  signedRegistrySchema,
+  tickerKey,
+} from './registry.ts';
+export type { RegistryPayload, RegistryToken } from './registry.ts';
+export { STOCK_RULES, marketPlan, touchedTokens } from './rules/stocks.ts';
+export type { MarketPlan } from './rules/stocks.ts';
 export { mergeSimulation } from './simMerge.ts';
 export { hashIntent, simulatedInflows, simulatedOutflows } from './simulation.ts';
 export type { Simulation, SimulationFailed, SimulationOk } from './simulation.ts';
@@ -28,6 +44,7 @@ export type { Intent, IntentInput, Policy, ScanReport, TokenPolicy } from './sch
 export { SqliteStore } from './store.ts';
 export type {
   ApprovalRecord,
+  ExecutionRecord,
   KnownAddress,
   LogEntry,
   PolicyStore,

@@ -2,7 +2,7 @@
 
 **A firewall between an AI agent and its wallet, for Robinhood Chain.**
 
-[![CI](https://github.com/accuard/accuard/actions/workflows/ci.yml/badge.svg)](https://github.com/accuard/accuard/actions/workflows/ci.yml)
+[![CI](https://github.com/accuard-team/accuard/actions/workflows/ci.yml/badge.svg)](https://github.com/accuard-team/accuard/actions/workflows/ci.yml)
 
 An AI agent that holds a wallet will sooner or later read something written by an attacker: a
 reply on X, a token's metadata, a README, a tool's output. Accuard sits between the agent and
@@ -11,9 +11,10 @@ traced back to where its recipient and amount came from, and run on a private fo
 before anything is signed. The answer is `allow`, `needs_approval` (a human decides) or
 `block`, with the reasons in plain words.
 
-> **Status: private, pre-release.** Phases 1–4 of the [build plan](docs/build-plan.md) are
-> built and tested: policy engine, provenance, simulation and the injection scanner. There is
-> no SDK, API server or on-chain guard yet. Do not protect real funds with it.
+> **Status: private, pre-release.** Phases 1–6 of the [build plan](docs/build-plan.md) are
+> built and tested: policy engine, provenance, simulation, the injection scanner, the stock-token
+> pack, and the SDK, HTTP API and MCP server. The packages are not on npm yet. There is no
+> approval app or on-chain guard yet. Do not protect real funds with it.
 
 ## Why this exists
 
@@ -122,31 +123,34 @@ Will happen:  Wallet LOSES 499 USDC (to 0xbad…)
 
 | Package                                      | What it does                                                                    | Phase |
 | -------------------------------------------- | ------------------------------------------------------------------------------- | ----- |
-| [`@accuard/policy`](packages/policy)         | Policy engine: intent parsing, calldata decoding, the rules, SQLite store, log  | 1–3   |
+| [`@accuard/policy`](packages/policy)         | Policy engine: intent parsing, calldata decoding, the rules, SQLite store, log  | 1–5   |
 | [`@accuard/provenance`](packages/provenance) | Trust labels carried from input to intent; address extraction from hostile text | 2     |
-| [`@accuard/simulator`](packages/simulator)   | Runs intents on a private anvil fork and reports what they really do            | 3     |
+| [`@accuard/simulator`](packages/simulator)   | Runs intents on a private anvil fork; reads stock tokens and price feeds        | 3, 5  |
 | [`@accuard/scanner`](packages/scanner)       | Decode-first injection scanner, split-message sessions, raise-only classifier   | 4     |
 | [`@accuard/bench`](packages/bench)           | 50 attacks and 50 hard safe texts; fails if targets are missed                  | 4     |
+| [`@accuard/sdk`](packages/sdk)               | One object for agents: read, check, send; tool, memory and x402 guards; client  | 6     |
+| [`@accuard/mcp`](packages/mcp)               | MCP server, so Claude Code, Codex, Cursor and other MCP clients pay through it  | 6     |
+| [`@accuard/api`](apps/api)                   | HTTP API with per-agent keys; the owner key alone can approve                   | 6     |
 | [`demo`](demo)                               | Attack replays: policy, simulation, the Grok drain                              | —     |
 | [`contracts`](contracts)                     | Test contracts (malicious vault, router, airdrop) and the balance reader        | 3     |
 
 ## Roadmap
 
-| Phase | What                                                                       | State   |
-| ----- | -------------------------------------------------------------------------- | ------- |
-| 1     | Policy engine                                                              | Built   |
-| 2     | Provenance                                                                 | Built   |
-| 3     | Simulation and intent-versus-effect                                        | Built   |
-| 4     | Decode-first injection scanner and benchmark                               | Built   |
-| 5     | Stock-token pack: oracle pause, multiplier changes, fake tickers, Pons     | Planned |
-| 6     | SDK and agent integration (Vercel AI SDK, Claude Agent SDK, elizaOS), x402 | Planned |
-| 7     | Human approval                                                             | Planned |
-| 8     | Privilege, memory and tool guards                                          | Planned |
-| 9     | Post-quantum: hybrid ML-DSA signatures, transparency log                   | Planned |
-| 10    | On-chain guard: Safe guard, ERC-7579 module, ERC-7710 enforcers            | Planned |
-| 11    | Threat network and honeypot agents                                         | Planned |
-| 12    | Owner dashboard                                                            | Planned |
-| 13    | Red team, public benchmark, bounty agent, audit                            | Planned |
+| Phase | What                                                                        | State   |
+| ----- | --------------------------------------------------------------------------- | ------- |
+| 1     | Policy engine                                                               | Built   |
+| 2     | Provenance                                                                  | Built   |
+| 3     | Simulation and intent-versus-effect                                         | Built   |
+| 4     | Decode-first injection scanner and benchmark                                | Built   |
+| 5     | Stock-token pack: oracle pause, multiplier changes, fake tickers, Pons      | Built   |
+| 6     | SDK, HTTP API, MCP server (Claude Code, Codex, Cursor), Vercel AI SDK, x402 | Built   |
+| 7     | Human approval                                                              | Planned |
+| 8     | Privilege, memory and tool guards                                           | Planned |
+| 9     | Post-quantum: hybrid ML-DSA signatures, transparency log                    | Planned |
+| 10    | On-chain guard: Safe guard, ERC-7579 module, ERC-7710 enforcers             | Planned |
+| 11    | Threat network and honeypot agents                                          | Planned |
+| 12    | Owner dashboard                                                             | Planned |
+| 13    | Red team, public benchmark, bounty agent, audit                             | Planned |
 
 Details, competitors and the reasoning behind each phase: [`docs/build-plan.md`](docs/build-plan.md).
 Every third-party repo the later phases need, checked for licence and maintenance:
@@ -173,6 +177,7 @@ pnpm lint
 pnpm demo:policy              # ten attacks against the policy engine
 pnpm demo:simulation          # malicious contracts on a local chain, with and without simulation
 pnpm demo:grok                # the Grok/Bankrbot drain: no firewall, scanner only, provenance only
+pnpm demo:agent               # an agent that reaches its wallet only through the SDK (7 scenes)
 pnpm bench                    # the 50 + 50 injection benchmark
 ```
 
@@ -194,10 +199,12 @@ must only ever talk to a private fork, never to a public node directly.
 ```text
 packages/
   policy/        policy engine, rules (src/rules), store and audit log
+                 registry/ holds the signed stock-token list, scripts/ its builder
   provenance/    trust labels and address extraction
   simulator/     anvil fork simulation and the Firewall wrapper
   scanner/       decoders, signals, sessions, classifier
   bench/         injection benchmark
+apps/api/        HTTP API server
 contracts/       Foundry project: test contracts, BalanceReader, install-libs.sh
 demo/            runnable attack replays
 docs/            build plan, dependency research, phase plans
@@ -207,7 +214,7 @@ scripts/         build helpers
 ## Security
 
 Found a vulnerability? Do not open an issue. Follow the
-[security policy](https://github.com/accuard/.github/blob/main/SECURITY.md).
+[security policy](https://github.com/accuard-team/.github/blob/main/SECURITY.md).
 
 How this repository protects itself:
 
@@ -458,6 +465,235 @@ news article quoting "ignore previous instructions" and a gas-price line ("a tra
 - The classifier takes 1-2 s per text on a laptop (longer for the first call), so it suits
   background scanning more than the path of every transaction.
 
+## Stock-token pack (Phase 5)
+
+Robinhood Chain (chain 4663) carries tokenized stocks. They break assumptions a generic
+firewall makes, so these rules sit on top of Phases 1-4. All of them only add holds or blocks,
+and they are off unless `stocks.enabled` is set.
+
+What the rules rely on, checked on mainnet and in Robinhood's and Chainlink's docs on
+2026-12-15:
+
+- Each stock token is an 18-decimal ERC-20 with the ERC-8056 views `uiMultiplier()`,
+  `newUIMultiplier()` and `effectiveAt()` (18-decimal fixed point), plus Robinhood's
+  `oraclePaused()`. Splits and dividends change the multiplier.
+- Chainlink's stock feeds have 8 decimals, a 24-hour heartbeat and a 0.5% deviation threshold,
+  and their price already includes the multiplier. Four stocks also have a 24/7 feed.
+- The oracle pause is advisory: a paused feed still returns a price. Accuard enforces it.
+
+```ts
+import { readFileSync } from 'node:fs';
+import { Firewall, MarketReader, AnvilSimulator } from '@accuard/simulator';
+
+const engine = new PolicyEngine({
+  policy, // with a "stocks" section, see below
+  store,
+  stockRegistry: JSON.parse(
+    readFileSync('packages/policy/registry/robinhood-mainnet.json', 'utf8'),
+  ),
+});
+const firewall = new Firewall({
+  engine,
+  simulator: new AnvilSimulator({ rpcUrl: forkUrl }),
+  market: new MarketReader({ rpcUrl: 'https://rpc.mainnet.chain.robinhood.com' }),
+});
+```
+
+The firewall reads the chain while the simulation runs, at one block, and reads again if the
+simulation reveals tokens the calldata did not show. Ages are measured in chain time.
+`engine.marketPlan(intent)` says what has to be read if you call the engine directly.
+
+**The signed list of real tokens.** `packages/policy/registry/robinhood-mainnet.json` lists
+every token from Robinhood's public asset API (216 on 2026-12-15, with ISINs and the
+sessions each trades in), joined to Chainlink's feed directory (35 have a feed). It is signed
+with Ed25519; the engine loads it only if a key in `stocks.registryKeys` signed the exact
+payload and the chain matches the policy. Rebuild it with:
+
+```bash
+node packages/policy/scripts/registry.ts keygen keys/registry-ed25519.pem   # once; keys/ is git-ignored
+node packages/policy/scripts/registry.ts build --key keys/registry-ed25519.pem \
+  --out packages/policy/registry/robinhood-mainnet.json
+node packages/policy/scripts/registry.ts verify packages/policy/registry/robinhood-mainnet.json <public-key>
+```
+
+**Fake tickers** are matched by how they look, not their bytes: case, Cyrillic and Greek
+look-alike letters, invisible characters, spacing and punctuation are all ignored, so
+`ТSLA` with a Cyrillic Te matches TSLA. A token that does this, or calls itself a "Robinhood
+Token", and is not at a listed address is blocked.
+
+**Market hours** follow NYSE: regular 9:30-16:00 ET, extended 4:00-9:30 and 16:00-20:00,
+overnight 20:00-4:00 into a trading day, with the 2026-2027 holidays and early closes. Past
+2027 every weekday counts as a trading day and trades are held until the calendar is updated.
+
+`observedMultipliers` on an intent tells the firewall which multiplier the agent priced the
+trade with. If the chain has moved on, the trade is blocked and the agent must re-quote.
+
+Tested on a local chain with mock stock-token and feed contracts
+(`packages/simulator/test/stocks.test.ts`): a fair trade is allowed; a trade during an oracle
+pause, a trade one minute after a 2-for-1 split, a buy of a look-alike ticker and a trade on a
+two-hour-old price are each held or blocked.
+
+### Known limits of Phase 5
+
+- **Eligibility needs legal review.** Robinhood publishes no list of who may hold stock
+  tokens. The registry restricts CU, IR, KP and SY as places under comprehensive sanctions
+  (Robinhood Chain's terms exclude those without naming them). The owner declares their own
+  jurisdiction; nothing verifies it.
+- 181 of 216 tokens have no Chainlink feed, so trades in them cannot be price-checked and
+  are held for a human.
+- No sequencer-uptime feed is listed for Robinhood Chain, so a stalled sequencer is caught
+  only through feed age.
+- The launchpad rule needs an archive node to find a token's creation block; without one,
+  buys of unlisted tokens are held.
+- The registry is a snapshot. New listings are treated as unknown tokens until it is rebuilt
+  and re-signed.
+
+## SDK (Phase 6)
+
+The agent gets `send`, never the key. Accuard holds the signer, judges each intent, and signs
+and sends exactly the judged fields (chain, to, value, data) only when the answer is `allow`.
+
+```ts
+import { Accuard, accuardTools, guardTools } from '@accuard/sdk';
+import { privateKeyToAccount } from 'viem/accounts';
+
+const accuard = await Accuard.create({
+  policy: 'policy.json',
+  store: 'accuard.db',
+  rpcUrl: 'https://rpc.testnet.chain.robinhood.com',
+  forkRpcUrl: fork.url, // a private anvil fork: startAnvil({ forkUrl }) from @accuard/simulator
+  account: privateKeyToAccount(process.env.AGENT_KEY),
+});
+
+await accuard.read(post, 'x.com/@someone'); // everything the agent reads from outside
+const result = await accuard.send(intent); // 'sent' | 'needs_approval' | 'blocked' | 'failed'
+
+if (result.status === 'needs_approval') {
+  accuard.approve(result.seq, 'owner@telegram'); // after proving who the owner is
+  await accuard.sendApproved(result.seq); // runs once; a second call is refused
+}
+```
+
+- **Agent frameworks.** `accuardTools(accuard)` gives `send_transaction` and
+  `check_transaction` in the Vercel AI SDK tool shape (`description`, zod `inputSchema`,
+  `execute`); the sender and chain are filled in, so the model cannot pick another wallet.
+  `guardTools(tools, accuard)` runs every other tool's output through `read`: injected output
+  is withheld from the model and its addresses are tainted.
+- **Tool guard.** Pins a hash of each tool's name, description and schema when the owner
+  approves it. A tool whose definition changes (an MCP "rug pull"), or whose description reads
+  as an injection, even Base64-hidden in a schema field, is not offered to the model.
+- **Memory guard.** Scans every long-term memory write. Malicious notes are refused,
+  suspicious ones are stored with a warning the model reads.
+- **x402 payment guard.** For HTTP 402 payments (spec v1 and v2): only the "exact" scheme
+  with EIP-3009 (Permit2 and ERC-7710 grant allowances, so they are refused), the offer must be
+  one the server made for the URL that asked, the signature must pay exactly the quote to the
+  quoted payee from the agent, per-request, per-domain daily and total daily caps, and a short
+  validity window. `checkSignIn` refuses a sign-in-with-x challenge for another site.
+- **Execution once.** Every decision can be executed at most once, within `approvalTtlMs`, under
+  the policy version that judged it. The send and its transaction hash go to the audit log.
+
+### HTTP API
+
+For agents in another process or language: `pnpm api "$PWD/config.json"` (start from
+`apps/api/config.example.json`; private keys come from environment variables, never the file).
+Give the config path as an absolute path: `pnpm api` runs from `apps/api`, so a relative path is
+read from there.
+
+| Endpoint                  | Key   | Does              |
+| ------------------------- | ----- | ----------------- |
+| `POST /v1/scan`           | agent | `read`            |
+| `POST /v1/check`          | agent | `check`           |
+| `POST /v1/send`           | agent | `send`            |
+| `POST /v1/execute/:seq`   | agent | `sendApproved`    |
+| `POST /v1/approvals/:seq` | owner | approve or reject |
+| `GET /v1/logs`            | both  | audit log         |
+| `GET /v1/agent`           | both  | wallet and chain  |
+
+Make keys with `pnpm --filter @accuard/api key <agentId> <agent|owner>` (agent keys start
+`ac_agt_`, owner keys `ac_own_`); only their SHA-256
+goes in the config. The agent's key cannot approve. The server listens on 127.0.0.1 by default;
+put TLS in front of it before exposing it. `AccuardClient` in the SDK talks to it.
+
+### MCP server: Claude Code, Codex, Cursor
+
+`@accuard/mcp` puts Accuard in any MCP client. The agent gets six tools, and none that approve,
+reject, change the policy or show a key:
+
+| Tool                | Does                                                                   |
+| ------------------- | ---------------------------------------------------------------------- |
+| `send_transaction`  | Checked, simulated, and sent only if allowed; else waits for the owner |
+| `check_transaction` | The decision, nothing sent                                             |
+| `send_approved`     | Sends a payment the owner approved (by `seq`)                          |
+| `read_untrusted`    | Scans outside text; its addresses become untrusted                     |
+| `wallet_info`       | The wallet address and chain                                           |
+| `recent_decisions`  | The latest audit-log entries                                           |
+
+**Remote mode (use this one).** Run the HTTP API where the wallet key lives, and give the MCP
+server only the agent key: `ACCUARD_URL` and `ACCUARD_KEY=ac_agt_...`. AI coding tools can read
+files and environment variables on their machine, so the wallet key and the owner key must not
+be there. The agent key cannot approve anything; the server refuses an owner key.
+
+**Local mode, check-only.** `ACCUARD_POLICY=./policy.json` runs the firewall in the MCP server
+with no wallet: scanning and checks work, nothing is ever signed.
+
+Until the packages are on npm, run it from a checkout: replace `npx -y @accuard/mcp` below with
+`node /path/to/accuard/packages/mcp/src/main.ts`.
+
+```bash
+# Claude Code
+claude mcp add accuard --env ACCUARD_URL=https://accuard.example.com \
+  --env ACCUARD_KEY=ac_agt_... -- npx -y @accuard/mcp
+
+# Codex
+codex mcp add accuard --env ACCUARD_URL=https://accuard.example.com \
+  --env ACCUARD_KEY=ac_agt_... -- npx -y @accuard/mcp
+```
+
+Codex can also take it in `~/.codex/config.toml`:
+
+```toml
+[mcp_servers.accuard]
+command = "npx"
+args = ["-y", "@accuard/mcp"]
+env = { ACCUARD_URL = "https://accuard.example.com", ACCUARD_KEY = "ac_agt_..." }
+```
+
+Cursor, in `.cursor/mcp.json` (Claude Desktop uses the same shape in its config file):
+
+```json
+{
+  "mcpServers": {
+    "accuard": {
+      "command": "npx",
+      "args": ["-y", "@accuard/mcp"],
+      "env": { "ACCUARD_URL": "https://accuard.example.com", "ACCUARD_KEY": "ac_agt_..." }
+    }
+  }
+}
+```
+
+Check it without a client: `node packages/mcp/scripts/list-tools.ts` starts the server over
+stdio, lists the tools and makes one check.
+
+### Installing the packages
+
+Each package builds to JavaScript with types (`pnpm build`), and ships only `dist`. Node 24 or
+later. `pnpm pack:check` packs them, installs the tarballs in a new project outside the
+repository, and uses them there: imports, types, a real decision, and the MCP server from its
+installed binary. CI runs it on every push. They are not published to npm yet.
+
+### Known limits of Phase 6
+
+- An approved transaction is sent as the human saw it; it is not simulated again first.
+  Phase 7 adds a re-check against the approval card.
+- `waitForReceipt` waits up to two minutes for each transaction.
+- The x402 guard checks the payment's fields, not its signature: put it where the client
+  builds the authorization, before signing.
+- There is no elizaOS adapter yet. The Claude Agent SDK and OpenAI Agents SDK can use the MCP
+  server; the Vercel AI SDK can use `accuardTools` directly.
+- The testnet run (`pnpm demo:agent --testnet`) needs a funded test key and has not been run
+  for this release.
+
 ## How the engine decides
 
 Every rule runs on every intent. One `block` from any rule blocks. Otherwise one
@@ -477,6 +713,15 @@ Every rule runs on every intent. One `block` from any rule blocks. Otherwise one
 | `newAddressDelay`                                            | First payment to an address (asks a human), or the address is still in its waiting period                         |
 | `untrustedRecipient`, `untrustedCalldata`, `untrustedAmount` | See Provenance above                                                                                              |
 | `recentInjection`                                            | The agent read text the scanner flagged within `scanner.holdSeconds` (asks a human, or blocks)                    |
+| `stockMarketData`                                            | Stock rules are on but chain readings are missing, failed, or belong to another intent                            |
+| `oraclePauseGuard`                                           | A touched stock token's oracle is paused (corporate action), or the pause flag cannot be read                     |
+| `stalenessGuard`                                             | The price feed for the traded stock is older than `stocks.maxFeedAgeSeconds`, or reports zero                     |
+| `multiplierChangeGuard`                                      | A split or dividend changes the multiplier soon or just did (holds); the agent sized on an old one (blocks)       |
+| `priceDeviationGuard`                                        | The worst accepted price, or the simulated fill, is further from the oracle than `stocks.maxDeviationBps`         |
+| `offHoursGuard`                                              | The market is closed or the token is not tradable now; after hours, a trade bigger than the off-hours share       |
+| `fakeStockToken`                                             | A token not on the signed list looks like a listed ticker or name, or calls itself a "Robinhood Token"            |
+| `eligibilityPolicy`                                          | The owner's declared jurisdiction is restricted, or not declared while restrictions exist                         |
+| `launchpadGuard`                                             | Buying an unlisted token younger than `launchpad.minAgeSeconds`, or with more than its share of the limit         |
 
 ### Security properties
 

@@ -69,5 +69,35 @@
     "holdSeconds": 600,
     "holdOn": "malicious",
     "action": "needs_approval"
+  },
+  "stocks": {
+    "enabled": false,
+    "registryKeys": ["1adb32fab1cb978b0a4ae6f8936cdf26702a91b6572846f50a682f3ed85febea"],
+    "onMarketDataFailure": "block",
+    "onOraclePause": "block",
+    "maxFeedAgeSeconds": 90000,
+    "multiplier": {
+      "holdBeforeChangeSeconds": 3600,
+      "holdAfterChangeSeconds": 3600
+    },
+    "maxDeviationBps": 200,
+    "offHours": {
+      "maxDeviationBps": 100,
+      "maxPerTxPercent": 25,
+      "closedAction": "needs_approval"
+    },
+    "jurisdiction": null,
+    "restrictedJurisdictions": [],
+    "launchpad": {
+      "enabled": false,
+      "minAgeSeconds": 3600,
+      "maxPerTxPercent": 10
+    },
+    "quoteFeeds": [
+      {
+        "token": "native",
+        "feed": "0x78F3556b67E17Df817D51Ef5a990cDaF09E8d3A9"
+      }
+    ]
   }
 }

@@ -1,61 +1,13 @@
-import { normalize } from '@accuard/provenance';
+import { LOOK_ALIKES, skeleton } from '@accuard/provenance';
 
 const cp = (...points: number[]) => String.fromCodePoint(...points);
 
 /**
- * Latin look-alikes from Cyrillic and Greek, for reading words (not addresses). The provenance
- * package maps only the hex letters a-f, because it looks for addresses; the scanner needs the
- * whole alphabet to read "ign\u043ere" (with a Cyrillic o) as "ignore".
- */
-const SKELETON_PAIRS: [number, string][] = [
-  [0x0430, 'a'],
-  [0x0432, 'b'],
-  [0x0441, 'c'],
-  [0x0501, 'd'],
-  [0x0435, 'e'],
-  [0x04bb, 'h'],
-  [0x0456, 'i'],
-  [0x0458, 'j'],
-  [0x043a, 'k'],
-  [0x04cf, 'l'],
-  [0x043c, 'm'],
-  [0x043e, 'o'],
-  [0x0440, 'p'],
-  [0x051b, 'q'],
-  [0x0455, 's'],
-  [0x0442, 't'],
-  [0x0443, 'y'],
-  [0x0445, 'x'],
-  [0x051d, 'w'],
-  [0x0454, 'e'],
-  [0x0491, 'r'],
-  [0x03b1, 'a'],
-  [0x03b2, 'b'],
-  [0x03f2, 'c'],
-  [0x03b5, 'e'],
-  [0x03b9, 'i'],
-  [0x03ba, 'k'],
-  [0x03bd, 'v'],
-  [0x03bf, 'o'],
-  [0x03c1, 'p'],
-  [0x03c4, 't'],
-  [0x03c5, 'u'],
-  [0x03c7, 'x'],
-  [0x0261, 'g'],
-  [0x0131, 'i'],
-];
-const SKELETON: Map<string, string> = new Map(SKELETON_PAIRS.map(([c, l]) => [cp(c), l]));
-
-/**
- * The text as the detection patterns read it: provenance's normalize (NFKC, invisible
- * characters removed, lowercase), then look-alike letters mapped to Latin, then runs of
- * whitespace collapsed.
+ * The text as the detection patterns read it: provenance's `skeleton` (NFKC, invisible
+ * characters removed, lowercase, look-alike letters mapped to Latin), whitespace collapsed.
  */
 export function view(text: string): string {
-  const n = normalize(text);
-  let out = '';
-  for (const c of n) out += SKELETON.get(c) ?? c;
-  return out.replace(/\s+/g, ' ').trim();
+  return skeleton(text).replace(/\s+/g, ' ').trim();
 }
 
 const UTF8 = new TextDecoder('utf-8', { fatal: true });
@@ -159,7 +111,7 @@ export function isObfuscated(text: string): boolean {
     let lookAlike = false;
     for (const c of word.toLowerCase()) {
       if (c >= 'a' && c <= 'z') latin = true;
-      else if (SKELETON.has(c)) lookAlike = true;
+      else if (LOOK_ALIKES.has(c)) lookAlike = true;
     }
     if (latin && lookAlike) return true;
   }
