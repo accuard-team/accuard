@@ -61,7 +61,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             </p>
             <p className="foot__links">
               <a className="link" href={BRAND.repoUrl}>
-                Source code
+                GitHub
               </a>
               <a className="link" href={BRAND.securityPolicyUrl}>
                 Report a vulnerability
