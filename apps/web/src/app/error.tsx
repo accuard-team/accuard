@@ -8,12 +8,16 @@ export default function ErrorPage({
   reset: () => void;
 }) {
   return (
-    <div role="alert" className="max-w-xl space-y-3">
-      <h1 className="text-2xl font-bold">Something went wrong</h1>
-      <p>The page could not be shown. Nothing was signed or sent.</p>
-      <button type="button" onClick={reset} className="rounded-md border px-3 py-1.5 text-sm">
-        Try again
-      </button>
-    </div>
+    <section data-ground="night" className="band band--head">
+      <div role="alert" className="wrap grid gap-6">
+        <h1>Something went wrong</h1>
+        <p className="lead">The page could not be shown. Nothing was signed or sent.</p>
+        <p>
+          <button type="button" onClick={reset} className="btn btn--primary">
+            Try again
+          </button>
+        </p>
+      </div>
+    </section>
   );
 }

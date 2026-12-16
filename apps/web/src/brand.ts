@@ -8,6 +8,8 @@ export const BRAND = {
   chain: 'Robinhood Chain',
   repoUrl: 'https://github.com/accuard/accuard',
   securityPolicyUrl: 'https://github.com/accuard/.github/blob/main/SECURITY.md',
+  /** The marketing site's home page. Overridden at run time by ACCUARD_WEB_SITE_URL. */
+  siteUrl: 'http://127.0.0.1:4317/',
 } as const;
 
 export const pageTitle = (page?: string): string =>

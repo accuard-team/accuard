@@ -1,20 +1,22 @@
 import type { Metadata } from 'next';
 import { CheckWorkspace } from '../../components/check-workspace.tsx';
+import { PageHead } from '../../components/ui.tsx';
 
 export const metadata: Metadata = { title: 'Check a transaction' };
 
 export default function CheckPage() {
   return (
-    <div className="space-y-6">
-      <header className="max-w-3xl space-y-2">
-        <h1 className="text-3xl font-bold tracking-tight">Check a transaction</h1>
-        <p className="text-slate-700 dark:text-slate-300">
-          Your own policy engine, running on the server with an in-memory database. Edit the policy,
-          report what the agent read, and see how a transaction would be judged. The addresses are
-          placeholders; nothing is signed or sent.
-        </p>
-      </header>
-      <CheckWorkspace />
-    </div>
+    <>
+      <PageHead title="Check a transaction">
+        Your own policy engine, running on the server with an in-memory database. Edit the policy,
+        report what the agent read, and see how a transaction would be judged. The addresses are
+        placeholders; nothing is signed or sent.
+      </PageHead>
+      <section data-ground="night" className="band band--flush" aria-label="Workspace">
+        <div className="wrap">
+          <CheckWorkspace />
+        </div>
+      </section>
+    </>
   );
 }

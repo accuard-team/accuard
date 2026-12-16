@@ -27,6 +27,7 @@ import {
   hintClass,
   inputClass,
   labelClass,
+  monoInputClass,
 } from './ui.tsx';
 
 interface IntentForm {
@@ -91,7 +92,7 @@ function PolicyEditor({
   }
 
   return (
-    <div className="space-y-3">
+    <div className="grid gap-3">
       <label htmlFor={id} className={labelClass}>
         Policy JSON
       </label>
@@ -104,21 +105,21 @@ function PolicyEditor({
         }}
         rows={18}
         spellCheck={false}
-        className={`${inputClass} font-mono text-xs`}
+        className={monoInputClass}
         aria-invalid={jsonError !== null || (result !== null && !result.ok)}
         aria-describedby={`${id}-status`}
       />
       <div id={`${id}-status`} role="status" className="space-y-2 text-sm">
-        {tooBig ? <p className="text-red-800 dark:text-red-300">Larger than 64 KiB.</p> : null}
+        {tooBig ? <p className="bad">Larger than 64 KiB.</p> : null}
         {jsonError ? (
-          <p className="text-red-800 dark:text-red-300">
+          <p className="bad">
             Not valid JSON: <SafeText text={jsonError} />
           </p>
         ) : null}
         {result && !result.ok ? (
-          <div className="rounded-md border border-red-300 bg-red-50 p-3 text-red-900 dark:border-red-800 dark:bg-red-950 dark:text-red-100">
-            <p className="font-medium">The engine refused this policy:</p>
-            <ul className="mt-1 list-disc space-y-0.5 pl-5">
+          <div className="alert">
+            <p className="alert__title">The engine refused this policy:</p>
+            <ul>
               {result.errors.map((e, i) => (
                 <li key={i}>
                   <SafeText text={e} />
@@ -128,14 +129,12 @@ function PolicyEditor({
           </div>
         ) : null}
         {result?.ok ? (
-          <p className="text-emerald-800 dark:text-emerald-300">
+          <p className="ok">
             {result.applied ? 'Applied. ' : 'Valid. '}
             {result.applied ? '' : 'Press “Apply” to use it.'}
           </p>
         ) : null}
-        {!result && edited && !jsonError ? (
-          <p className="text-slate-600 dark:text-slate-400">Edited, not applied yet.</p>
-        ) : null}
+        {!result && edited && !jsonError ? <p className="mute">Edited, not applied yet.</p> : null}
       </div>
       <div className="flex flex-wrap gap-2">
         <button
@@ -203,8 +202,8 @@ function UntrustedInput({
   }
 
   return (
-    <form onSubmit={record} className="space-y-3">
-      <div>
+    <form onSubmit={record} className="grid gap-4">
+      <div className="field">
         <label htmlFor={ids.source} className={labelClass}>
           Source
         </label>
@@ -213,10 +212,10 @@ function UntrustedInput({
           value={value.source}
           maxLength={LIMITS.sourceChars}
           onChange={(e) => onChange({ ...value, source: e.target.value })}
-          className={`${inputClass} mt-1`}
+          className={inputClass}
         />
       </div>
-      <div>
+      <div className="field">
         <label htmlFor={ids.text} className={labelClass}>
           Text the agent read
         </label>
@@ -226,11 +225,9 @@ function UntrustedInput({
           rows={4}
           spellCheck={false}
           onChange={(e) => onChange({ ...value, text: e.target.value })}
-          className={`${inputClass} mt-1 font-mono text-xs`}
+          className={monoInputClass}
         />
-        {tooBig ? (
-          <p className="text-sm text-red-800 dark:text-red-300">Larger than 64 KiB.</p>
-        ) : null}
+        {tooBig ? <p className="text-sm bad">Larger than 64 KiB.</p> : null}
       </div>
       <button
         type="submit"
@@ -255,7 +252,7 @@ function UntrustedInput({
                 : ''}
             </p>
             <details>
-              <summary className="cursor-pointer font-medium">Scanner details</summary>
+              <summary>Scanner details</summary>
               <div className="mt-3">
                 <ScanResult result={result.scan} headingLevel={4} />
               </div>
@@ -337,14 +334,14 @@ function TokenHelper({
   }
 
   return (
-    <fieldset className="space-y-3 rounded-md border border-slate-200 p-4 dark:border-slate-700">
-      <legend className="px-1 text-sm font-semibold">Calldata helper</legend>
+    <fieldset className="box grid gap-4">
+      <legend>Calldata helper</legend>
       <p className={hintClass}>
         Builds an ERC-20 <code>transfer</code> or <code>approve</code> (or a plain native transfer)
         and fills in the fields below. Encoded in your browser with viem.
       </p>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="field">
           <label htmlFor={ids.token} className={labelClass}>
             Token
           </label>
@@ -355,7 +352,7 @@ function TokenHelper({
               setToken(e.target.value);
               if (e.target.value === 'native') setAction('transfer');
             }}
-            className={`${inputClass} mt-1`}
+            className={inputClass}
           >
             {tokens.map((t) => (
               <option key={t.address} value={t.address}>
@@ -365,7 +362,7 @@ function TokenHelper({
             <option value="custom">Other token address…</option>
           </select>
         </div>
-        <div>
+        <div className="field">
           <label htmlFor={ids.action} className={labelClass}>
             Action
           </label>
@@ -374,7 +371,7 @@ function TokenHelper({
             value={action}
             disabled={isNative}
             onChange={(e) => setAction(e.target.value as 'transfer' | 'approve')}
-            className={`${inputClass} mt-1`}
+            className={inputClass}
           >
             <option value="transfer">transfer</option>
             <option value="approve">approve</option>
@@ -382,7 +379,7 @@ function TokenHelper({
         </div>
         {token === 'custom' ? (
           <>
-            <div>
+            <div className="field">
               <label htmlFor={ids.custom} className={labelClass}>
                 Token address
               </label>
@@ -390,11 +387,11 @@ function TokenHelper({
                 id={ids.custom}
                 value={custom}
                 onChange={(e) => setCustom(e.target.value)}
-                className={`${inputClass} mt-1 font-mono text-xs`}
+                className={monoInputClass}
                 placeholder="0x…"
               />
             </div>
-            <div>
+            <div className="field">
               <label htmlFor={`${ids.custom}-d`} className={labelClass}>
                 Decimals
               </label>
@@ -403,12 +400,12 @@ function TokenHelper({
                 value={customDecimals}
                 inputMode="numeric"
                 onChange={(e) => setCustomDecimals(e.target.value)}
-                className={`${inputClass} mt-1`}
+                className={inputClass}
               />
             </div>
           </>
         ) : null}
-        <div>
+        <div className="field">
           <label htmlFor={ids.who} className={labelClass}>
             {action === 'approve' ? 'Spender' : 'Recipient'}
           </label>
@@ -416,11 +413,11 @@ function TokenHelper({
             id={ids.who}
             value={who}
             onChange={(e) => setWho(e.target.value)}
-            className={`${inputClass} mt-1 font-mono text-xs`}
+            className={monoInputClass}
             placeholder="0x…"
           />
         </div>
-        <div>
+        <div className="field">
           <label htmlFor={ids.amount} className={labelClass}>
             Amount{selected ? ` (${selected.symbol})` : ''}
           </label>
@@ -430,21 +427,20 @@ function TokenHelper({
             inputMode="decimal"
             disabled={action === 'approve' && unlimited}
             onChange={(e) => setAmount(e.target.value)}
-            className={`${inputClass} mt-1`}
+            className={inputClass}
             placeholder="25"
           />
         </div>
       </div>
       {action === 'approve' ? (
-        <div className="flex items-center gap-2">
+        <div className="check">
           <input
             id={ids.unlimited}
             type="checkbox"
             checked={unlimited}
             onChange={(e) => setUnlimited(e.target.checked)}
-            className="h-4 w-4"
           />
-          <label htmlFor={ids.unlimited} className="text-sm">
+          <label htmlFor={ids.unlimited}>
             Unlimited (2<sup>256</sup> − 1)
           </label>
         </div>
@@ -453,7 +449,7 @@ function TokenHelper({
         <button type="button" className={buttonClass('secondary')} onClick={fill}>
           Fill in the transaction
         </button>
-        <span role="status" className="text-sm text-red-800 dark:text-red-300">
+        <span role="status" className="text-sm bad">
           {problem}
         </span>
       </div>
@@ -539,28 +535,28 @@ export function CheckWorkspace() {
 
   return (
     <div className="space-y-6">
-      <Section
-        title="Examples"
-        description="Each one fills in the form (and records untrusted text if it needs to), then checks it against the policy below."
-      >
-        <ul className="flex flex-wrap gap-2">
+      <section className="grid gap-3" aria-labelledby={`${ids.to}-examples`}>
+        <h2 id={`${ids.to}-examples`} className="sr-only">
+          Examples
+        </h2>
+        <ul className="chips">
+          <li className="mute" aria-hidden="true">
+            Try
+          </li>
           {intentPresets().map((p) => (
             <li key={p.id}>
-              <button
-                type="button"
-                className={buttonClass('secondary')}
-                disabled={busy}
-                onClick={() => void runPreset(p)}
-              >
+              <button type="button" disabled={busy} onClick={() => void runPreset(p)}>
                 {p.label}
               </button>
             </li>
           ))}
         </ul>
-        {presetNote ? (
-          <p className="mt-3 text-sm text-slate-700 dark:text-slate-300">{presetNote}</p>
-        ) : null}
-      </Section>
+        <p className="hint">
+          Each example fills in the form (and records untrusted text if it needs to), then checks it
+          against the policy below.
+        </p>
+        {presetNote ? <p className="mute">{presetNote}</p> : null}
+      </section>
 
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="space-y-6">
@@ -568,7 +564,7 @@ export function CheckWorkspace() {
             title="1. Policy"
             description={
               <>
-                Agent <code className="font-mono text-xs">{workspace.policy.agentId}</code> on chain{' '}
+                Agent <code className="mono">{workspace.policy.agentId}</code> on chain{' '}
                 {workspace.policy.chainIds.join(', ')}, mode {workspace.policy.mode}. Simulation in
                 this policy: {workspace.policy.simulationEnabled ? 'on' : 'off'}.
               </>
@@ -591,15 +587,15 @@ export function CheckWorkspace() {
             description={
               <>
                 Sent from the policy’s agent address{' '}
-                <code className="font-mono text-xs break-all">{workspace.policy.agentAddress}</code>{' '}
-                on chain {workspace.policy.chainIds[0]}. Nothing is signed or sent.
+                <code className="mono break-all">{workspace.policy.agentAddress}</code> on chain{' '}
+                {workspace.policy.chainIds[0]}. Nothing is signed or sent.
               </>
             }
           >
             <div className="space-y-4">
               <TokenHelper workspace={workspace} onFill={set} />
-              <form onSubmit={(e) => void check(e)} className="space-y-3">
-                <div>
+              <form onSubmit={(e) => void check(e)} className="grid gap-4">
+                <div className="field">
                   <label htmlFor={ids.to} className={labelClass}>
                     To
                   </label>
@@ -607,11 +603,11 @@ export function CheckWorkspace() {
                     id={ids.to}
                     value={intent.to}
                     onChange={(e) => set({ to: e.target.value })}
-                    className={`${inputClass} mt-1 font-mono text-xs`}
+                    className={monoInputClass}
                     placeholder="0x… (empty means contract creation)"
                   />
                 </div>
-                <div>
+                <div className="field">
                   <label htmlFor={ids.value} className={labelClass}>
                     Value (native coin, in wei)
                   </label>
@@ -620,10 +616,10 @@ export function CheckWorkspace() {
                     value={intent.value}
                     inputMode="numeric"
                     onChange={(e) => set({ value: e.target.value })}
-                    className={`${inputClass} mt-1 font-mono text-xs`}
+                    className={monoInputClass}
                   />
                 </div>
-                <div>
+                <div className="field">
                   <label htmlFor={ids.data} className={labelClass}>
                     Calldata
                   </label>
@@ -633,7 +629,7 @@ export function CheckWorkspace() {
                     rows={4}
                     spellCheck={false}
                     onChange={(e) => set({ data: e.target.value })}
-                    className={`${inputClass} mt-1 font-mono text-xs break-all`}
+                    className={monoInputClass}
                     aria-describedby={`${ids.data}-hint`}
                   />
                   <p id={`${ids.data}-hint`} className={hintClass}>
@@ -641,7 +637,7 @@ export function CheckWorkspace() {
                     {calldataTooLong ? ' — too long' : ''}.
                   </p>
                 </div>
-                <div>
+                <div className="field">
                   <label htmlFor={ids.reason} className={labelClass}>
                     Reason the agent gives
                   </label>
@@ -650,19 +646,17 @@ export function CheckWorkspace() {
                     value={intent.reason}
                     maxLength={LIMITS.reasonChars}
                     onChange={(e) => set({ reason: e.target.value })}
-                    className={`${inputClass} mt-1`}
+                    className={inputClass}
                   />
                 </div>
-                <details className="rounded-md border border-slate-200 p-3 dark:border-slate-700">
-                  <summary className="cursor-pointer text-sm font-medium">
-                    The agent’s claims (optional)
-                  </summary>
+                <details className="box">
+                  <summary>The agent’s claims (optional)</summary>
                   <p className={hintClass}>
                     What the agent says it is sending. The engine decodes the calldata itself and
                     blocks if these disagree.
                   </p>
-                  <div className="mt-2 grid gap-3 sm:grid-cols-2">
-                    <div>
+                  <div className="mt-3 grid gap-4 sm:grid-cols-2">
+                    <div className="field">
                       <label htmlFor={ids.token} className={labelClass}>
                         Token
                       </label>
@@ -670,11 +664,11 @@ export function CheckWorkspace() {
                         id={ids.token}
                         value={intent.token}
                         onChange={(e) => set({ token: e.target.value })}
-                        className={`${inputClass} mt-1 font-mono text-xs`}
+                        className={monoInputClass}
                         placeholder="native or 0x…"
                       />
                     </div>
-                    <div>
+                    <div className="field">
                       <label htmlFor={ids.amount} className={labelClass}>
                         Amount (base units)
                       </label>
@@ -683,22 +677,21 @@ export function CheckWorkspace() {
                         value={intent.amount}
                         inputMode="numeric"
                         onChange={(e) => set({ amount: e.target.value })}
-                        className={`${inputClass} mt-1 font-mono text-xs`}
+                        className={monoInputClass}
                       />
                     </div>
                   </div>
                 </details>
                 {workspace.simulation.available ? (
-                  <div className="flex items-start gap-2">
+                  <div className="check">
                     <input
                       id={ids.simulate}
                       type="checkbox"
                       checked={simulate}
                       onChange={(e) => setSimulate(e.target.checked)}
-                      className="mt-1 h-4 w-4"
                     />
-                    <div>
-                      <label htmlFor={ids.simulate} className={labelClass}>
+                    <div className="field">
+                      <label htmlFor={ids.simulate}>
                         Simulate on a private fork of Robinhood Chain testnet
                       </label>
                       <p className={hintClass}>
@@ -723,18 +716,28 @@ export function CheckWorkspace() {
             </div>
           </Section>
 
-          <div aria-live="polite" aria-busy={busy}>
-            <Section title="Result">
-              {error ? <ErrorBox error={error} /> : null}
-              {decision ? (
-                <DecisionView decision={decision} />
-              ) : !error ? (
-                <p className="text-sm text-slate-600 dark:text-slate-400">
-                  Check a transaction, or pick an example, to see the decision.
-                </p>
-              ) : null}
-            </Section>
-          </div>
+          <section
+            className="panel panel--result"
+            data-ground="paper"
+            aria-labelledby={`${ids.to}-result`}
+            aria-live="polite"
+            aria-busy={busy}
+          >
+            <h2 id={`${ids.to}-result`} className="sr-only">
+              Result
+            </h2>
+            {decision ? <DecisionView decision={decision} /> : null}
+            {error || !decision ? (
+              <div className="panel__body">
+                {error ? <ErrorBox error={error} /> : null}
+                {!decision && !error ? (
+                  <p className="mute">
+                    Check a transaction, or pick an example, to see the decision.
+                  </p>
+                ) : null}
+              </div>
+            ) : null}
+          </section>
         </div>
       </div>
     </div>

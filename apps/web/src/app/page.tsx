@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import { BRAND } from '../brand.ts';
-import { buttonClass } from '../components/ui.tsx';
+import { Verdict } from '../components/ui.tsx';
 import { ROADMAP } from '../lib/roadmap.ts';
+import type { Verdict as V } from '../lib/types.ts';
 
 const FLOW = [
   {
@@ -30,6 +31,12 @@ const FLOW = [
   },
 ];
 
+const OUTCOMES: { v: V; then: string }[] = [
+  { v: 'allow', then: 'The wallet could sign' },
+  { v: 'needs_approval', then: 'A human decides' },
+  { v: 'block', then: 'Nothing is signed' },
+];
+
 const TOOLS = [
   {
     href: '/scan',
@@ -54,117 +61,108 @@ const TOOLS = [
 ];
 
 export default function Home() {
-  const built = ROADMAP.filter((r) => r.built);
-  const planned = ROADMAP.filter((r) => !r.built);
   return (
-    <div className="space-y-12">
-      <section aria-labelledby="intro" className="max-w-3xl space-y-4">
-        <h1 id="intro" className="text-3xl font-bold tracking-tight sm:text-4xl">
-          {BRAND.tagline}.
-        </h1>
-        <p className="text-lg text-slate-700 dark:text-slate-300">
-          An AI agent that holds a wallet will sooner or later read something written by an
-          attacker. {BRAND.name} sits between the agent and its keys on {BRAND.chain}: every
-          transaction the agent wants to send is checked against its owner’s policy, traced back to
-          where its recipient came from, and can be run on a private copy of the chain before
-          anything is signed.
-        </p>
-        <p className="text-slate-700 dark:text-slate-300">
-          This site lets you try the engine in your browser. It never holds keys and never sends a
-          transaction.
-        </p>
-        <div className="flex flex-wrap gap-3 pt-2">
-          <Link href="/scan" className={buttonClass('primary')}>
-            Scan some text
-          </Link>
-          <Link href="/check" className={buttonClass('secondary')}>
-            Check a transaction
-          </Link>
-        </div>
-      </section>
-
-      <section aria-labelledby="how" className="space-y-4">
-        <h2 id="how" className="text-2xl font-semibold">
-          How it works
-        </h2>
-        <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {FLOW.map((step, i) => (
-            <li
-              key={step.title}
-              className="rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900"
-            >
-              <p className="text-xs font-semibold tracking-wide text-slate-500 uppercase dark:text-slate-400">
-                Step {i + 1}
-              </p>
-              <h3 className="mt-1 font-semibold">{step.title}</h3>
-              <p className="mt-2 text-sm text-slate-700 dark:text-slate-300">{step.body}</p>
-            </li>
-          ))}
-        </ol>
-        <p className="text-sm text-slate-600 dark:text-slate-400">
-          The scanner can only make things stricter. Even if it misses an attack, an address that
-          only an attacker vouched for cannot be paid without a human.
-        </p>
-      </section>
-
-      <section aria-labelledby="tools" className="space-y-4">
-        <h2 id="tools" className="text-2xl font-semibold">
-          Tools
-        </h2>
-        <ul className="grid gap-4 sm:grid-cols-2">
-          {TOOLS.map((tool) => (
-            <li key={tool.href}>
-              <Link
-                href={tool.href}
-                className="block h-full rounded-lg border border-slate-200 p-4 hover:border-slate-400 hover:bg-slate-50 dark:border-slate-800 dark:hover:border-slate-600 dark:hover:bg-slate-900"
-              >
-                <span className="font-semibold">{tool.title} →</span>
-                <span className="mt-1 block text-sm text-slate-700 dark:text-slate-300">
-                  {tool.body}
-                </span>
+    <>
+      <section data-ground="night" className="band band--head" aria-labelledby="intro">
+        <div className="wrap section-head">
+          <h1 id="intro">{BRAND.tagline}</h1>
+          <div className="hero__side">
+            <p className="lead">
+              An AI agent that holds a wallet will sooner or later read something written by an
+              attacker. {BRAND.name} sits between the agent and its keys on {BRAND.chain}: every
+              transaction it wants to send is checked against its owner’s policy, traced back to
+              where its recipient came from, and can be run on a private copy of the chain before
+              anything is signed.
+            </p>
+            <div className="hero__actions">
+              <Link href="/scan" className="btn btn--primary">
+                Scan some text
               </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section aria-labelledby="status" className="space-y-4">
-        <h2 id="status" className="text-2xl font-semibold">
-          What is built
-        </h2>
-        <p className="text-slate-700 dark:text-slate-300">
-          Pre-release. Phases 1 to 4 are built and tested; there is no SDK, approval app or on-chain
-          guard yet. Do not protect real funds with it.
-        </p>
-        <div className="grid gap-6 md:grid-cols-2">
-          <div>
-            <h3 className="font-semibold">Built</h3>
-            <ul className="mt-2 space-y-1 text-sm">
-              {built.map((r) => (
-                <li key={r.phase}>
-                  <span className="mr-2 inline-block rounded bg-emerald-100 px-1.5 text-xs font-semibold text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200">
-                    Phase {r.phase}
-                  </span>
-                  {r.what}
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div>
-            <h3 className="font-semibold">Planned</h3>
-            <ul className="mt-2 space-y-1 text-sm">
-              {planned.map((r) => (
-                <li key={r.phase}>
-                  <span className="mr-2 inline-block rounded bg-slate-100 px-1.5 text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
-                    Phase {r.phase}
-                  </span>
-                  {r.what}
-                </li>
-              ))}
-            </ul>
+              <Link href="/check" className="btn btn--quiet">
+                Check a transaction
+              </Link>
+            </div>
+            <p className="hero__fact">
+              This app runs the real engine. It never holds keys and never sends a transaction.
+            </p>
           </div>
         </div>
       </section>
-    </div>
+
+      <section data-ground="night" className="band band--flush" aria-labelledby="tools">
+        <div className="wrap">
+          <h2 id="tools" className="sr-only">
+            Tools
+          </h2>
+          <ul className="tools">
+            {TOOLS.map((tool) => (
+              <li key={tool.href}>
+                <Link href={tool.href}>
+                  <span className="tools__name">{tool.title}</span>
+                  <span className="tools__body">{tool.body}</span>
+                  <span className="tools__go" aria-hidden="true">
+                    Open →
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section data-ground="paper" className="band" aria-labelledby="how">
+        <div className="wrap">
+          <div className="section-head">
+            <h2 id="how">How it works</h2>
+            <p className="lead">
+              The scanner can only make things stricter. Even if it misses an attack, an address
+              that only an attacker vouched for cannot be paid without a human.
+            </p>
+          </div>
+          <ol className="checks">
+            {FLOW.map((step, i) => (
+              <li key={step.title}>
+                <h3>
+                  <span className="step-n">{String(i + 1).padStart(2, '0')}</span>
+                  {step.title}
+                </h3>
+                <p>{step.body}</p>
+              </li>
+            ))}
+          </ol>
+          <ul className="outcomes" aria-label="Every decision is one of three">
+            {OUTCOMES.map((o) => (
+              <li key={o.v} data-v={o.v}>
+                <Verdict v={o.v} />
+                <span>{o.then}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section data-ground="paper" className="band" aria-labelledby="status">
+        <div className="wrap">
+          <h2 id="status">What is built</h2>
+          <div className="road">
+            <p className="lead">
+              Pre-release. Phases 1 to 4 are built and tested; there is no SDK, approval app or
+              on-chain guard yet. Do not protect real funds with it.
+            </p>
+            <ol className="road__rows">
+              {ROADMAP.map((r) => (
+                <li key={r.phase}>
+                  <span className="mono mute">{r.phase}</span>
+                  <span>{r.what}</span>
+                  <span className="road__state" data-done={r.built ? '' : undefined}>
+                    {r.built ? 'Built and tested' : 'Planned'}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      </section>
+    </>
   );
 }

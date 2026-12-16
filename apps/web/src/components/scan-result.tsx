@@ -1,10 +1,36 @@
 import type { ScanDTO } from '../lib/types.ts';
 import { SafeText } from './safe-text.ts';
-import { Hash, ScanBadge } from './ui.tsx';
+import { Hash, Verdict, scanTone } from './ui.tsx';
 
-const layerName = (path: string[]) => (path.length === 0 ? 'Text as written' : path.join(' → '));
+const layerName = (path: string[]) => (path.length === 0 ? 'Text as written' : path.join(' › '));
 
-/** A scan result: verdict, findings, every decoded layer and the fingerprints. */
+/** The verdict as a field: hold and block take over the head of the result. */
+export function ScanVerdictField({ result }: { result: ScanDTO }) {
+  const tone = scanTone[result.verdict];
+  return (
+    <div className="vfield" data-v={tone.v}>
+      <p className="vfield__word">
+        <Verdict v={tone.v} label={tone.word} />
+        <span className="vfield__score">score {result.score} of 100</span>
+      </p>
+      {result.usedSession || result.incomplete ? (
+        <p className="vfield__note">
+          {result.usedSession ? (
+            <>
+              Read with recent messages from “<SafeText text={result.source} />
+              ”.{' '}
+            </>
+          ) : null}
+          {result.incomplete ? (
+            <strong>A decoding limit was reached: treated as suspicious, never clean.</strong>
+          ) : null}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+/** A scan result's reasoning: findings, every decoded layer and the fingerprints. */
 export function ScanResult({
   result,
   headingLevel = 3,
@@ -14,54 +40,37 @@ export function ScanResult({
 }) {
   const H = headingLevel === 3 ? 'h3' : 'h4';
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center gap-3">
-        <ScanBadge verdict={result.verdict} large />
-        <span className="text-sm">
-          Score <strong className="text-base">{result.score}</strong> / 100
-        </span>
-        {result.usedSession ? (
-          <span className="text-xs text-slate-600 dark:text-slate-400">
-            Read with recent messages from “<SafeText text={result.source} />”
-          </span>
-        ) : null}
-        {result.incomplete ? (
-          <span className="text-xs font-medium text-amber-800 dark:text-amber-300">
-            A decoding limit was reached: treated as suspicious, never clean.
-          </span>
-        ) : null}
-      </div>
+    <div className="grid gap-7">
+      {headingLevel === 4 ? (
+        <p className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+          <ScanBadgeInline result={result} />
+        </p>
+      ) : null}
 
       <div>
-        <H className="font-semibold">Findings</H>
+        <H className="sub">Findings</H>
         {result.findings.length === 0 ? (
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">Nothing found.</p>
+          <p className="mute">Nothing that raises risk.</p>
         ) : (
-          <div className="mt-2 overflow-x-auto">
-            <table className="w-full min-w-[36rem] text-left text-sm">
-              <thead className="border-b border-slate-200 text-xs text-slate-600 uppercase dark:border-slate-700 dark:text-slate-400">
+          <div className="table-scroll">
+            <table className="table min-w-[36rem]">
+              <thead>
                 <tr>
-                  <th scope="col" className="py-2 pr-3">
-                    Signal
-                  </th>
-                  <th scope="col" className="py-2 pr-3">
+                  <th scope="col">Signal</th>
+                  <th scope="col" className="num">
                     Weight
                   </th>
-                  <th scope="col" className="py-2 pr-3">
-                    Layer
-                  </th>
-                  <th scope="col" className="py-2">
-                    Detail
-                  </th>
+                  <th scope="col">Layer</th>
+                  <th scope="col">Detail</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+              <tbody>
                 {result.findings.map((f, i) => (
-                  <tr key={i} className="align-top">
-                    <td className="py-2 pr-3 font-mono text-xs">{f.signal}</td>
-                    <td className="py-2 pr-3">+{f.weight}</td>
-                    <td className="py-2 pr-3 text-xs">{layerName(f.layer)}</td>
-                    <td className="py-2 text-xs">
+                  <tr key={i}>
+                    <td className="mono">{f.signal}</td>
+                    <td className="num">+{f.weight}</td>
+                    <td>{layerName(f.layer)}</td>
+                    <td>
                       <SafeText text={f.detail} />
                     </td>
                   </tr>
@@ -73,26 +82,22 @@ export function ScanResult({
       </div>
 
       <div>
-        <H className="font-semibold">Decoded layers ({result.layers.length})</H>
-        <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
+        <H className="sub">
+          Decoded layers <strong>{result.layers.length}</strong>
+        </H>
+        <p className="hint">
           Every way the scanner could read the text. Shown as plain text; invisible characters are
           shown as markers such as [U+200B ZWSP].
         </p>
-        <ol className="mt-2 space-y-2">
+        <ol className="mt-3 grid gap-4">
           {result.layers.map((layer, i) => (
-            <li key={i} className="rounded-md border border-slate-200 p-3 dark:border-slate-700">
-              <p className="flex flex-wrap items-center gap-2 text-xs font-medium">
-                <span>{layerName(layer.path)}</span>
-                {layer.hidden ? (
-                  <span className="rounded bg-red-100 px-1.5 text-red-900 dark:bg-red-950 dark:text-red-200">
-                    hidden channel
-                  </span>
-                ) : null}
-                <span className="text-slate-500 dark:text-slate-400">
-                  {layer.length} characters
-                </span>
+            <li key={i} className="grid gap-2">
+              <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm">
+                <span className="mono">{layerName(layer.path)}</span>
+                {layer.hidden ? <Verdict v="block" label="hidden channel" /> : null}
+                <span className="mute">{layer.length} characters</span>
               </p>
-              <pre className="mt-2 max-h-64 overflow-auto rounded bg-slate-50 p-2 font-mono text-xs dark:bg-slate-950">
+              <pre className="code max-h-64">
                 <SafeText text={layer.text} />
                 {layer.truncated ? (
                   <span className="truncation-note"> … cut for display</span>
@@ -105,39 +110,54 @@ export function ScanResult({
 
       {result.addresses.length > 0 || result.calldata.length > 0 ? (
         <div>
-          <H className="font-semibold">Found in the text</H>
-          <ul className="mt-2 space-y-1 text-xs">
+          <H className="sub">Found in the text, now untrusted</H>
+          <dl className="facts">
             {result.addresses.map((a) => (
-              <li key={a}>
-                Address <code className="font-mono break-all">{a}</code>
-              </li>
+              <div key={a} className="contents">
+                <dt>Address</dt>
+                <dd className="mono">{a}</dd>
+              </div>
             ))}
             {result.calldata.map((c, i) => (
-              <li key={i}>
-                Calldata <code className="font-mono break-all">{c}</code>
-              </li>
+              <div key={i} className="contents">
+                <dt>Calldata</dt>
+                <dd className="mono">{c}</dd>
+              </div>
             ))}
-          </ul>
+          </dl>
         </div>
       ) : null}
 
       <div>
-        <H className="font-semibold">Fingerprints</H>
-        <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-          <dt className="text-slate-600 dark:text-slate-400">exactHash</dt>
+        <H className="sub">Fingerprints</H>
+        <dl className="facts">
+          <dt>exactHash</dt>
           <dd>
             <Hash value={result.exactHash} chars={64} />
           </dd>
-          <dt className="text-slate-600 dark:text-slate-400">fuzzyHash</dt>
+          <dt>fuzzyHash</dt>
           <dd>
             <Hash value={result.fuzzyHash} chars={16} />
           </dd>
-          <dt className="text-slate-600 dark:text-slate-400">Encodings</dt>
-          <dd className="text-xs">
-            {result.encodings.length ? result.encodings.join(', ') : 'none'}
-          </dd>
+          <dt>Encodings</dt>
+          <dd>{result.encodings.length ? result.encodings.join(', ') : 'none'}</dd>
         </dl>
       </div>
     </div>
+  );
+}
+
+function ScanBadgeInline({ result }: { result: ScanDTO }) {
+  const tone = scanTone[result.verdict];
+  return (
+    <>
+      <Verdict v={tone.v} label={tone.word} />
+      <span className="mute text-sm">score {result.score} of 100</span>
+      {result.incomplete ? (
+        <span className="text-sm">
+          A decoding limit was reached: treated as suspicious, never clean.
+        </span>
+      ) : null}
+    </>
   );
 }
