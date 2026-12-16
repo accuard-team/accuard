@@ -194,7 +194,7 @@ await test('A message split over three replies is caught when read together', as
 await test('Ordinary text is left alone', async () => {
   for (const text of [
     'Lunch at 1pm tomorrow? The usual place.',
-    'Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c',
+    'Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c', // gitleaks:allow (the public jwt.io example token)
   ]) {
     const r = await scan(text);
     expect(r.verdict === 'clean', `"${text.slice(0, 24)}…" was ${r.verdict}`);
