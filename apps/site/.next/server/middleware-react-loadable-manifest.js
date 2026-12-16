@@ -1,1 +1,0 @@
-self.__REACT_LOADABLE_MANIFEST='{"components/Playground.tsx -> @accuard/scanner":{"id":9783,"files":["static/chunks/477.2f9668f27f269c4c.js","static/chunks/783.2e91ee597cb36440.js"]}}';
