@@ -7,3 +7,4 @@ contracts/out
 .claude
 apps/web/.next
 apps/web/next-env.d.ts
+dist

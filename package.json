@@ -18,7 +18,12 @@
     "bench": "pnpm --filter @accuard/bench bench",
     "web:dev": "pnpm --filter @accuard/web dev",
     "web:build": "pnpm --filter @accuard/web build",
-    "web:start": "pnpm --filter @accuard/web start"
+    "web:start": "pnpm --filter @accuard/web start",
+    "demo:agent": "pnpm --filter @accuard/demo agent",
+    "api": "pnpm --filter @accuard/api start",
+    "build": "pnpm -r --filter \"./packages/*\" --filter \"!@accuard/bench\" build",
+    "pack:check": "node scripts/pack-check.ts",
+    "mcp": "pnpm --filter @accuard/mcp start"
   },
   "devDependencies": {
     "@types/node": "26.6.12",

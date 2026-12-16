@@ -106,7 +106,7 @@ export interface UntrustedResultDTO {
 export interface LogEntryDTO {
   seq: number;
   ts: number;
-  kind: 'decision' | 'approval' | 'untrusted-input';
+  kind: 'decision' | 'approval' | 'untrusted-input' | 'execution';
   agentId: string;
   intentHash: string;
   prevHash: string;

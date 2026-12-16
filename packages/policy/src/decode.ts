@@ -23,6 +23,8 @@ export type Action =
       tokenIn: TokenId | null;
       tokenOut: TokenId | null;
       amountIn: bigint | null;
+      /** The least the swap may pay out; the worst price the agent accepts. `null` when opaque. */
+      minOut: bigint | null;
       recipient: Address | null;
       opaque: boolean;
     }
@@ -96,7 +98,7 @@ function decodeSwap(router: Address, selector: Hex, data: Hex, value: bigint): A
     switch (decoded.functionName) {
       case 'swapExactTokensForTokens':
       case 'swapExactTokensForETH': {
-        const [amountIn, , path, to] = args as [bigint, bigint, readonly string[], string];
+        const [amountIn, minOut, path, to] = args as [bigint, bigint, readonly string[], string];
         const first = path[0];
         const last = path[path.length - 1];
         if (path.length < 2 || first === undefined || last === undefined) break;
@@ -105,12 +107,13 @@ function decodeSwap(router: Address, selector: Hex, data: Hex, value: bigint): A
           tokenIn: lower(first),
           tokenOut: decoded.functionName === 'swapExactTokensForETH' ? 'native' : lower(last),
           amountIn,
+          minOut,
           recipient: lower(to),
           opaque: false,
         };
       }
       case 'swapExactETHForTokens': {
-        const [, path, to] = args as [bigint, readonly string[], string];
+        const [minOut, path, to] = args as [bigint, readonly string[], string];
         const last = path[path.length - 1];
         if (path.length < 2 || last === undefined) break;
         return {
@@ -118,19 +121,27 @@ function decodeSwap(router: Address, selector: Hex, data: Hex, value: bigint): A
           tokenIn: 'native',
           tokenOut: lower(last),
           amountIn: value,
+          minOut,
           recipient: lower(to),
           opaque: false,
         };
       }
       case 'exactInputSingle': {
         const [params] = args as [
-          { tokenIn: string; tokenOut: string; recipient: string; amountIn: bigint },
+          {
+            tokenIn: string;
+            tokenOut: string;
+            recipient: string;
+            amountIn: bigint;
+            amountOutMinimum: bigint;
+          },
         ];
         return {
           ...base,
           tokenIn: lower(params.tokenIn),
           tokenOut: lower(params.tokenOut),
           amountIn: params.amountIn,
+          minOut: params.amountOutMinimum,
           recipient: lower(params.recipient),
           opaque: false,
         };
@@ -142,6 +153,7 @@ function decodeSwap(router: Address, selector: Hex, data: Hex, value: bigint): A
           tokenIn: null,
           tokenOut: null,
           amountIn: null,
+          minOut: null,
           recipient: null,
           opaque: true,
         };

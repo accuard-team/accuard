@@ -7,7 +7,7 @@ export interface LogEntry {
   seq: number;
   ts: number;
   agentId: string;
-  kind: 'decision' | 'approval' | 'untrusted-input';
+  kind: 'decision' | 'approval' | 'untrusted-input' | 'execution';
   intentHash: Hex;
   /** Canonical JSON of the entry's details. */
   body: string;
@@ -40,6 +40,12 @@ export interface ApprovalRecord {
   resolvedAt: number;
 }
 
+export interface ExecutionRecord {
+  claimedAt: number;
+  /** Transaction hash once it was broadcast; `null` before that or if sending failed. */
+  txHash: string | null;
+}
+
 /** Everything the engine remembers between transactions. */
 export interface PolicyStore {
   /** Run `fn` atomically: all of its writes land, or none do. Nested calls join the outer one. */
@@ -70,6 +76,10 @@ export interface PolicyStore {
   getApproval(logSeq: number): ApprovalRecord | undefined;
   setApproval(logSeq: number, record: ApprovalRecord): void;
   verifyLog(): { ok: true; entries: number } | { ok: false; brokenAtSeq: number; why: string };
+  getExecution(logSeq: number): ExecutionRecord | undefined;
+  /** Mark a decision as being executed. Throws if it already was: each decision runs once. */
+  claimExecution(logSeq: number, ts: number): void;
+  setExecutionTx(logSeq: number, txHash: string): void;
 }
 
 const SCHEMA = `
@@ -128,6 +138,12 @@ CREATE TABLE IF NOT EXISTS approvals (
   status      TEXT    NOT NULL,
   resolved_by TEXT    NOT NULL,
   resolved_at INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS executions (
+  log_seq    INTEGER PRIMARY KEY,
+  claimed_at INTEGER NOT NULL,
+  tx_hash    TEXT
 );
 `;
 
@@ -386,6 +402,28 @@ export class SqliteStore implements PolicyStore {
         'INSERT INTO approvals (log_seq, status, resolved_by, resolved_at) VALUES (?, ?, ?, ?)',
       )
       .run(logSeq, record.status, record.resolvedBy, record.resolvedAt);
+  }
+
+  getExecution(logSeq: number): ExecutionRecord | undefined {
+    const row = this.#db
+      .prepare('SELECT claimed_at, tx_hash FROM executions WHERE log_seq = ?')
+      .get(logSeq) as Row | undefined;
+    if (!row) return undefined;
+    return {
+      claimedAt: Number(row['claimed_at']),
+      txHash: row['tx_hash'] === null ? null : String(row['tx_hash']),
+    };
+  }
+
+  claimExecution(logSeq: number, ts: number): void {
+    // Plain INSERT: the primary key makes a second claim fail, even from another process.
+    this.#db.prepare('INSERT INTO executions (log_seq, claimed_at) VALUES (?, ?)').run(logSeq, ts);
+  }
+
+  setExecutionTx(logSeq: number, txHash: string): void {
+    this.#db
+      .prepare('UPDATE executions SET tx_hash = ? WHERE log_seq = ? AND tx_hash IS NULL')
+      .run(txHash, logSeq);
   }
 
   verifyLog(): { ok: true; entries: number } | { ok: false; brokenAtSeq: number; why: string } {

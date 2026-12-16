@@ -31,6 +31,7 @@ const KIND_LABEL: Record<LogEntryDTO['kind'], string> = {
   decision: 'Decision',
   approval: 'Approval',
   'untrusted-input': 'Untrusted input',
+  execution: 'Execution',
 };
 
 function summary(entry: LogEntryDTO): string {
@@ -39,6 +40,11 @@ function summary(entry: LogEntryDTO): string {
     if (entry.kind === 'decision') return `verdict: ${String(body['verdict'])}`;
     if (entry.kind === 'approval') {
       return `decision ${String(body['decisionSeq'])} ${String(body['status'])} by ${String(body['approver'])}`;
+    }
+    if (entry.kind === 'execution') {
+      return body['txHash']
+        ? `decision ${String(body['decisionSeq'])} sent: ${String(body['txHash'])}`
+        : `decision ${String(body['decisionSeq'])} not sent: ${String(body['error'])}`;
     }
     const scan = body['scan'] as { verdict?: string } | null;
     return `from ${String(body['source'])}${scan?.verdict ? `, scanner: ${scan.verdict}` : ''}`;

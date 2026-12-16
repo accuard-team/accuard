@@ -91,3 +91,9 @@ jobs:
           pnpm demo:simulation
           pnpm demo:grok
           pnpm bench
+
+      - name: MCP server over stdio
+        run: node packages/mcp/scripts/list-tools.ts
+
+      - name: Packages install and work outside the repository
+        run: pnpm pack:check

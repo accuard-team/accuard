@@ -1,0 +1,47 @@
+{
+  "name": "@accuard/sdk",
+  "version": "0.1.0",
+  "description": "Accuard SDK: a firewall between an AI agent and its wallet. Read, check, send, approve; tool, memory and x402 guards.",
+  "license": "UNLICENSED",
+  "homepage": "https://accuard.sh/docs",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/accuard-team/accuard.git",
+    "directory": "packages/sdk"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "test": "node --test --test-concurrency=1 \"test/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit",
+    "prepack": "tsc -p tsconfig.build.json"
+  },
+  "dependencies": {
+    "@accuard/policy": "workspace:*",
+    "@accuard/scanner": "workspace:*",
+    "@accuard/simulator": "workspace:*",
+    "viem": "2.58.13",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "typescript": "6.0.3"
+  }
+}
