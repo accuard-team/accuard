@@ -1,4 +1,5 @@
 import { Code } from '@/components/docs/Code';
+import { NpmPackage } from '@/components/docs/Npm';
 import { C, DocLink, DocPage, H2, Note, Table, docMeta } from '@/components/docs/parts';
 import { brand } from '@/lib/content';
 
@@ -7,6 +8,7 @@ export const metadata = docMeta('scanner');
 export default function Page() {
   return (
     <DocPage slug="scanner">
+      <NpmPackage name="@accuard/scanner" />
       <H2 id="what-it-does">What it does</H2>
       <p>
         The scanner reads untrusted text the way an attacker hopes nobody will: it{' '}

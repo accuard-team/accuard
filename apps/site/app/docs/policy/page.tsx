@@ -1,4 +1,5 @@
 import { Code } from '@/components/docs/Code';
+import { NpmPackage } from '@/components/docs/Npm';
 import { C, DocLink, DocPage, H2, Note, Table, docMeta } from '@/components/docs/parts';
 import { brand } from '@/lib/content';
 
@@ -299,6 +300,7 @@ const groups: Group[] = [
 export default function Page() {
   return (
     <DocPage slug="policy">
+      <NpmPackage name="@accuard/policy" />
       <H2 id="basics">The basics</H2>
       <p>
         The policy is one JSON file that says what the agent may do. Start from{' '}

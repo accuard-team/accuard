@@ -677,3 +677,62 @@
     display: block;
   }
 }
+
+/* A package on npm: its link and install command. The npm mark is drawn in ink, not npm red. */
+.docs-npm {
+  margin-top: 24px;
+  padding: 16px 20px 20px;
+  border: 1px solid var(--rule);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+.docs-npm__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+.docs-npm .docs-code {
+  margin-top: 12px;
+}
+.docs-npm__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--fg);
+  text-decoration: none;
+}
+.docs-npm__link:hover span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.docs-npm__logo {
+  flex: none;
+}
+.docs-npm__meta {
+  color: var(--mute);
+  font-size: var(--t-label);
+}
+.docs-npm-list {
+  margin-top: 16px;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--rule);
+}
+.docs-npm-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 15rem) 1fr;
+  gap: 4px 20px;
+  align-items: baseline;
+  margin: 0;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--rule);
+}
+@media (max-width: 640px) {
+  .docs-npm-list li {
+    grid-template-columns: 1fr;
+  }
+}

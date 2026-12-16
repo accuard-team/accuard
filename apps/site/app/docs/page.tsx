@@ -89,10 +89,10 @@ export default function Page() {
         bytes (its calldata) and trusts those.
       </p>
 
-      <Note kind="warn" title="Status: private and pre-release">
+      <Note kind="warn" title="Status: pre-release">
         <p>
-          {brand.name} is in development and not yet released as a package or a hosted service. Do
-          not protect real funds with it yet. Follow progress on{' '}
+          The packages are on npm at version 0.1, and there is no hosted service yet. Do not protect
+          real funds with {brand.name} yet. Follow progress on{' '}
           <a href={links.org} rel="noopener">
             GitHub
           </a>

@@ -1,4 +1,5 @@
 import { Code } from '@/components/docs/Code';
+import { NpmPackage } from '@/components/docs/Npm';
 import { C, DocLink, DocPage, H2, H3, Note, Table, V, docMeta } from '@/components/docs/parts';
 import { brand } from '@/lib/content';
 
@@ -9,6 +10,7 @@ const URL_EXAMPLE = 'https://accuard.example.com';
 export default function Page() {
   return (
     <DocPage slug="mcp">
+      <NpmPackage name="@accuard/mcp" />
       <p>
         Claude Code, Codex, Cursor and Claude Desktop all take tools from MCP servers.{' '}
         <C>@accuard/mcp</C> is {brand.name} as an MCP server: once it is connected, the agent pays
@@ -106,13 +108,10 @@ ACCUARD_RPC_URL=…                      # optional; default: Robinhood Chain ma
 ACCUARD_FORK_RPC_URL=http://127.0.0.1:8545   # needed if the policy simulates`}</Code>
 
       <H2 id="connect">Connect your tool</H2>
-      <Note title="Before it is on npm">
-        <p>
-          The packages are not published yet. Until they are, run the server from a checkout of the
-          repository: wherever the commands below say <C>npx -y @accuard/mcp</C>, use{' '}
-          <C>node /path/to/accuard/packages/mcp/src/main.ts</C>. It needs Node 24 or later.
-        </p>
-      </Note>
+      <p>
+        Each tool starts the server with <C>npx -y @accuard/mcp</C>, which fetches it from npm the
+        first time. It needs Node 24 or later.
+      </p>
 
       <H3 id="claude-code">Claude Code</H3>
       <Code title="Terminal">{`claude mcp add accuard \\
@@ -174,10 +173,10 @@ env = { ACCUARD_URL = "${URL_EXAMPLE}", ACCUARD_KEY = "ac_agt_…" }`}</Code>
 
       <H2 id="check">Check it works</H2>
       <p>
-        From a checkout, this starts the server the way an MCP client does, lists its tools and
-        makes one check:
+        This prints the installed version. If it does, your MCP client can start the server the same
+        way:
       </p>
-      <Code title="Terminal">{`node packages/mcp/scripts/list-tools.ts`}</Code>
+      <Code title="Terminal">{`npx -y @accuard/mcp --version`}</Code>
       <p>
         <C>accuard-mcp --help</C> lists every setting. The server writes nothing but the MCP
         protocol to standard output, and its own messages to standard error.

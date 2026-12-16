@@ -1,4 +1,5 @@
 import { Code } from '@/components/docs/Code';
+import { NpmPackage } from '@/components/docs/Npm';
 import { C, DocLink, DocPage, H2, Note, Table, V, docMeta } from '@/components/docs/parts';
 import { brand } from '@/lib/content';
 
@@ -7,6 +8,7 @@ export const metadata = docMeta('provenance');
 export default function Page() {
   return (
     <DocPage slug="provenance">
+      <NpmPackage name="@accuard/provenance" />
       <H2 id="trust">Who decides what is trusted</H2>
       <p>
         <strong>{brand.name} decides, not the agent.</strong> An address is trusted only if:

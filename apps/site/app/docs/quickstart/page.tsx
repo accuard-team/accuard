@@ -1,4 +1,5 @@
 import { Code } from '@/components/docs/Code';
+import { NpmList } from '@/components/docs/Npm';
 import { C, DocLink, DocPage, H2, Note, Steps, Table, V, docMeta } from '@/components/docs/parts';
 import { brand, links } from '@/lib/content';
 
@@ -7,12 +8,24 @@ export const metadata = docMeta('quickstart');
 export default function Page() {
   return (
     <DocPage slug="quickstart">
+      <H2 id="npm">Install from npm</H2>
+      <p>
+        The packages are on npm under the Apache-2.0 licence. Most agents need only the SDK, or the
+        MCP server for Claude Code, Codex and Cursor.
+      </p>
+      <Code title="Terminal">{`npm install @accuard/sdk viem`}</Code>
+      <NpmList />
+      <p>
+        Next: <DocLink slug="sdk">SDK</DocLink> to put the firewall in your agent, or{' '}
+        <DocLink slug="mcp">Claude Code, Codex and Cursor</DocLink> to connect a coding tool.
+      </p>
+
       <Note title="Before you start">
         <p>
-          {brand.name} is pre-release and its code repository is private for now, so these steps are
-          for people with access to it. Without access, you can see the checks at work in the{' '}
-          {links.app ? <a href={links.app}>web app</a> : 'web app'}, and read the rest of these docs
-          to understand how it behaves.
+          The rest of this page runs the demos, the benchmark and the tests from the {brand.name}{' '}
+          repository, which is private for now, so these steps are for people with access to it.
+          Without access, you can see the checks at work in the{' '}
+          {links.app ? <a href={links.app}>web app</a> : 'web app'}.
         </p>
       </Note>
 
@@ -32,7 +45,7 @@ export default function Page() {
         </li>
       </ul>
 
-      <H2 id="install">Install and test</H2>
+      <H2 id="install">Work from the repository</H2>
       <Steps>
         <li>
           <strong>Install the packages</strong>

@@ -1,4 +1,5 @@
 import { Code } from '@/components/docs/Code';
+import { NpmPackage } from '@/components/docs/Npm';
 import { C, DocLink, DocPage, H2, Note, Table, V, docMeta } from '@/components/docs/parts';
 import { brand } from '@/lib/content';
 
@@ -7,6 +8,7 @@ export const metadata = docMeta('simulation');
 export default function Page() {
   return (
     <DocPage slug="simulation">
+      <NpmPackage name="@accuard/simulator" />
       <H2 id="why">Why simulate</H2>
       <p>
         Calldata says what a transaction <em>asks</em> for. Simulation shows what it <em>does</em>.

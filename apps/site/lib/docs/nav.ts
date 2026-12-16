@@ -33,7 +33,7 @@ export const docSections: DocSection[] = [
       {
         slug: 'quickstart',
         title: 'Quickstart',
-        summary: 'Run Accuard and its attack demos on your machine, then check your first intent.',
+        summary: 'Install Accuard from npm, run its attack demos, then check your first intent.',
       },
     ],
   },

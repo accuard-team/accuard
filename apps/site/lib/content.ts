@@ -264,13 +264,13 @@ export const approvalCard = {
 };
 
 export const status = {
-  text: 'Private and pre-release. There is no SDK, API server or on-chain guard yet, so do not protect real funds with it.',
+  text: 'Pre-release. The SDK and MCP server are on npm at version 0.1; there is no hosted service or on-chain guard yet, so do not protect real funds with it.',
 };
 
 export const roadmap = [
   { phase: '1–4', title: 'Policy engine, provenance, simulation and scanner', done: true },
-  { phase: '5', title: 'Stock-token safety pack for Robinhood Chain', done: false },
-  { phase: '6', title: 'SDK and agent integration', done: false },
+  { phase: '5', title: 'Stock-token safety pack for Robinhood Chain', done: true },
+  { phase: '6', title: 'SDK and agent integration', done: true },
   { phase: '7', title: 'Human approval', done: false },
   { phase: '10', title: 'Smart-contract guard: Safe, ERC-7579 and ERC-7710', done: false },
   { phase: '11', title: 'Threat network and honeypots', done: false },

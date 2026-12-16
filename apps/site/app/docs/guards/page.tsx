@@ -1,4 +1,5 @@
 import { Code } from '@/components/docs/Code';
+import { NpmPackage } from '@/components/docs/Npm';
 import { C, DocLink, DocPage, H2, H3, Note, Table, docMeta } from '@/components/docs/parts';
 import { brand } from '@/lib/content';
 
@@ -7,6 +8,7 @@ export const metadata = docMeta('guards');
 export default function Page() {
   return (
     <DocPage slug="guards">
+      <NpmPackage name="@accuard/sdk" />
       <p>
         Transactions are not the only way in. An attacker can also hide instructions in a tool’s
         description, plant them in the agent’s long-term memory, or make an API demand payment. The

@@ -1,4 +1,5 @@
 import { Code } from '@/components/docs/Code';
+import { NpmPackage } from '@/components/docs/Npm';
 import { C, DocLink, DocPage, H2, H3, Note, Table, V, docMeta } from '@/components/docs/parts';
 import { brand } from '@/lib/content';
 
@@ -7,6 +8,7 @@ export const metadata = docMeta('sdk');
 export default function Page() {
   return (
     <DocPage slug="sdk">
+      <NpmPackage name="@accuard/sdk" extra="viem" />
       <H2 id="idea">The idea</H2>
       <p>
         <strong>
