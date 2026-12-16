@@ -1307,6 +1307,23 @@ main > section {
     display: none;
   }
 }
+/* On the smallest phones the logo, Open app and Menu share about 280px: tighten the gaps and
+   padding so all three fit, with every button still 44px tall. */
+@media (max-width: 374.98px) {
+  .nav__in {
+    gap: 12px;
+  }
+  .nav__logo {
+    gap: 8px;
+    font-size: 1.0625rem;
+  }
+  .nav__app {
+    padding: 0 12px;
+  }
+  .nav__toggle {
+    padding: 0 10px;
+  }
+}
 .menu {
   position: fixed;
   inset: var(--nav) 0 0 0;
