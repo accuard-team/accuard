@@ -1,0 +1,78 @@
+# @accuard/sdk
+
+**A firewall between an AI agent and its wallet.** The agent gets `send`, never the key. Accuard
+checks every transaction against the owner's policy, traces where its recipient and amount came
+from, simulates it on a private fork, and only then signs. Each transaction gets one of three
+answers: **allow**, **needs approval** or **block**.
+
+Built for [Robinhood Chain](https://docs.robinhood.com/chain/). Pre-release: do not protect real
+funds with it yet.
+
+```bash
+npm install @accuard/sdk viem
+```
+
+Node 24 or later.
+
+## Use it
+
+```ts
+import { Accuard, startAnvil } from '@accuard/sdk';
+import { privateKeyToAccount } from 'viem/accounts';
+
+const rpcUrl = 'https://rpc.testnet.chain.robinhood.com';
+const fork = await startAnvil({ forkUrl: rpcUrl }); // private copy of the chain, for simulation
+
+const accuard = await Accuard.create({
+  policy: 'policy.json', // the owner's rules: tokens, limits, trusted addresses
+  store: 'accuard.db', // limits, taint and the audit log
+  rpcUrl,
+  forkRpcUrl: fork.url,
+  account: privateKeyToAccount(process.env.AGENT_KEY as `0x${string}`), // Accuard holds the key
+});
+
+// Everything the agent reads from outside goes through read() first.
+await accuard.read(postText, 'x.com/@someone');
+
+// The agent's only way to pay.
+const result = await accuard.send({
+  chainId: 46630,
+  from: accuard.agentAddress,
+  to: usdc,
+  value: '0',
+  data: transferCalldata,
+  reason: 'Pay the invoice from the owner',
+});
+// result.status: 'sent' | 'needs_approval' | 'blocked' | 'failed'
+```
+
+Start your policy from `@accuard/policy/policy.example.json`.
+
+## With an agent framework
+
+`accuardTools(accuard)` gives the model `send_transaction` and `check_transaction` in the Vercel AI
+SDK tool shape. `guardTools(tools, accuard)` runs every other tool's output through `read()` and
+withholds output that reads as a prompt injection.
+
+```ts
+import { accuardTools, guardTools } from '@accuard/sdk';
+
+const tools = guardTools({ ...accuardTools(accuard), ...myTools }, accuard);
+```
+
+For Claude Code, Codex, Cursor and other MCP clients, use [`@accuard/mcp`](https://www.npmjs.com/package/@accuard/mcp).
+
+## What else is in it
+
+- `ToolGuard`: pins tool definitions, so a changed or poisoned tool is held until the owner approves it.
+- `MemoryGuard`: scans what an agent writes to long-term memory.
+- `X402Guard`: limits and checks x402 payments.
+- `AccuardClient`: talks to an Accuard HTTP API server, for agents in another process.
+
+## Docs
+
+https://accuard.sh/docs/sdk · [Policy file](https://accuard.sh/docs/policy) · [Verdicts and approvals](https://accuard.sh/docs/verdicts)
+
+## Licence
+
+Apache-2.0
