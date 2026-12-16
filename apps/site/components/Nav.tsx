@@ -79,6 +79,11 @@ export function Nav() {
           </a>
         </li>
       ))}
+      <li>
+        <a href="/docs" onClick={() => setOpen(false)}>
+          Docs
+        </a>
+      </li>
     </>
   );
 
