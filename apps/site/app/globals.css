@@ -1069,6 +1069,74 @@ main > section {
   font-weight: 500;
 }
 
+/* ---------- Tested: the live app's public test run ---------- */
+
+.tested__sum {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 28px;
+  margin-top: clamp(32px, 5vh, 56px);
+  padding: 24px 0;
+  border-block: 1px solid var(--rule);
+}
+.tested__score {
+  font-size: var(--t-h2);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+.tested__sum[data-ok] .tested__score strong {
+  color: var(--allow-c);
+}
+.tested__sum .btn {
+  margin-left: auto;
+}
+.tested__groups {
+  display: grid;
+  gap: 40px var(--col);
+  margin-top: clamp(32px, 5vh, 56px);
+}
+@media (min-width: 900px) {
+  .tested__groups {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.tested__group h3 {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--fg);
+  font-size: var(--t-h3);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.tested__group h3 .mute {
+  font-size: var(--t-small);
+  font-weight: 500;
+}
+.tested__group li {
+  display: grid;
+  grid-template-columns: 1.5rem 1fr;
+  gap: 8px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--rule);
+  line-height: 1.45;
+}
+.tested__group li small {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--t-small);
+}
+.tested__mark {
+  font-weight: 600;
+  color: var(--block-c);
+}
+.tested__group li[data-ok] .tested__mark {
+  color: var(--allow-c);
+}
+
 /* ---------- Closing: the name, set across the page, on engraved lines ---------- */
 
 .closing {

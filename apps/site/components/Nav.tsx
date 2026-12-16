@@ -9,6 +9,7 @@ const nav = [
   { id: 'scanner', label: 'Scanner' },
   { id: 'checks', label: 'Checks' },
   { id: 'approval', label: 'Approval' },
+  { id: 'tested', label: 'Tested' },
   { id: 'status', label: 'Status' },
 ];
 

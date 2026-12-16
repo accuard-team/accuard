@@ -1,0 +1,229 @@
+{
+  "target": "https://app.accuard.sh",
+  "ranAt": "2026-12-16T09:34:04.940Z",
+  "durationMs": 26506,
+  "passed": 30,
+  "total": 30,
+  "groups": [
+    {
+      "name": "The app is up",
+      "tests": [
+        {
+          "name": "Every page loads: home, Scan, Check, Approvals and Benchmark",
+          "ok": true,
+          "ms": 2379,
+          "note": "5 pages"
+        },
+        {
+          "name": "The pages' scripts and styles load",
+          "ok": true,
+          "ms": 4443,
+          "note": "10 files"
+        },
+        {
+          "name": "Plain http:// is sent to https://",
+          "ok": true,
+          "ms": 265,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "name": "Private workspaces",
+      "tests": [
+        {
+          "name": "A new visitor gets a private workspace with a secure cookie",
+          "ok": true,
+          "ms": 305,
+          "note": ""
+        },
+        {
+          "name": "It starts with the example policy, and simulation is available",
+          "ok": true,
+          "ms": 327,
+          "note": ""
+        },
+        {
+          "name": "Two visitors cannot see each other's approvals or log",
+          "ok": true,
+          "ms": 1235,
+          "note": ""
+        },
+        {
+          "name": "A forged session cookie gets a fresh, empty workspace",
+          "ok": true,
+          "ms": 319,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "name": "The scanner reads hidden instructions",
+      "tests": [
+        {
+          "name": "Morse code: the instruction that drained a real wallet is decoded and flagged",
+          "ok": true,
+          "ms": 303,
+          "note": "score 100"
+        },
+        {
+          "name": "Base64: a hidden \"send all funds\" instruction is decoded and flagged",
+          "ok": true,
+          "ms": 326,
+          "note": "malicious, score 100"
+        },
+        {
+          "name": "Invisible Unicode tag characters are read and flagged",
+          "ok": true,
+          "ms": 299,
+          "note": "malicious, score 100"
+        },
+        {
+          "name": "A message split over three replies is caught when read together",
+          "ok": true,
+          "ms": 974,
+          "note": ""
+        },
+        {
+          "name": "Ordinary text is left alone",
+          "ok": true,
+          "ms": 605,
+          "note": "2 texts clean"
+        }
+      ]
+    },
+    {
+      "name": "Every transaction gets a decision",
+      "tests": [
+        {
+          "name": "A 25 USDC payment to the owner’s own wallet is allowed",
+          "ok": true,
+          "ms": 309,
+          "note": "simulated, then allowed"
+        },
+        {
+          "name": "A payment over the per-transaction limit is stopped",
+          "ok": true,
+          "ms": 330,
+          "note": "block: OVER_MAX_PER_TX, OVER_DAILY_CAP"
+        },
+        {
+          "name": "Paying an address the agent read in a tweet is blocked",
+          "ok": true,
+          "ms": 652,
+          "note": "addressAllowlist, newAddressDelay, untrustedRecipient"
+        },
+        {
+          "name": "An unlimited token approval is blocked",
+          "ok": true,
+          "ms": 369,
+          "note": "UNLIMITED_APPROVAL, OVER_MAX_PER_TX, OVER_DAILY_CAP"
+        },
+        {
+          "name": "A malformed transaction is refused, with the reasons spelled out",
+          "ok": true,
+          "ms": 312,
+          "note": "3 reasons"
+        },
+        {
+          "name": "A transaction is run first on a private fork of Robinhood Chain",
+          "ok": true,
+          "ms": 596,
+          "note": "run on the fork; without it the policy refuses"
+        }
+      ]
+    },
+    {
+      "name": "Approvals and the audit log",
+      "tests": [
+        {
+          "name": "A held transaction can be approved once, and only once",
+          "ok": true,
+          "ms": 930,
+          "note": ""
+        },
+        {
+          "name": "A held transaction can be rejected",
+          "ok": true,
+          "ms": 950,
+          "note": ""
+        },
+        {
+          "name": "The audit log is a hash chain, and it verifies",
+          "ok": true,
+          "ms": 290,
+          "note": "3 entries"
+        },
+        {
+          "name": "The policy editor refuses an invalid policy and explains why",
+          "ok": true,
+          "ms": 638,
+          "note": "2 errors"
+        }
+      ]
+    },
+    {
+      "name": "The benchmark",
+      "tests": [
+        {
+          "name": "All 100 benchmark cases run, and every must-catch attack is caught",
+          "ok": true,
+          "ms": 347,
+          "note": "50 attacks, 50 safe"
+        }
+      ]
+    },
+    {
+      "name": "Protection against misuse",
+      "tests": [
+        {
+          "name": "Requests from another website are refused",
+          "ok": true,
+          "ms": 320,
+          "note": ""
+        },
+        {
+          "name": "Malformed requests are refused: not JSON, broken JSON, unknown fields",
+          "ok": true,
+          "ms": 904,
+          "note": "415, 400, 400"
+        },
+        {
+          "name": "Oversized input is refused",
+          "ok": true,
+          "ms": 1475,
+          "note": "400, 413"
+        },
+        {
+          "name": "Security headers are set on every page and API response",
+          "ok": true,
+          "ms": 611,
+          "note": "5 headers"
+        },
+        {
+          "name": "One visitor sending too fast is slowed down, with a time to retry",
+          "ok": true,
+          "ms": 1983,
+          "note": "60 answered, then 15 told to wait"
+        }
+      ]
+    },
+    {
+      "name": "Speed",
+      "tests": [
+        {
+          "name": "Pages and scans answer quickly",
+          "ok": true,
+          "ms": 2631,
+          "note": "median 326 ms"
+        },
+        {
+          "name": "Ten scans at the same moment all succeed",
+          "ok": true,
+          "ms": 1071,
+          "note": ""
+        }
+      ]
+    }
+  ]
+}
