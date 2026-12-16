@@ -127,6 +127,8 @@ Will happen:  Wallet LOSES 499 USDC (to 0xbad…)
 | [`@accuard/simulator`](packages/simulator)   | Runs intents on a private anvil fork; reads stock tokens and price feeds        | 3, 5  |
 | [`@accuard/scanner`](packages/scanner)       | Decode-first injection scanner, split-message sessions, raise-only classifier   | 4     |
 | [`@accuard/bench`](packages/bench)           | 50 attacks and 50 hard safe texts; fails if targets are missed                  | 4     |
+| [`@accuard/sdk`](packages/sdk)               | One object for agents: read, check, send; tool, memory and x402 guards; client  | 6     |
+| [`@accuard/api`](apps/api)                   | HTTP API with per-agent keys; the owner key alone can approve                   | 6     |
 | [`demo`](demo)                               | Attack replays: policy, simulation, the Grok drain                              | —     |
 | [`contracts`](contracts)                     | Test contracts (malicious vault, router, airdrop) and the balance reader        | 3     |
 
@@ -139,7 +141,7 @@ Will happen:  Wallet LOSES 499 USDC (to 0xbad…)
 | 3     | Simulation and intent-versus-effect                                        | Built   |
 | 4     | Decode-first injection scanner and benchmark                               | Built   |
 | 5     | Stock-token pack: oracle pause, multiplier changes, fake tickers, Pons     | Built   |
-| 6     | SDK and agent integration (Vercel AI SDK, Claude Agent SDK, elizaOS), x402 | Planned |
+| 6     | SDK and agent integration (Vercel AI SDK, Claude Agent SDK, elizaOS), x402 | Built   |
 | 7     | Human approval                                                             | Planned |
 | 8     | Privilege, memory and tool guards                                          | Planned |
 | 9     | Post-quantum: hybrid ML-DSA signatures, transparency log                   | Planned |
@@ -173,6 +175,7 @@ pnpm lint
 pnpm demo:policy              # ten attacks against the policy engine
 pnpm demo:simulation          # malicious contracts on a local chain, with and without simulation
 pnpm demo:grok                # the Grok/Bankrbot drain: no firewall, scanner only, provenance only
+pnpm demo:agent               # an agent that reaches its wallet only through the SDK (7 scenes)
 pnpm bench                    # the 50 + 50 injection benchmark
 ```
 
@@ -199,6 +202,7 @@ packages/
   simulator/     anvil fork simulation and the Firewall wrapper
   scanner/       decoders, signals, sessions, classifier
   bench/         injection benchmark
+apps/api/        HTTP API server
 contracts/       Foundry project: test contracts, BalanceReader, install-libs.sh
 demo/            runnable attack replays
 docs/            build plan, dependency research, phase plans
@@ -541,6 +545,79 @@ two-hour-old price are each held or blocked.
   buys of unlisted tokens are held.
 - The registry is a snapshot. New listings are treated as unknown tokens until it is rebuilt
   and re-signed.
+
+## SDK (Phase 6)
+
+The agent gets `send`, never the key. Accuard holds the signer, judges each intent, and signs
+and sends exactly the judged fields (chain, to, value, data) only when the answer is `allow`.
+
+```ts
+import { Accuard, accuardTools, guardTools } from '@accuard/sdk';
+import { privateKeyToAccount } from 'viem/accounts';
+
+const accuard = await Accuard.create({
+  policy: 'policy.json',
+  store: 'accuard.db',
+  rpcUrl: 'https://rpc.testnet.chain.robinhood.com',
+  forkRpcUrl: fork.url, // a private anvil fork: startAnvil({ forkUrl }) from @accuard/simulator
+  account: privateKeyToAccount(process.env.AGENT_KEY),
+});
+
+await accuard.read(post, 'x.com/@someone'); // everything the agent reads from outside
+const result = await accuard.send(intent); // 'sent' | 'needs_approval' | 'blocked' | 'failed'
+
+if (result.status === 'needs_approval') {
+  accuard.approve(result.seq, 'owner@telegram'); // after proving who the owner is
+  await accuard.sendApproved(result.seq); // runs once; a second call is refused
+}
+```
+
+- **Agent frameworks.** `accuardTools(accuard)` gives `send_transaction` and
+  `check_transaction` in the Vercel AI SDK tool shape (`description`, zod `inputSchema`,
+  `execute`); the sender and chain are filled in, so the model cannot pick another wallet.
+  `guardTools(tools, accuard)` runs every other tool's output through `read`: injected output
+  is withheld from the model and its addresses are tainted.
+- **Tool guard.** Pins a hash of each tool's name, description and schema when the owner
+  approves it. A tool whose definition changes (an MCP "rug pull"), or whose description reads
+  as an injection, even Base64-hidden in a schema field, is not offered to the model.
+- **Memory guard.** Scans every long-term memory write. Malicious notes are refused,
+  suspicious ones are stored with a warning the model reads.
+- **x402 payment guard.** For HTTP 402 payments (spec v1 and v2): only the "exact" scheme
+  with EIP-3009 (Permit2 and ERC-7710 grant allowances, so they are refused), the offer must be
+  one the server made for the URL that asked, the signature must pay exactly the quote to the
+  quoted payee from the agent, per-request, per-domain daily and total daily caps, and a short
+  validity window. `checkSignIn` refuses a sign-in-with-x challenge for another site.
+- **Execution once.** Every decision can be executed at most once, within `approvalTtlMs`, under
+  the policy version that judged it. The send and its transaction hash go to the audit log.
+
+### HTTP API
+
+For agents in another process or language: `pnpm api apps/api/config.json` (start from
+`config.example.json`; private keys come from environment variables, never the file).
+
+| Endpoint                  | Key   | Does              |
+| ------------------------- | ----- | ----------------- |
+| `POST /v1/scan`           | agent | `read`            |
+| `POST /v1/check`          | agent | `check`           |
+| `POST /v1/send`           | agent | `send`            |
+| `POST /v1/execute/:seq`   | agent | `sendApproved`    |
+| `POST /v1/approvals/:seq` | owner | approve or reject |
+| `GET /v1/logs`            | both  | audit log         |
+
+Make keys with `pnpm --filter @accuard/api key <agentId> <agent|owner>`; only their SHA-256
+goes in the config. The agent's key cannot approve. The server listens on 127.0.0.1 by default;
+put TLS in front of it before exposing it. `AccuardClient` in the SDK talks to it.
+
+### Known limits of Phase 6
+
+- An approved transaction is sent as the human saw it; it is not simulated again first.
+  Phase 7 adds a re-check against the approval card.
+- `waitForReceipt` waits up to two minutes for each transaction.
+- The x402 guard checks the payment's fields, not its signature: put it where the client
+  builds the authorization, before signing.
+- The Claude Agent SDK and elizaOS adapters are not written yet; the Vercel AI SDK shape is.
+- The testnet run (`pnpm demo:agent --testnet`) needs a funded test key and has not been run
+  for this release.
 
 ## How the engine decides
 

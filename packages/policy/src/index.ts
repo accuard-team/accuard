@@ -44,6 +44,7 @@ export type { Intent, IntentInput, Policy, ScanReport, TokenPolicy } from './sch
 export { SqliteStore } from './store.ts';
 export type {
   ApprovalRecord,
+  ExecutionRecord,
   KnownAddress,
   LogEntry,
   PolicyStore,

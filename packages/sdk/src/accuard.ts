@@ -1,0 +1,307 @@
+import { readFileSync } from 'node:fs';
+import {
+  ApprovalError,
+  PolicyEngine,
+  SqliteStore,
+  intentSchema,
+  loadPolicyFile,
+  parsePolicy,
+} from '@accuard/policy';
+import type {
+  Address,
+  Decision,
+  Hex,
+  Intent,
+  IntentInput,
+  LoadedPolicy,
+  LogEntry,
+  PolicyStore,
+} from '@accuard/policy';
+import { ScanSession, withClassifier } from '@accuard/scanner';
+import type { Classifier, ScanResult } from '@accuard/scanner';
+import { AnvilSimulator, Firewall, MarketReader } from '@accuard/simulator';
+import { createPublicClient, createWalletClient, defineChain, http } from 'viem';
+import type { Account, PublicClient, WalletClient } from 'viem';
+
+/**
+ * Accuard in one object: the agent reads through it and pays through it.
+ *
+ *   const accuard = await Accuard.create({ policy: 'policy.json', store: 'accuard.db',
+ *                                          rpcUrl, account: privateKeyToAccount(key) });
+ *   await accuard.read(tweet, 'x.com/@someone');          // everything from outside
+ *   const result = await accuard.send(intent);            // sends only if allowed
+ *
+ * The signer lives here, not in the agent. Give the agent `send`, never the key.
+ */
+
+export interface AccuardOptions {
+  /** A policy object, or the path of a policy JSON file. */
+  policy: unknown;
+  /** SQLite file for limits, taint and the audit log, or a store. `':memory:'` forgets on exit. */
+  store: string | PolicyStore;
+  /** Chain RPC used to send transactions (and to read stock data unless `marketRpcUrl` is set). */
+  rpcUrl: string;
+  /** The agent's wallet. Must be the policy's `agentAddress`. Leave out for check-only use. */
+  account?: Account;
+  /**
+   * RPC of a private fork for simulation (see `startAnvil` in @accuard/simulator). Never a public
+   * node: it would see every transaction the agent considers. Leave out to skip simulation; a
+   * policy with simulation on then blocks everything, which is the safe failure.
+   */
+  forkRpcUrl?: string;
+  simulationTimeoutMs?: number;
+  /** RPC for stock-token and price-feed reads. Default `rpcUrl`. */
+  marketRpcUrl?: string;
+  /** Signed stock registry (JSON object or file path). Needed when the policy enables stocks. */
+  stockRegistry?: unknown;
+  /** Optional second opinion for `read`; can only raise a verdict. */
+  classifier?: Classifier;
+  /** Wait for each sent transaction to be mined and report its status. Default true. */
+  waitForReceipt?: boolean;
+  /** Injectable clock for tests (ms). */
+  clock?: () => number;
+}
+
+export interface ReadResult {
+  verdict: ScanResult['verdict'];
+  score: number;
+  /** Encodings the scanner had to undo to read the text (base64, morse, ...). */
+  encodings: string[];
+  /** Addresses and calldata now marked untrusted. */
+  addresses: number;
+  calldata: number;
+  /** True when this text started a hold on payments (scanner.holdOn). */
+  hold: boolean;
+}
+
+export type SendResult =
+  | {
+      status: 'sent';
+      txHash: Hex;
+      /** Set when `waitForReceipt` is on: whether the transaction succeeded on chain. */
+      receipt?: { status: 'success' | 'reverted'; blockNumber: bigint };
+      decision: Decision;
+    }
+  | { status: 'needs_approval'; seq: number; decision: Decision }
+  | { status: 'blocked'; decision: Decision }
+  | { status: 'failed'; error: string; decision: Decision };
+
+export class Accuard {
+  readonly engine: PolicyEngine;
+  readonly #firewall: Firewall;
+  readonly #session = new ScanSession();
+  readonly #classifier: Classifier | undefined;
+  readonly #account: Account | undefined;
+  readonly #wallet: WalletClient | undefined;
+  readonly #reader: PublicClient | undefined;
+  readonly #wait: boolean;
+  readonly #ownStore: SqliteStore | null;
+  readonly #store: PolicyStore;
+
+  private constructor(options: AccuardOptions, policy: LoadedPolicy) {
+    const store =
+      typeof options.store === 'string' ? new SqliteStore(options.store) : options.store;
+    this.#ownStore = typeof options.store === 'string' ? (store as SqliteStore) : null;
+    this.#store = store;
+    this.engine = new PolicyEngine({
+      policy,
+      store,
+      ...(options.clock ? { clock: options.clock } : {}),
+      ...(options.stockRegistry !== undefined
+        ? { stockRegistry: readJsonOrValue(options.stockRegistry) }
+        : {}),
+    });
+    this.#firewall = new Firewall({
+      engine: this.engine,
+      ...(options.forkRpcUrl
+        ? {
+            simulator: new AnvilSimulator({
+              rpcUrl: options.forkRpcUrl,
+              timeoutMs: options.simulationTimeoutMs ?? 2000,
+            }),
+          }
+        : {}),
+      ...(policy.policy.stocks.enabled
+        ? { market: new MarketReader({ rpcUrl: options.marketRpcUrl ?? options.rpcUrl }) }
+        : {}),
+    });
+    this.#classifier = options.classifier;
+    this.#wait = options.waitForReceipt ?? true;
+    this.#account = options.account;
+    if (options.account) {
+      if (options.account.address.toLowerCase() !== policy.policy.agentAddress) {
+        throw new Error(
+          `account ${options.account.address} is not the policy's agentAddress ${policy.policy.agentAddress}`,
+        );
+      }
+      const chainId = policy.policy.chainIds[0]!;
+      this.#wallet = createWalletClient({
+        account: options.account,
+        chain: defineChain({
+          id: chainId,
+          name: `chain ${chainId}`,
+          nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 },
+          rpcUrls: { default: { http: [options.rpcUrl] } },
+        }),
+        transport: http(options.rpcUrl, { timeout: 15_000 }),
+      });
+      this.#reader = createPublicClient({
+        transport: http(options.rpcUrl, { timeout: 15_000 }),
+      }) as PublicClient;
+    }
+  }
+
+  static async create(options: AccuardOptions): Promise<Accuard> {
+    const policy =
+      typeof options.policy === 'string'
+        ? loadPolicyFile(options.policy)
+        : parsePolicy(options.policy);
+    return new Accuard(options, policy);
+  }
+
+  get agentAddress(): Address {
+    return this.engine.policy.agentAddress;
+  }
+
+  /**
+   * Tell the firewall about text the agent read from outside: a post, a web page, token
+   * metadata, a tool's output, another agent's message. It is scanned (decoded first, and
+   * joined with recent messages from the same source), and any address or calldata in it is
+   * marked untrusted. Call this before the agent sees the text.
+   */
+  async read(text: string, source: string): Promise<ReadResult> {
+    let result = this.#session.scan(text, source);
+    if (this.#classifier) result = await withClassifier(result, this.#classifier);
+    const recorded = this.engine.recordUntrustedInput(text, source, result.report);
+    return {
+      verdict: result.verdict,
+      score: result.score,
+      encodings: result.encodings,
+      ...recorded,
+    };
+  }
+
+  /** Judge an intent without sending anything. */
+  check(intent: IntentInput): Promise<Decision> {
+    return this.#firewall.check(intent);
+  }
+
+  /**
+   * Judge an intent and, only if it is allowed, sign and send exactly the judged fields.
+   * Nothing the agent passes besides chainId, to, value and data reaches the chain; gas and
+   * nonce come from the node.
+   */
+  async send(intent: IntentInput): Promise<SendResult> {
+    const decision = await this.#firewall.check(intent);
+    if (decision.decision === 'block') return { status: 'blocked', decision };
+    if (decision.seq === null) {
+      return { status: 'blocked', decision }; // not logged means not allowed
+    }
+    if (decision.decision === 'needs_approval') {
+      return { status: 'needs_approval', seq: decision.seq, decision };
+    }
+    return this.#execute(decision.seq, decision);
+  }
+
+  /** A human's answer to a `needs_approval` decision. Prove who `approver` is before calling. */
+  approve(seq: number, approver: string) {
+    return this.engine.resolveApproval(seq, { approved: true, approver });
+  }
+
+  reject(seq: number, approver: string) {
+    return this.engine.resolveApproval(seq, { approved: false, approver });
+  }
+
+  /** Send a decision a human approved. Works once per decision. */
+  async sendApproved(seq: number): Promise<SendResult> {
+    return this.#execute(seq, this.#decisionOf(seq));
+  }
+
+  /** The latest audit log entries for this agent, newest first. */
+  logs(limit = 50): LogEntry[] {
+    return this.#store.listLog(this.engine.policy.agentId, Math.min(Math.max(limit, 1), 1000));
+  }
+
+  /** Close the database if Accuard opened it. */
+  close(): void {
+    this.#ownStore?.close();
+  }
+
+  #decisionOf(seq: number): Decision {
+    const entry = this.#store.getLogEntry(seq);
+    const body = entry ? (JSON.parse(entry.body) as Record<string, unknown>) : {};
+    return {
+      decision: (body['decision'] as Decision['decision']) ?? 'block',
+      verdict: (body['verdict'] as Decision['verdict']) ?? 'block',
+      mode: (body['mode'] as Decision['mode']) ?? 'enforce',
+      reasons: (body['reasons'] as Decision['reasons']) ?? [],
+      agentId: this.engine.policy.agentId,
+      intentHash: (entry?.intentHash ?? '0x') as Hex,
+      policyVersion: (body['policyVersion'] as Hex) ?? '0x',
+      action: null,
+      timestamp: entry?.ts ?? 0,
+      seq,
+      entryHash: (entry?.entryHash ?? null) as Hex | null,
+      card: null,
+    };
+  }
+
+  async #execute(seq: number, decision: Decision): Promise<SendResult> {
+    if (!this.#wallet || !this.#account) {
+      return { status: 'failed', error: 'no account configured: check-only mode', decision };
+    }
+    let intent: Intent;
+    try {
+      intent = this.engine.claimExecution(seq);
+    } catch (error) {
+      if (error instanceof ApprovalError) {
+        return { status: 'failed', error: `${error.code}: ${error.message}`, decision };
+      }
+      throw error;
+    }
+    if (intent.chainId !== this.#wallet.chain?.id) {
+      const error = `intent is for chain ${intent.chainId}, the wallet sends on ${this.#wallet.chain?.id}`;
+      this.engine.recordExecution(seq, { error });
+      return { status: 'failed', error, decision };
+    }
+    if (intent.to === null) {
+      this.engine.recordExecution(seq, { error: 'contract creation is not sent by the SDK' });
+      return { status: 'failed', error: 'contract creation is not sent by the SDK', decision };
+    }
+    try {
+      const txHash = await this.#wallet.sendTransaction({
+        account: this.#account,
+        chain: this.#wallet.chain,
+        to: intent.to,
+        value: intent.value,
+        data: intent.data,
+      });
+      this.engine.recordExecution(seq, { txHash });
+      if (!this.#wait || !this.#reader) return { status: 'sent', txHash, decision };
+      const receipt = await this.#reader.waitForTransactionReceipt({
+        hash: txHash,
+        timeout: 120_000,
+        pollingInterval: 250,
+      });
+      return {
+        status: 'sent',
+        txHash,
+        receipt: { status: receipt.status, blockNumber: receipt.blockNumber },
+        decision,
+      };
+    } catch (error) {
+      const message = ((error as Error).message ?? String(error)).split('\n')[0]!;
+      this.engine.recordExecution(seq, { error: message });
+      return { status: 'failed', error: message, decision };
+    }
+  }
+}
+
+function readJsonOrValue(value: unknown): unknown {
+  return typeof value === 'string' ? JSON.parse(readFileSync(value, 'utf8')) : value;
+}
+
+/** Parse an agent-supplied intent the way the engine will, for early, friendly errors. */
+export function parseIntent(raw: unknown): Intent {
+  return intentSchema.parse(raw);
+}

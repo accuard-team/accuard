@@ -5,7 +5,8 @@ import type { AnvilSimulator } from './simulator.ts';
 
 export interface FirewallOptions {
   engine: PolicyEngine;
-  simulator: AnvilSimulator;
+  /** Leave out to judge without simulating (the policy blocks if it requires simulation). */
+  simulator?: AnvilSimulator;
   /** Reads stock-token and price-feed state. Needed when the policy enables the stock rules. */
   market?: MarketReader;
 }
@@ -17,7 +18,7 @@ export interface FirewallOptions {
  */
 export class Firewall {
   #engine: PolicyEngine;
-  #simulator: AnvilSimulator;
+  #simulator: AnvilSimulator | undefined;
   #market: MarketReader | undefined;
 
   constructor(options: FirewallOptions) {
@@ -39,9 +40,10 @@ export class Firewall {
     // Read what calldata and the agent's statement point at while the simulation runs.
     const firstPlan = this.#engine.marketPlan(raw);
     const firstRead = firstPlan && this.#market ? this.#market.read(firstPlan) : undefined;
-    const simulation = this.#engine.policy.simulation.enabled
-      ? await this.#simulator.simulate(intent, hashIntent(intent), this.#watchList(intent))
-      : undefined;
+    const simulation =
+      this.#simulator && this.#engine.policy.simulation.enabled
+        ? await this.#simulator.simulate(intent, hashIntent(intent), this.#watchList(intent))
+        : undefined;
     let market: MarketData | undefined = await firstRead;
 
     // The simulation may show tokens the calldata hid (a router that pays out something else).
