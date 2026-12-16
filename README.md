@@ -680,7 +680,8 @@ stdio, lists the tools and makes one check.
 Each package builds to JavaScript with types (`pnpm build`), and ships only `dist`. Node 24 or
 later. `pnpm pack:check` packs them, installs the tarballs in a new project outside the
 repository, and uses them there: imports, types, a real decision, and the MCP server from its
-installed binary. CI runs it on every push. They are not published to npm yet.
+installed binary. CI runs it on every push. They are licensed Apache-2.0 and are not published
+to npm yet.
 
 ### Known limits of Phase 6
 
@@ -768,4 +769,4 @@ Every rule runs on every intent. One `block` from any rule blocks. Otherwise one
 
 ## Licence
 
-Private and unlicensed: all rights reserved. See [`NOTICE`](NOTICE).
+[Apache License 2.0](LICENSE). See also [`NOTICE`](NOTICE).

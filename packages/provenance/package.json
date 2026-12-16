@@ -2,7 +2,7 @@
   "name": "@accuard/provenance",
   "version": "0.1.0",
   "description": "Trust labels and address extraction from untrusted text, for the Accuard firewall.",
-  "license": "UNLICENSED",
+  "license": "Apache-2.0",
   "homepage": "https://accuard.sh/docs",
   "repository": {
     "type": "git",
