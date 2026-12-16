@@ -1,23 +1,29 @@
 import { analyze, decodeIntent, hashIntent, intentSchema } from '@accuard/policy';
-import type { Address, Decision, PolicyEngine } from '@accuard/policy';
+import type { Address, Decision, MarketData, PolicyEngine } from '@accuard/policy';
+import type { MarketReader } from './market.ts';
 import type { AnvilSimulator } from './simulator.ts';
 
 export interface FirewallOptions {
   engine: PolicyEngine;
   simulator: AnvilSimulator;
+  /** Reads stock-token and price-feed state. Needed when the policy enables the stock rules. */
+  market?: MarketReader;
 }
 
 /**
- * Policy engine plus simulation: parse, simulate on the fork, then judge. The engine stays
- * synchronous; all waiting happens here, outside its database transaction.
+ * Policy engine plus simulation and chain reads: parse, simulate on the fork and read the market
+ * at the same time, then judge. The engine stays synchronous; all waiting happens here, outside
+ * its database transaction.
  */
 export class Firewall {
   #engine: PolicyEngine;
   #simulator: AnvilSimulator;
+  #market: MarketReader | undefined;
 
   constructor(options: FirewallOptions) {
     this.#engine = options.engine;
     this.#simulator = options.simulator;
+    this.#market = options.market;
   }
 
   get engine(): PolicyEngine {
@@ -26,11 +32,28 @@ export class Firewall {
 
   async check(raw: unknown): Promise<Decision> {
     const parsed = intentSchema.safeParse(raw);
-    // Invalid intents are blocked by the engine without simulating anything.
-    if (!parsed.success || !this.#engine.policy.simulation.enabled)
-      return this.#engine.evaluate(raw);
-
+    // Invalid intents are blocked by the engine without simulating or reading anything.
+    if (!parsed.success) return this.#engine.evaluate(raw);
     const intent = parsed.data;
+
+    // Read what calldata and the agent's statement point at while the simulation runs.
+    const firstPlan = this.#engine.marketPlan(raw);
+    const firstRead = firstPlan && this.#market ? this.#market.read(firstPlan) : undefined;
+    const simulation = this.#engine.policy.simulation.enabled
+      ? await this.#simulator.simulate(intent, hashIntent(intent), this.#watchList(intent))
+      : undefined;
+    let market: MarketData | undefined = await firstRead;
+
+    // The simulation may show tokens the calldata hid (a router that pays out something else).
+    // Read again, at one block, if so: mixing two blocks' readings would be inconsistent.
+    if (market && simulation && this.#market) {
+      const plan = this.#engine.marketPlan(raw, { simulation });
+      if (plan && !samePlan(plan, firstPlan!)) market = await this.#market.read(plan);
+    }
+    return this.#engine.evaluate(raw, { simulation, market });
+  }
+
+  #watchList(intent: ReturnType<typeof intentSchema.parse>): Address[] {
     const watch = new Set<Address>();
     for (const t of this.#engine.policy.tokens) if (t.address !== 'native') watch.add(t.address);
     for (const t of analyze(intent, decodeIntent(intent)).tokensTouched) watch.add(t);
@@ -42,8 +65,14 @@ export class Firewall {
         if (e.tokenOut !== 'native') watch.add(e.tokenOut);
       }
     }
-
-    const simulation = await this.#simulator.simulate(intent, hashIntent(intent), [...watch]);
-    return this.#engine.evaluate(raw, { simulation });
+    return [...watch];
   }
+}
+
+function samePlan(
+  a: { tokens: Address[]; feeds: Address[]; creation: Address[] },
+  b: { tokens: Address[]; feeds: Address[]; creation: Address[] },
+): boolean {
+  const key = (p: typeof a) => JSON.stringify([p.tokens, p.feeds, [...p.creation].sort()]);
+  return key(a) === key(b);
 }

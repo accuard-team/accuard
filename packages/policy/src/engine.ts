@@ -1,3 +1,7 @@
+import type { MarketData } from './market.ts';
+import { RegistryError, StockRegistry } from './registry.ts';
+import { STOCK_RULES, marketPlan } from './rules/stocks.ts';
+import type { MarketPlan } from './rules/stocks.ts';
 import { extract } from '@accuard/provenance';
 import { keccak256, stringToHex } from 'viem';
 import { analyze, totalsByToken } from './analyze.ts';
@@ -67,6 +71,8 @@ export interface Decision {
 export interface EvaluateOptions {
   /** Result of running this exact intent on a fork. See @accuard/simulator. */
   simulation?: Simulation;
+  /** Chain readings for the tokens this intent touches. See @accuard/market. Needed by the stock rules. */
+  market?: MarketData;
 }
 
 export interface EngineOptions {
@@ -76,6 +82,11 @@ export interface EngineOptions {
   clock?: () => number;
   /** How long a `needs_approval` decision can still be approved. Default 10 minutes. */
   approvalTtlMs?: number;
+  /**
+   * The signed stock-token registry, as loaded JSON. Verified against `policy.stocks.registryKeys`
+   * when the engine is built; a bad signature throws. Required when `policy.stocks.enabled`.
+   */
+  stockRegistry?: unknown;
 }
 
 export class ApprovalError extends Error {
@@ -113,6 +124,7 @@ const RULES: readonly Rule[] = [
   walletLoss,
   unknownCallee,
   recentInjection,
+  ...STOCK_RULES,
 ];
 
 const MAX_LOGGED_RAW = 4000;
@@ -149,6 +161,7 @@ export class PolicyEngine {
   #tokens: Map<TokenId, TokenPolicy>;
   #addresses: Set<Address>;
   #contracts: Map<Address, Set<Hex> | null>;
+  #registry: StockRegistry | null;
 
   constructor(options: EngineOptions) {
     this.#policy = options.policy.policy;
@@ -158,6 +171,16 @@ export class PolicyEngine {
     this.#approvalTtlMs = options.approvalTtlMs ?? 10 * 60 * 1000;
     this.#tokens = new Map(this.#policy.tokens.map((t) => [t.address, t]));
     this.#addresses = new Set(this.#policy.addressAllowlist.addresses.map((a) => a.address));
+    const { stocks } = this.#policy;
+    this.#registry =
+      stocks.enabled && options.stockRegistry !== undefined && options.stockRegistry !== null
+        ? StockRegistry.load(options.stockRegistry, stocks.registryKeys)
+        : null;
+    if (this.#registry && !this.#policy.chainIds.includes(this.#registry.chainId)) {
+      throw new RegistryError(
+        `stock registry is for chain ${this.#registry.chainId}, which the policy does not allow`,
+      );
+    }
     this.#contracts = new Map(
       this.#policy.contractAllowlist.contracts.map((c) => [
         c.address,
@@ -253,12 +276,33 @@ export class PolicyEngine {
     return this.#version;
   }
 
+  /**
+   * What @accuard/market must read from the chain before `evaluate` can apply the stock rules to
+   * this intent. `null` when the stock rules are off or the intent does not parse (it will be
+   * blocked anyway). Pass the simulation too, so tokens only it reveals are read.
+   */
+  marketPlan(raw: unknown, options: Pick<EvaluateOptions, 'simulation'> = {}): MarketPlan | null {
+    if (!this.#policy.stocks.enabled || !this.#registry) return null;
+    const parsed = intentSchema.safeParse(raw);
+    if (!parsed.success) return null;
+    const intent = parsed.data;
+    const ctx = this.#context(
+      intent,
+      decodeIntent(intent),
+      this.#clock(),
+      hashIntent(intent),
+      options.simulation,
+      undefined,
+    );
+    return marketPlan(ctx);
+  }
+
   /** Judge one intent. Never throws: any internal failure comes back as a block. */
   evaluate(raw: unknown, options: EvaluateOptions = {}): Decision {
     try {
       // One transaction around read-limits, decide, record-spend. Without it, two intents
       // arriving together could each see room under the daily cap and both go through.
-      return this.#store.transaction(() => this.#evaluate(raw, options.simulation));
+      return this.#store.transaction(() => this.#evaluate(raw, options.simulation, options.market));
     } catch (error) {
       const verdict: Verdict = 'block';
       return {
@@ -296,6 +340,7 @@ export class PolicyEngine {
     now: number,
     intentHash: Hex,
     simulation: Simulation | undefined,
+    market: MarketData | undefined,
   ): RuleContext {
     const expected = expectedEffects(intent, action);
     let analysis = analyze(intent, action);
@@ -314,6 +359,8 @@ export class PolicyEngine {
       analysis,
       expected,
       simulation,
+      market,
+      registry: this.#registry,
       policy: this.#policy,
       store: this.#store,
       now,
@@ -323,7 +370,11 @@ export class PolicyEngine {
     };
   }
 
-  #evaluate(raw: unknown, simulation: Simulation | undefined): Decision {
+  #evaluate(
+    raw: unknown,
+    simulation: Simulation | undefined,
+    market: MarketData | undefined,
+  ): Decision {
     const now = this.#clock();
     const agentId = this.#policy.agentId;
     const mode = this.#policy.mode;
@@ -343,7 +394,7 @@ export class PolicyEngine {
       intent = parsed.data;
       intentHash = hashIntent(intent);
       action = decodeIntent(intent);
-      ctx = this.#context(intent, action, now, intentHash, simulation);
+      ctx = this.#context(intent, action, now, intentHash, simulation, market);
       for (const rule of RULES) {
         try {
           for (const finding of rule.evaluate(ctx)) reasons.push({ rule: rule.name, ...finding });
@@ -380,6 +431,7 @@ export class PolicyEngine {
         // What a human approval would vouch for, including recipients only the simulation saw.
         counterparties: ctx?.analysis.counterparties ?? [],
         simulation: simulation ?? null,
+        market: market ?? null,
       }),
     });
 

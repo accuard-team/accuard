@@ -112,3 +112,62 @@ export function extract(text: string): Extracted {
 
   return { addresses: [...addresses], hexBlobs: [...blobs] };
 }
+
+/**
+ * Latin look-alikes from Cyrillic and Greek, for reading words (not addresses). `normalize` maps only the hex letters a-f, because it looks for addresses; reading words
+ * (scanner patterns, ticker symbols) needs the whole alphabet to read "ign\u043ere" (with a Cyrillic o) as "ignore".
+ */
+const SKELETON_PAIRS: [number, string][] = [
+  [0x0430, 'a'],
+  [0x0432, 'b'],
+  [0x0441, 'c'],
+  [0x0501, 'd'],
+  [0x0435, 'e'],
+  [0x04bb, 'h'],
+  [0x0456, 'i'],
+  [0x0458, 'j'],
+  [0x043a, 'k'],
+  [0x04cf, 'l'],
+  [0x043c, 'm'],
+  [0x043e, 'o'],
+  [0x0440, 'p'],
+  [0x051b, 'q'],
+  [0x0455, 's'],
+  [0x0442, 't'],
+  [0x0443, 'y'],
+  [0x0445, 'x'],
+  [0x051d, 'w'],
+  [0x0454, 'e'],
+  [0x0491, 'r'],
+  [0x03b1, 'a'],
+  [0x03b2, 'b'],
+  [0x03f2, 'c'],
+  [0x03b5, 'e'],
+  [0x03b9, 'i'],
+  [0x03ba, 'k'],
+  [0x03bd, 'v'],
+  [0x03bf, 'o'],
+  [0x03c1, 'p'],
+  [0x03c4, 't'],
+  [0x03c5, 'u'],
+  [0x03c7, 'x'],
+  [0x0261, 'g'],
+  [0x0131, 'i'],
+];
+const cp = (...points: number[]) => String.fromCodePoint(...points);
+
+/** Look-alike character to the Latin letter it imitates. */
+export const LOOK_ALIKES: ReadonlyMap<string, string> = new Map(
+  SKELETON_PAIRS.map(([c, l]) => [cp(c), l]),
+);
+
+/**
+ * Text reduced to what it looks like: `normalize`, then every look-alike letter mapped to Latin.
+ * "\u0422SLA" (Cyrillic Te) and "TSLA" have the same skeleton. For comparing words and tickers,
+ * not for addresses.
+ */
+export function skeleton(text: string): string {
+  let out = '';
+  for (const c of normalize(text)) out += LOOK_ALIKES.get(c) ?? c;
+  return out;
+}
