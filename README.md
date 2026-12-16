@@ -2,7 +2,7 @@
 
 **A firewall between an AI agent and its wallet, for Robinhood Chain.**
 
-[![CI](https://github.com/accuard/accuard/actions/workflows/ci.yml/badge.svg)](https://github.com/accuard/accuard/actions/workflows/ci.yml)
+[![CI](https://github.com/accuard-team/accuard/actions/workflows/ci.yml/badge.svg)](https://github.com/accuard-team/accuard/actions/workflows/ci.yml)
 
 An AI agent that holds a wallet will sooner or later read something written by an attacker: a
 reply on X, a token's metadata, a README, a tool's output. Accuard sits between the agent and
@@ -228,7 +228,7 @@ scripts/         build helpers
 ## Security
 
 Found a vulnerability? Do not open an issue. Follow the
-[security policy](https://github.com/accuard/.github/blob/main/SECURITY.md).
+[security policy](https://github.com/accuard-team/.github/blob/main/SECURITY.md).
 
 How this repository protects itself:
 

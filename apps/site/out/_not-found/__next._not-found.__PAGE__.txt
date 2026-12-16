@@ -1,0 +1,29 @@
+1:"$Sreact.fragment"
+2:I[3702,[],""]
+3:I[3276,[],""]
+4:"static/chunks/d3e8fae8-724e18cd2d9cbbc5.js"
+5:"static/chunks/851-046d7e7321a430f0.js"
+6:"static/chunks/app/page-4d468af42879338b.js"
+7:I[412,["375","$4","851","$5","974","$6"],"Nav"]
+e:I[5151,[],"OutletBoundary"]
+f:"$Sreact.suspense"
+12:"ViewportBoundary"
+13:I[5151,[],"$12"]
+14:"MetadataBoundary"
+15:I[5151,[],"$14"]
+16:I[222,[],"IconMark"]
+:HL["/_next/static/css/4a9e0fc7c13bad77.css","style"]
+9:X
+c:X
+c:C
+d:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$1","c",{"children":[[["$","$L7",null,{}],["$","main",null,{"id":"main","children":["$","section",null,{"data-ground":"night","aria-labelledby":"nf-title","children":["$","div",null,{"className":"wrap","children":[["$","h1",null,{"id":"nf-title","children":"This page does not exist"}],["$","p",null,{"className":"lead","style":{"marginTop":24},"children":"The address may be mistyped, or the page may have moved."}],["$","p",null,{"style":{"marginTop":32},"children":["$","a",null,{"href":"/","className":"btn btn--primary","children":"Go to the home page"}]}]]}]}]}]],null,["$","$Le",null,{"children":["$","$f",null,{"name":"Next.MetadataOutlet","children":"$@10"}]}]]}],"p":"$@11","v":null,"s":"$9"}}]]
+a:[["children",{"s":"_not-found","h":96,"d":{"r":["$","$1","c",{"children":[null,["$","$L2",null,{"parallelRouterKey":"children","template":["$","$L3",null,{}]}]]}],"p":"$@b","v":"$c","s":"$9"},"c":"$Qd"}]]
+0:{"t":{"t":{"s":"","h":80,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/css/4a9e0fc7c13bad77.css","precedence":"next"}]],["$","html",null,{"lang":"en","data-type":"software","className":"__variable_58ea98 __variable_112a9b","children":["$","body",null,{"className":"antialiased","children":["$","$L2",null,{"parallelRouterKey":"children","template":["$","$L3",null,{}],"notFound":[[["$","$L7",null,{}],["$","main",null,{"id":"main","children":["$","section",null,{"data-ground":"night","aria-labelledby":"nf-title","children":["$","div",null,{"className":"wrap","children":[["$","h1",null,{"id":"nf-title","children":"This page does not exist"}],["$","p",null,{"className":"lead","style":{"marginTop":24},"children":"The address may be mistyped, or the page may have moved."}],["$","p",null,{"style":{"marginTop":32},"children":["$","a",null,{"href":"/","className":"btn btn--primary","children":"Go to the home page"}]}]]}]}]}]],[]]}]}]}]]}],"p":"$@8","v":null,"s":"$9"},"c":"$Qa"},"h":{"r":["$","$1","h",{"children":[["$","meta",null,{"name":"robots","content":"noindex"}],["$","$L13",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}],["$","meta","2",{"name":"theme-color","content":"#0b1411"}]]}],["$","$L15",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$f",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Accuard: a firewall for AI agents that hold wallets"}],["$","meta","1",{"name":"description","content":"A firewall between an AI agent and its wallet. Every transaction is checked against your policy and traced to where its recipient came from, before anything is signed."}],["$","meta","2",{"name":"page-type","content":"software"}],["$","meta","3",{"name":"site-kind","content":"software"}],["$","meta","4",{"property":"og:title","content":"Accuard: a firewall for AI agents that hold wallets"}],["$","meta","5",{"property":"og:description","content":"A firewall between an AI agent and its wallet. Every transaction is checked against your policy and traced to where its recipient came from, before anything is signed."}],["$","meta","6",{"name":"twitter:card","content":"summary"}],["$","meta","7",{"name":"twitter:title","content":"Accuard: a firewall for AI agents that hold wallets"}],["$","meta","8",{"name":"twitter:description","content":"A firewall between an AI agent and its wallet. Every transaction is checked against your policy and traced to where its recipient came from, before anything is signed."}],["$","link","9",{"rel":"icon","href":"/icon.svg?7bd7715654ce63bd","type":"image/svg+xml","sizes":"any"}],["$","$L16","10",{}]]}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@17","v":null,"s":"$9"}},"u":"$@18","b":"W5Eiqlhxa_4Pjp8Ks_CsP"}
+10:null
+9:300
+18:true
+9:C
+b:"$undefined"
+8:"$undefined"
+17:"$undefined"
+11:"$undefined"
