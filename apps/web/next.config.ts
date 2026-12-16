@@ -36,6 +36,8 @@ const nextConfig: NextConfig = {
   ],
   turbopack: { root: workspaceRoot },
   outputFileTracingRoot: workspaceRoot,
+  // The Docker image sets NEXT_OUTPUT=standalone to ship a self-contained server.js.
+  ...(process.env['NEXT_OUTPUT'] === 'standalone' ? { output: 'standalone' as const } : {}),
   poweredByHeader: false,
   // Do not write AGENTS.md or upgrade reminders into the project.
   agentRules: false,
