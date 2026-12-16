@@ -14,10 +14,11 @@ export const links = {
   security: 'https://github.com/accuard-team/.github/blob/main/SECURITY.md',
   /**
    * The web app (apps/web), where the scanner, transaction checks, approvals and benchmark run.
-   * Set NEXT_PUBLIC_APP_URL at build time to where it is deployed; locally it is `pnpm web:start`.
+   * The app is live at app.accuard.sh. Set NEXT_PUBLIC_APP_URL at build time to point elsewhere,
+   * such as http://localhost:3000/ for `pnpm web:start`.
    * Set it to an empty string to hide the Open app buttons while the app is not online.
    */
-  app: process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000/',
+  app: process.env.NEXT_PUBLIC_APP_URL ?? 'https://app.accuard.sh/',
 };
 
 /**
