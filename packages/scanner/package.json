@@ -1,14 +1,37 @@
 {
   "name": "@accuard/scanner",
   "version": "0.1.0",
-  "private": true,
+  "description": "Decode-first prompt-injection scanner for text an AI agent reads.",
+  "license": "UNLICENSED",
+  "homepage": "https://accuard.sh/docs",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/accuard-team/accuard.git",
+    "directory": "packages/scanner"
+  },
   "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
   "exports": {
     ".": "./src/index.ts"
   },
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
+    }
+  },
   "scripts": {
+    "build": "tsc -p tsconfig.build.json",
     "test": "node --test \"test/**/*.test.ts\"",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "prepack": "tsc -p tsconfig.build.json"
   },
   "dependencies": {
     "@accuard/provenance": "workspace:*"

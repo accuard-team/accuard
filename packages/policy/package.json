@@ -1,14 +1,43 @@
 {
   "name": "@accuard/policy",
   "version": "0.1.0",
-  "private": true,
+  "description": "The Accuard policy engine: intents, calldata decoding, rules, limits and a hash-chained audit log.",
+  "license": "UNLICENSED",
+  "homepage": "https://accuard.sh/docs",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/accuard-team/accuard.git",
+    "directory": "packages/policy"
+  },
   "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./policy.example.json": "./policy.example.json",
+    "./registry/robinhood-mainnet.json": "./registry/robinhood-mainnet.json"
+  },
+  "files": [
+    "dist",
+    "policy.example.json",
+    "registry"
+  ],
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./policy.example.json": "./policy.example.json",
+      "./registry/robinhood-mainnet.json": "./registry/robinhood-mainnet.json"
+    }
   },
   "scripts": {
+    "build": "tsc -p tsconfig.build.json",
     "test": "node --test \"test/**/*.test.ts\"",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "prepack": "tsc -p tsconfig.build.json"
   },
   "dependencies": {
     "@accuard/provenance": "workspace:*",

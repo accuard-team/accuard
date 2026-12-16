@@ -2,7 +2,7 @@
 
 **A firewall between an AI agent and its wallet, for Robinhood Chain.**
 
-[![CI](https://github.com/accuard/accuard/actions/workflows/ci.yml/badge.svg)](https://github.com/accuard/accuard/actions/workflows/ci.yml)
+[![CI](https://github.com/accuard-team/accuard/actions/workflows/ci.yml/badge.svg)](https://github.com/accuard-team/accuard/actions/workflows/ci.yml)
 
 An AI agent that holds a wallet will sooner or later read something written by an attacker: a
 reply on X, a token's metadata, a README, a tool's output. Accuard sits between the agent and
@@ -11,9 +11,10 @@ traced back to where its recipient and amount came from, and run on a private fo
 before anything is signed. The answer is `allow`, `needs_approval` (a human decides) or
 `block`, with the reasons in plain words.
 
-> **Status: private, pre-release.** Phases 1–4 of the [build plan](docs/build-plan.md) are
-> built and tested: policy engine, provenance, simulation and the injection scanner. There is
-> no SDK, API server or on-chain guard yet. Do not protect real funds with it.
+> **Status: private, pre-release.** Phases 1–6 of the [build plan](docs/build-plan.md) are
+> built and tested: policy engine, provenance, simulation, the injection scanner, the stock-token
+> pack, and the SDK, HTTP API and MCP server. The packages are not on npm yet. There is no
+> approval app or on-chain guard yet. Do not protect real funds with it.
 
 ## Why this exists
 
@@ -128,27 +129,28 @@ Will happen:  Wallet LOSES 499 USDC (to 0xbad…)
 | [`@accuard/scanner`](packages/scanner)       | Decode-first injection scanner, split-message sessions, raise-only classifier   | 4     |
 | [`@accuard/bench`](packages/bench)           | 50 attacks and 50 hard safe texts; fails if targets are missed                  | 4     |
 | [`@accuard/sdk`](packages/sdk)               | One object for agents: read, check, send; tool, memory and x402 guards; client  | 6     |
+| [`@accuard/mcp`](packages/mcp)               | MCP server, so Claude Code, Codex, Cursor and other MCP clients pay through it  | 6     |
 | [`@accuard/api`](apps/api)                   | HTTP API with per-agent keys; the owner key alone can approve                   | 6     |
 | [`demo`](demo)                               | Attack replays: policy, simulation, the Grok drain                              | —     |
 | [`contracts`](contracts)                     | Test contracts (malicious vault, router, airdrop) and the balance reader        | 3     |
 
 ## Roadmap
 
-| Phase | What                                                                       | State   |
-| ----- | -------------------------------------------------------------------------- | ------- |
-| 1     | Policy engine                                                              | Built   |
-| 2     | Provenance                                                                 | Built   |
-| 3     | Simulation and intent-versus-effect                                        | Built   |
-| 4     | Decode-first injection scanner and benchmark                               | Built   |
-| 5     | Stock-token pack: oracle pause, multiplier changes, fake tickers, Pons     | Built   |
-| 6     | SDK and agent integration (Vercel AI SDK, Claude Agent SDK, elizaOS), x402 | Built   |
-| 7     | Human approval                                                             | Planned |
-| 8     | Privilege, memory and tool guards                                          | Planned |
-| 9     | Post-quantum: hybrid ML-DSA signatures, transparency log                   | Planned |
-| 10    | On-chain guard: Safe guard, ERC-7579 module, ERC-7710 enforcers            | Planned |
-| 11    | Threat network and honeypot agents                                         | Planned |
-| 12    | Owner dashboard                                                            | Planned |
-| 13    | Red team, public benchmark, bounty agent, audit                            | Planned |
+| Phase | What                                                                        | State   |
+| ----- | --------------------------------------------------------------------------- | ------- |
+| 1     | Policy engine                                                               | Built   |
+| 2     | Provenance                                                                  | Built   |
+| 3     | Simulation and intent-versus-effect                                         | Built   |
+| 4     | Decode-first injection scanner and benchmark                                | Built   |
+| 5     | Stock-token pack: oracle pause, multiplier changes, fake tickers, Pons      | Built   |
+| 6     | SDK, HTTP API, MCP server (Claude Code, Codex, Cursor), Vercel AI SDK, x402 | Built   |
+| 7     | Human approval                                                              | Planned |
+| 8     | Privilege, memory and tool guards                                           | Planned |
+| 9     | Post-quantum: hybrid ML-DSA signatures, transparency log                    | Planned |
+| 10    | On-chain guard: Safe guard, ERC-7579 module, ERC-7710 enforcers             | Planned |
+| 11    | Threat network and honeypot agents                                          | Planned |
+| 12    | Owner dashboard                                                             | Planned |
+| 13    | Red team, public benchmark, bounty agent, audit                             | Planned |
 
 Details, competitors and the reasoning behind each phase: [`docs/build-plan.md`](docs/build-plan.md).
 Every third-party repo the later phases need, checked for licence and maintenance:
@@ -212,7 +214,7 @@ scripts/         build helpers
 ## Security
 
 Found a vulnerability? Do not open an issue. Follow the
-[security policy](https://github.com/accuard/.github/blob/main/SECURITY.md).
+[security policy](https://github.com/accuard-team/.github/blob/main/SECURITY.md).
 
 How this repository protects itself:
 
@@ -592,8 +594,10 @@ if (result.status === 'needs_approval') {
 
 ### HTTP API
 
-For agents in another process or language: `pnpm api apps/api/config.json` (start from
-`config.example.json`; private keys come from environment variables, never the file).
+For agents in another process or language: `pnpm api "$PWD/config.json"` (start from
+`apps/api/config.example.json`; private keys come from environment variables, never the file).
+Give the config path as an absolute path: `pnpm api` runs from `apps/api`, so a relative path is
+read from there.
 
 | Endpoint                  | Key   | Does              |
 | ------------------------- | ----- | ----------------- |
@@ -603,10 +607,80 @@ For agents in another process or language: `pnpm api apps/api/config.json` (star
 | `POST /v1/execute/:seq`   | agent | `sendApproved`    |
 | `POST /v1/approvals/:seq` | owner | approve or reject |
 | `GET /v1/logs`            | both  | audit log         |
+| `GET /v1/agent`           | both  | wallet and chain  |
 
-Make keys with `pnpm --filter @accuard/api key <agentId> <agent|owner>`; only their SHA-256
+Make keys with `pnpm --filter @accuard/api key <agentId> <agent|owner>` (agent keys start
+`ac_agt_`, owner keys `ac_own_`); only their SHA-256
 goes in the config. The agent's key cannot approve. The server listens on 127.0.0.1 by default;
 put TLS in front of it before exposing it. `AccuardClient` in the SDK talks to it.
+
+### MCP server: Claude Code, Codex, Cursor
+
+`@accuard/mcp` puts Accuard in any MCP client. The agent gets six tools, and none that approve,
+reject, change the policy or show a key:
+
+| Tool                | Does                                                                   |
+| ------------------- | ---------------------------------------------------------------------- |
+| `send_transaction`  | Checked, simulated, and sent only if allowed; else waits for the owner |
+| `check_transaction` | The decision, nothing sent                                             |
+| `send_approved`     | Sends a payment the owner approved (by `seq`)                          |
+| `read_untrusted`    | Scans outside text; its addresses become untrusted                     |
+| `wallet_info`       | The wallet address and chain                                           |
+| `recent_decisions`  | The latest audit-log entries                                           |
+
+**Remote mode (use this one).** Run the HTTP API where the wallet key lives, and give the MCP
+server only the agent key: `ACCUARD_URL` and `ACCUARD_KEY=ac_agt_...`. AI coding tools can read
+files and environment variables on their machine, so the wallet key and the owner key must not
+be there. The agent key cannot approve anything; the server refuses an owner key.
+
+**Local mode, check-only.** `ACCUARD_POLICY=./policy.json` runs the firewall in the MCP server
+with no wallet: scanning and checks work, nothing is ever signed.
+
+Until the packages are on npm, run it from a checkout: replace `npx -y @accuard/mcp` below with
+`node /path/to/accuard/packages/mcp/src/main.ts`.
+
+```bash
+# Claude Code
+claude mcp add accuard --env ACCUARD_URL=https://accuard.example.com \
+  --env ACCUARD_KEY=ac_agt_... -- npx -y @accuard/mcp
+
+# Codex
+codex mcp add accuard --env ACCUARD_URL=https://accuard.example.com \
+  --env ACCUARD_KEY=ac_agt_... -- npx -y @accuard/mcp
+```
+
+Codex can also take it in `~/.codex/config.toml`:
+
+```toml
+[mcp_servers.accuard]
+command = "npx"
+args = ["-y", "@accuard/mcp"]
+env = { ACCUARD_URL = "https://accuard.example.com", ACCUARD_KEY = "ac_agt_..." }
+```
+
+Cursor, in `.cursor/mcp.json` (Claude Desktop uses the same shape in its config file):
+
+```json
+{
+  "mcpServers": {
+    "accuard": {
+      "command": "npx",
+      "args": ["-y", "@accuard/mcp"],
+      "env": { "ACCUARD_URL": "https://accuard.example.com", "ACCUARD_KEY": "ac_agt_..." }
+    }
+  }
+}
+```
+
+Check it without a client: `node packages/mcp/scripts/list-tools.ts` starts the server over
+stdio, lists the tools and makes one check.
+
+### Installing the packages
+
+Each package builds to JavaScript with types (`pnpm build`), and ships only `dist`. Node 24 or
+later. `pnpm pack:check` packs them, installs the tarballs in a new project outside the
+repository, and uses them there: imports, types, a real decision, and the MCP server from its
+installed binary. CI runs it on every push. They are not published to npm yet.
 
 ### Known limits of Phase 6
 
@@ -615,7 +689,8 @@ put TLS in front of it before exposing it. `AccuardClient` in the SDK talks to i
 - `waitForReceipt` waits up to two minutes for each transaction.
 - The x402 guard checks the payment's fields, not its signature: put it where the client
   builds the authorization, before signing.
-- The Claude Agent SDK and elizaOS adapters are not written yet; the Vercel AI SDK shape is.
+- There is no elizaOS adapter yet. The Claude Agent SDK and OpenAI Agents SDK can use the MCP
+  server; the Vercel AI SDK can use `accuardTools` directly.
 - The testnet run (`pnpm demo:agent --testnet`) needs a funded test key and has not been run
   for this release.
 

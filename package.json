@@ -17,7 +17,10 @@
     "demo:grok": "pnpm --filter @accuard/demo grok",
     "bench": "pnpm --filter @accuard/bench bench",
     "demo:agent": "pnpm --filter @accuard/demo agent",
-    "api": "pnpm --filter @accuard/api start"
+    "api": "pnpm --filter @accuard/api start",
+    "build": "pnpm -r --filter \"./packages/*\" --filter \"!@accuard/bench\" build",
+    "pack:check": "node scripts/pack-check.ts",
+    "mcp": "pnpm --filter @accuard/mcp start"
   },
   "devDependencies": {
     "@types/node": "26.6.12",

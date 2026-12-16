@@ -1,14 +1,37 @@
 {
   "name": "@accuard/provenance",
   "version": "0.1.0",
-  "private": true,
+  "description": "Trust labels and address extraction from untrusted text, for the Accuard firewall.",
+  "license": "UNLICENSED",
+  "homepage": "https://accuard.sh/docs",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/accuard-team/accuard.git",
+    "directory": "packages/provenance"
+  },
   "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
   "exports": {
     ".": "./src/index.ts"
   },
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
+    }
+  },
   "scripts": {
+    "build": "tsc -p tsconfig.build.json",
     "test": "node --test \"test/**/*.test.ts\"",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "prepack": "tsc -p tsconfig.build.json"
   },
   "devDependencies": {
     "@types/node": "26.6.12",

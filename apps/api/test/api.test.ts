@@ -18,8 +18,8 @@ import type { World } from '../../../packages/simulator/test/fixture.ts';
 import { createApi, hashKey } from '../src/index.ts';
 
 const AGENT_KEY = '0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d';
-const AGENT_API_KEY = 'dl_agt_test-key-for-the-agent-0001';
-const OWNER_API_KEY = 'dl_own_test-key-for-the-owner-0001';
+const AGENT_API_KEY = 'ac_agt_test-key-for-the-agent-0001';
+const OWNER_API_KEY = 'ac_own_test-key-for-the-owner-0001';
 const skip = !CAN_RUN && SKIP_REASON;
 
 let world: World | undefined;
@@ -71,7 +71,7 @@ function pay(units: bigint) {
 test('api: health needs no key; everything else does', { skip }, async () => {
   assert.equal((await fetch(`${url}/v1/health`)).status, 200);
   assert.equal((await fetch(`${url}/v1/logs`)).status, 401);
-  const wrong = new AccuardClient({ url, key: 'dl_agt_not-a-real-key-000000' });
+  const wrong = new AccuardClient({ url, key: 'ac_agt_not-a-real-key-000000' });
   await assert.rejects(wrong.logs(), (e: AccuardApiError) => e.status === 401);
   assert.equal(
     (await fetch(`${url}/v1/nope`, { headers: { authorization: `Bearer ${AGENT_API_KEY}` } }))
@@ -104,6 +104,11 @@ test('api: bad bodies are refused before they reach the firewall', { skip }, asy
 test('api: scan, send, and the approval round trip with separate keys', { skip }, async () => {
   const agent = new AccuardClient({ url, key: AGENT_API_KEY });
   const owner = new AccuardClient({ url, key: OWNER_API_KEY });
+
+  const info = await agent.info();
+  assert.equal(info.agentAddress, accuard!.agentAddress);
+  assert.equal(info.chainId, accuard!.engine.policy.chainIds[0]);
+  assert.deepEqual(await owner.info(), info);
 
   const sent = await agent.send(pay(2n));
   assert.equal(sent['status'], 'sent', JSON.stringify(sent));
