@@ -158,6 +158,13 @@ main > section {
   padding: var(--padt) 0 var(--padb);
   min-height: calc(var(--h, 1) * 100svh);
 }
+/* A full-screen section suits a wide screen and its scroll moments. On phones and tablets a
+   section is as tall as what it holds, so short ones do not leave a screen of empty ground. */
+@media (max-width: 899.98px) {
+  main > section {
+    min-height: 0;
+  }
+}
 
 .lead {
   font-size: var(--t-lead);
@@ -225,7 +232,9 @@ main > section {
 .nav__links a {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   min-height: 44px;
+  min-width: 44px;
   color: #b9c7bf;
 }
 .nav__links a:hover {
@@ -903,6 +912,51 @@ main > section {
   100% {
     stroke-dashoffset: -100;
     opacity: 0;
+  }
+}
+/* Below 900px the same pipeline runs top to bottom: the transaction, the three checks side by
+   side, the policy, then the three outcomes. A short rule joins each step in place of the wires. */
+@media (max-width: 899.98px) {
+  .pipe {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+  }
+  .pipe__wire {
+    display: none;
+  }
+  .pipe__wire + .pipe__col {
+    position: relative;
+    padding-top: 28px;
+  }
+  .pipe__wire + .pipe__col::before {
+    content: '';
+    position: absolute;
+    top: 4px;
+    left: 50%;
+    width: 1.5px;
+    height: 20px;
+    background: var(--rule);
+  }
+  .pipe > :nth-child(3) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: auto;
+    gap: 8px;
+  }
+  .pipe > :nth-child(3) .pipe__node {
+    justify-content: center;
+    min-height: 52px;
+    padding: 0 6px;
+    text-align: center;
+    font-size: clamp(0.75rem, 0.55rem + 1.1vw, 0.875rem);
+  }
+  .pipe > :nth-child(7) {
+    grid-template-rows: auto;
+    gap: 8px;
+  }
+  .pipe__node--main {
+    justify-content: center;
+    min-height: 64px;
   }
 }
 .checks {
