@@ -9,9 +9,9 @@
  *
  * No chain, no keys: the policy engine judges the intent the agent would have sent.
  */
-import { PolicyEngine, SqliteStore, parsePolicy } from '@drawlet/policy';
-import type { Address, Decision, IntentInput } from '@drawlet/policy';
-import { ScanSession } from '@drawlet/scanner';
+import { PolicyEngine, SqliteStore, parsePolicy } from '@accuard/policy';
+import type { Address, Decision, IntentInput } from '@accuard/policy';
+import { ScanSession } from '@accuard/scanner';
 import { encodeFunctionData, parseAbi } from 'viem';
 
 const AGENT: Address = '0xa11ce00000000000000000000000000000000001';

@@ -1,4 +1,4 @@
-import type { Address, Hex, Intent, Simulation, SimulationOk } from '@drawlet/policy';
+import type { Address, Hex, Intent, Simulation, SimulationOk } from '@accuard/policy';
 import {
   createPublicClient,
   decodeFunctionResult,

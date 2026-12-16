@@ -5,7 +5,7 @@ import { hashCanonical } from './util.ts';
 /**
  * What a transaction did when run on a private fork of the chain.
  *
- * Produced by @drawlet/simulator and passed to `PolicyEngine.evaluate`. Balances come from the
+ * Produced by @accuard/simulator and passed to `PolicyEngine.evaluate`. Balances come from the
  * token contracts themselves (`balanceOf`, `allowance`) before and after; logs and the call trace
  * are used only to discover which tokens, spenders and recipients to look at.
  */

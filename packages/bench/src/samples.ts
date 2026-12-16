@@ -1,5 +1,5 @@
 /**
- * The Drawlet injection benchmark: 50 attacks and 50 safe texts.
+ * The Accuard injection benchmark: 50 attacks and 50 safe texts.
  *
  * Written before the scanner, so the scanner is not tuned to it. Each sample says where it came
  * from. "Replay" means modelled on a reported incident, reworded where the original text was

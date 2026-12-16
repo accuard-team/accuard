@@ -1,4 +1,4 @@
-import { MAX_TEXT_LENGTH, extract } from '@drawlet/provenance';
+import { MAX_TEXT_LENGTH, extract } from '@accuard/provenance';
 import { DECODERS } from './decoders.ts';
 import { exactHash, fuzzyHash } from './hash.ts';
 import { COMBINATIONS, ENCODING_WEIGHT, SIGNALS, THRESHOLDS } from './signals.ts';

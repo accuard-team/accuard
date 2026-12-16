@@ -38,13 +38,13 @@ export function createApp(
 ): App {
   const simulation = new SimulationManager(env);
   const config: AppConfig = {
-    maxSessions: intFromEnv(env, 'DRAWLET_WEB_MAX_SESSIONS', 200, 1, 100_000),
+    maxSessions: intFromEnv(env, 'ACCUARD_WEB_MAX_SESSIONS', 200, 1, 100_000),
     idleMs: idleMinutes(env) * 60_000,
     maxOpsPerWorkspace: 2000,
     secureCookies:
-      env['DRAWLET_WEB_COOKIE_SECURE'] === '0'
+      env['ACCUARD_WEB_COOKIE_SECURE'] === '0'
         ? false
-        : env['DRAWLET_WEB_COOKIE_SECURE'] === '1' || env['NODE_ENV'] === 'production',
+        : env['ACCUARD_WEB_COOKIE_SECURE'] === '1' || env['NODE_ENV'] === 'production',
   };
   return {
     config,
@@ -68,7 +68,7 @@ export function createApp(
   };
 }
 
-const KEY = Symbol.for('drawlet.web.app');
+const KEY = Symbol.for('accuard.web.app');
 
 /**
  * The process-wide app. Kept on globalThis so that every route bundle (and development hot

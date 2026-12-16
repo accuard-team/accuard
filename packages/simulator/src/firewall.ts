@@ -1,5 +1,5 @@
-import { analyze, decodeIntent, hashIntent, intentSchema } from '@drawlet/policy';
-import type { Address, Decision, PolicyEngine } from '@drawlet/policy';
+import { analyze, decodeIntent, hashIntent, intentSchema } from '@accuard/policy';
+import type { Address, Decision, PolicyEngine } from '@accuard/policy';
 import type { AnvilSimulator } from './simulator.ts';
 
 export interface FirewallOptions {

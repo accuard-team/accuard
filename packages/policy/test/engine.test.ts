@@ -500,7 +500,7 @@ test('every decision is logged, and the log verifies', () => {
 });
 
 test('editing or deleting a past log entry is detected; the database file is owner-only', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'drawlet-'));
+  const dir = mkdtempSync(join(tmpdir(), 'accuard-'));
   try {
     const path = join(dir, 'firewall.db');
     const store = new SqliteStore(path);

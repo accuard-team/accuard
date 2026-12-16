@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { PolicyEngine, SqliteStore, parsePolicy } from '@drawlet/policy';
-import type { Address, Hex } from '@drawlet/policy';
+import { PolicyEngine, SqliteStore, parsePolicy } from '@accuard/policy';
+import type { Address, Hex } from '@accuard/policy';
 import { createPublicClient, encodeFunctionData, http, parseAbi } from 'viem';
 import type { Abi } from 'viem';
 import { AnvilSimulator, Firewall, anvilInstalled, startAnvil } from '../src/index.ts';

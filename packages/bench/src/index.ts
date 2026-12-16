@@ -1,5 +1,5 @@
-import { ScanSession } from '@drawlet/scanner';
-import type { ScanResult, Verdict } from '@drawlet/scanner';
+import { ScanSession } from '@accuard/scanner';
+import type { ScanResult, Verdict } from '@accuard/scanner';
 import { SAMPLES } from './samples.ts';
 import type { Sample } from './samples.ts';
 

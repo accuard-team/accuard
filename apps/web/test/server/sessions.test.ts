@@ -79,7 +79,7 @@ describe('workspaces', () => {
 
   it('forgets a workspace after the idle time', async () => {
     const clock = testClock();
-    const { h } = testApp({ DRAWLET_WEB_SESSION_IDLE_MINUTES: '30' }, clock);
+    const { h } = testApp({ ACCUARD_WEB_SESSION_IDLE_MINUTES: '30' }, clock);
     const a = new Browser(h);
     await makePending(a);
     const before = a.cookie;
@@ -92,7 +92,7 @@ describe('workspaces', () => {
   });
 
   it('drops the least recently used workspace at the cap', async () => {
-    const { app, h } = testApp({ DRAWLET_WEB_MAX_SESSIONS: '3' });
+    const { app, h } = testApp({ ACCUARD_WEB_MAX_SESSIONS: '3' });
     const browsers = [new Browser(h), new Browser(h), new Browser(h)];
     for (const b of browsers) await makePending(b);
     await browsers[0]!.call('listApprovals'); // 0 is now the most recently used; 1 is the oldest
@@ -127,6 +127,6 @@ describe('workspaces', () => {
     assert.equal(policy.agentId, 'demo-agent');
     assert.equal(policy.simulation.enabled, false);
     assert.equal(ws.simulation.available, false);
-    assert.match(ws.simulation.reason, /DRAWLET_WEB_SIMULATION/);
+    assert.match(ws.simulation.reason, /ACCUARD_WEB_SIMULATION/);
   });
 });

@@ -1,4 +1,4 @@
-# Drawlet — Repos and dependencies needed to make the platform fully work
+# Accuard — Repos and dependencies needed to make the platform fully work
 
 Checked 15 Dec 2026. Repo existence, license and activity were checked against GitHub/npm; chain facts against docs.robinhood.com and live RPC calls. Items marked UNVERIFIED were not confirmed.
 
@@ -8,7 +8,7 @@ Checked 15 Dec 2026. Repo existence, license and activity were checked against G
 - Already in use: `viem 2.58.13` (it ships `robinhood` + `robinhoodTestnet` chain defs), `zod`, Node 25.9 (ok, needs ≥24), pnpm 10.
 - Foundry is installed at `~/.foundry/bin` (anvil, forge, cast), but that folder is not on PATH. The simulator finds it anyway.
 - **Gap:** `contracts/foundry.toml` has `libs = []`. No forge-std / OpenZeppelin / Safe sources are vendored yet.
-- The drawlet git repo has **no commits** and no remote yet.
+- The accuard git repo has **no commits** and no remote yet.
 
 ## 1. Chain facts now confirmed (update `packages/policy/src/chains.ts`, which marks them unverified)
 
@@ -96,7 +96,7 @@ Robinhood has **no official GitHub repos** for the chain. docs.robinhood.com is 
 
 ```bash
 export PATH="$HOME/.foundry/bin:$PATH"
-cd drawlet/contracts
+cd accuard/contracts
 forge install foundry-rs/forge-std OpenZeppelin/openzeppelin-contracts \
   safe-fndn/safe-smart-account MetaMask/delegation-framework smartcontractkit/chainlink-evm
 # then set libs = ["lib"] in foundry.toml

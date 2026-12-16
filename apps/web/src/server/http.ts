@@ -93,7 +93,7 @@ export function checkSameOrigin(request: Request, env: NodeJS.ProcessEnv = proce
   const origin = request.headers.get('origin');
   if (origin !== null) {
     const forwardedHost =
-      env['DRAWLET_WEB_TRUST_PROXY'] === '1' ? request.headers.get('x-forwarded-host') : null;
+      env['ACCUARD_WEB_TRUST_PROXY'] === '1' ? request.headers.get('x-forwarded-host') : null;
     const host = forwardedHost ?? request.headers.get('host');
     let originHost: string;
     try {
@@ -141,13 +141,13 @@ export function sessionCookie(id: string, secure: boolean): string {
 }
 
 /**
- * The client's address for rate limiting. Only when DRAWLET_WEB_TRUST_PROXY=1 is the
+ * The client's address for rate limiting. Only when ACCUARD_WEB_TRUST_PROXY=1 is the
  * X-Forwarded-For header believed (its last entry, the one the proxy added). Otherwise Route
  * Handlers cannot see the peer address, so every client shares one "direct" bucket, which then
  * acts as a global limit.
  */
 export function clientKey(request: Request, env: NodeJS.ProcessEnv = process.env): string {
-  if (env['DRAWLET_WEB_TRUST_PROXY'] === '1') {
+  if (env['ACCUARD_WEB_TRUST_PROXY'] === '1') {
     const forwarded = request.headers.get('x-forwarded-for');
     const last = forwarded?.split(',').at(-1)?.trim();
     if (last && last.length <= 64) return `ip:${last}`;

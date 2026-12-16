@@ -1,10 +1,10 @@
 import 'server-only';
 import { randomUUID } from 'node:crypto';
-import { TARGETS, runBench } from '@drawlet/bench';
-import { ApprovalError, PolicyError } from '@drawlet/policy';
-import type { Decision } from '@drawlet/policy';
-import { scan } from '@drawlet/scanner';
-import { Firewall } from '@drawlet/simulator';
+import { TARGETS, runBench } from '@accuard/bench';
+import { ApprovalError, PolicyError } from '@accuard/policy';
+import type { Decision } from '@accuard/policy';
+import { scan } from '@accuard/scanner';
+import { Firewall } from '@accuard/simulator';
 import type { z } from 'zod';
 import { LIMITS } from '../lib/limits.ts';
 import type {

@@ -26,19 +26,19 @@ importers:
 
   apps/web:
     dependencies:
-      '@drawlet/bench':
+      '@accuard/bench':
         specifier: workspace:*
         version: link:../../packages/bench
-      '@drawlet/policy':
+      '@accuard/policy':
         specifier: workspace:*
         version: link:../../packages/policy
-      '@drawlet/provenance':
+      '@accuard/provenance':
         specifier: workspace:*
         version: link:../../packages/provenance
-      '@drawlet/scanner':
+      '@accuard/scanner':
         specifier: workspace:*
         version: link:../../packages/scanner
-      '@drawlet/simulator':
+      '@accuard/simulator':
         specifier: workspace:*
         version: link:../../packages/simulator
       next:
@@ -81,13 +81,13 @@ importers:
 
   demo:
     dependencies:
-      '@drawlet/policy':
+      '@accuard/policy':
         specifier: workspace:*
         version: link:../packages/policy
-      '@drawlet/scanner':
+      '@accuard/scanner':
         specifier: workspace:*
         version: link:../packages/scanner
-      '@drawlet/simulator':
+      '@accuard/simulator':
         specifier: workspace:*
         version: link:../packages/simulator
     devDependencies:
@@ -103,7 +103,7 @@ importers:
 
   packages/bench:
     dependencies:
-      '@drawlet/scanner':
+      '@accuard/scanner':
         specifier: workspace:*
         version: link:../scanner
     devDependencies:
@@ -116,7 +116,7 @@ importers:
 
   packages/policy:
     dependencies:
-      '@drawlet/provenance':
+      '@accuard/provenance':
         specifier: workspace:*
         version: link:../provenance
       viem:
@@ -144,7 +144,7 @@ importers:
 
   packages/scanner:
     dependencies:
-      '@drawlet/provenance':
+      '@accuard/provenance':
         specifier: workspace:*
         version: link:../provenance
     devDependencies:
@@ -157,7 +157,7 @@ importers:
 
   packages/simulator:
     dependencies:
-      '@drawlet/policy':
+      '@accuard/policy':
         specifier: workspace:*
         version: link:../policy
       viem:

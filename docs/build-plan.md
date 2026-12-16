@@ -1,6 +1,6 @@
-# Drawlet — Expanded Build Plan (v2)
+# Accuard — Expanded Build Plan (v2)
 
-> Working name: **Drawlet**
+> Working name: **Accuard**
 > Researched and written: 14 December 2026
 > This document replaces the v1 plan. It keeps the v1 core (policy, simulation, scanner, SDK, guard, threat network, PQC) and adds the parts that make the project hard to copy.
 
@@ -228,7 +228,7 @@ ERC-8004 also enables **agent-to-agent checks**: before a protected agent pays a
 ### 2.11 Public proof: benchmark and bounty agent
 
 - **Open benchmark.** Publish the attack set (every encoding, the memory attack, tool poisoning, drain contracts, fake tickers, oracle-pause trades) and a harness anyone can run. Report block rate **and** false-positive rate. Invite competitors to submit. Whoever defines the test defines the category.
-- **Bounty agent.** A live agent protected by Drawlet holding a real prize. Anyone may try to make it pay out. Freysa proved this format gets attention (one winner took about $47,000 after 482 attempts across all players). Every failed attempt becomes benchmark data and a threat signature. Needs legal review before launch.
+- **Bounty agent.** A live agent protected by Accuard holding a real prize. Anyone may try to make it pay out. Freysa proved this format gets attention (one winner took about $47,000 after 482 attempts across all players). Every failed attempt becomes benchmark data and a threat signature. Needs legal review before launch.
 
 ### 2.12 Owner tooling competitors skip
 

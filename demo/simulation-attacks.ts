@@ -5,9 +5,9 @@
  * Needs Foundry (anvil) and compiled contracts: pnpm contracts:build
  * Nothing here touches a public chain.
  */
-import { PolicyEngine, SqliteStore, parsePolicy } from '@drawlet/policy';
-import type { Decision, IntentInput } from '@drawlet/policy';
-import { AnvilSimulator, Firewall } from '@drawlet/simulator';
+import { PolicyEngine, SqliteStore, parsePolicy } from '@accuard/policy';
+import type { Decision, IntentInput } from '@accuard/policy';
+import { AnvilSimulator, Firewall } from '@accuard/simulator';
 import { createPublicClient, http } from 'viem';
 import {
   AGENT,

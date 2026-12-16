@@ -59,7 +59,7 @@ describe('rate limits on the API', () => {
   });
 
   it('limits each client address behind a trusted proxy', async () => {
-    const { h } = testApp({ DRAWLET_WEB_TRUST_PROXY: '1' });
+    const { h } = testApp({ ACCUARD_WEB_TRUST_PROXY: '1' });
     const statuses: number[] = [];
     // A fresh workspace per request, so only the address-wide buckets can refuse.
     for (let i = 0; i < 40; i++) {
@@ -72,7 +72,7 @@ describe('rate limits on the API', () => {
   });
 
   it('limits how fast one client can create workspaces', async () => {
-    const { h } = testApp({ DRAWLET_WEB_TRUST_PROXY: '1' });
+    const { h } = testApp({ ACCUARD_WEB_TRUST_PROXY: '1' });
     const statuses: number[] = [];
     for (let i = 0; i < 25; i++) {
       const res = await new Browser(h, { 'x-forwarded-for': '198.51.100.8' }).call('getWorkspace');

@@ -15,7 +15,7 @@ export interface Provenance {
   source?: string;
 }
 
-const TAG = Symbol.for('drawlet.labelled');
+const TAG = Symbol.for('accuard.labelled');
 
 export interface Labelled<T> {
   readonly [TAG]: true;

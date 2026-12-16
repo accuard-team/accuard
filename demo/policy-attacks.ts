@@ -8,8 +8,8 @@
  */
 import { fileURLToPath } from 'node:url';
 import { encodeFunctionData, parseAbi } from 'viem';
-import { PolicyEngine, SqliteStore, loadPolicyFile, parsePolicy } from '@drawlet/policy';
-import type { Address, IntentInput } from '@drawlet/policy';
+import { PolicyEngine, SqliteStore, loadPolicyFile, parsePolicy } from '@accuard/policy';
+import type { Address, IntentInput } from '@accuard/policy';
 
 const policyPath = fileURLToPath(
   new URL('../packages/policy/policy.example.json', import.meta.url),

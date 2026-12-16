@@ -1,8 +1,8 @@
 import 'server-only';
 import { randomBytes } from 'node:crypto';
-import { PolicyEngine, SqliteStore, parsePolicy } from '@drawlet/policy';
-import type { ApprovalCard, LoadedPolicy } from '@drawlet/policy';
-import { ScanSession } from '@drawlet/scanner';
+import { PolicyEngine, SqliteStore, parsePolicy } from '@accuard/policy';
+import type { ApprovalCard, LoadedPolicy } from '@accuard/policy';
+import { ScanSession } from '@accuard/scanner';
 
 /**
  * One browser's private, temporary workspace: its own engine, in-memory database, policy and

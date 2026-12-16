@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, test } from 'node:test';
-import { hashIntent, intentSchema } from '@drawlet/policy';
-import type { Decision } from '@drawlet/policy';
+import { hashIntent, intentSchema } from '@accuard/policy';
+import type { Decision } from '@accuard/policy';
 import { AnvilSimulator } from '../src/index.ts';
 import {
   AGENT,

@@ -30,7 +30,7 @@ pnpm install
 pnpm web:dev      # development server on http://localhost:3000
 pnpm web:build    # production build
 pnpm web:start    # serve the production build (PORT=3100 pnpm web:start for another port)
-pnpm --filter @drawlet/web test
+pnpm --filter @accuard/web test
 ```
 
 Node 24 or newer. Nothing else is needed unless you turn simulation on. The scripts set
@@ -40,13 +40,13 @@ Node 24 or newer. Nothing else is needed unless you turn simulation on. The scri
 
 | Variable                           | Default                                   | Meaning                                                                                                                                                                   |
 | ---------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `DRAWLET_WEB_SIMULATION`           | unset (off)                               | `1` offers "simulate on a private fork of Robinhood testnet" on the Check page. Also needs anvil (`$ANVIL_PATH` or `~/.foundry/bin/anvil`); without it the page says why. |
-| `DRAWLET_WEB_FORK_URL`             | `https://rpc.testnet.chain.robinhood.com` | The chain anvil forks. Must be `https`. Only anvil talks to it; the simulator talks to the fork on 127.0.0.1.                                                             |
-| `DRAWLET_WEB_SESSION_IDLE_MINUTES` | `30`                                      | A workspace unused this long is deleted.                                                                                                                                  |
-| `DRAWLET_WEB_MAX_SESSIONS`         | `200`                                     | Most workspaces in memory; the least recently used is dropped first.                                                                                                      |
-| `DRAWLET_WEB_TRUST_PROXY`          | unset                                     | `1` when the app runs behind a reverse proxy you control: the last `X-Forwarded-For` entry becomes the client address for rate limits. Never set it without a proxy.      |
-| `DRAWLET_WEB_COOKIE_SECURE`        | on in production                          | `0` forces a plain cookie (only for production builds served over plain HTTP on a private network); `1` forces `Secure` in development.                                   |
-| `DRAWLET_WEB_SITE_URL`             | `http://127.0.0.1:4317/`                  | Where the "Website" link in the header goes: the marketing site's home page. Must be `http` or `https`.                                                                   |
+| `ACCUARD_WEB_SIMULATION`           | unset (off)                               | `1` offers "simulate on a private fork of Robinhood testnet" on the Check page. Also needs anvil (`$ANVIL_PATH` or `~/.foundry/bin/anvil`); without it the page says why. |
+| `ACCUARD_WEB_FORK_URL`             | `https://rpc.testnet.chain.robinhood.com` | The chain anvil forks. Must be `https`. Only anvil talks to it; the simulator talks to the fork on 127.0.0.1.                                                             |
+| `ACCUARD_WEB_SESSION_IDLE_MINUTES` | `30`                                      | A workspace unused this long is deleted.                                                                                                                                  |
+| `ACCUARD_WEB_MAX_SESSIONS`         | `200`                                     | Most workspaces in memory; the least recently used is dropped first.                                                                                                      |
+| `ACCUARD_WEB_TRUST_PROXY`          | unset                                     | `1` when the app runs behind a reverse proxy you control: the last `X-Forwarded-For` entry becomes the client address for rate limits. Never set it without a proxy.      |
+| `ACCUARD_WEB_COOKIE_SECURE`        | on in production                          | `0` forces a plain cookie (only for production builds served over plain HTTP on a private network); `1` forces `Secure` in development.                                   |
+| `ACCUARD_WEB_SITE_URL`             | `http://127.0.0.1:4317/`                  | Where the "Website" link in the header goes: the marketing site's home page. Must be `http` or `https`.                                                                   |
 | `PORT`                             | `3000`                                    | Port for `next start` / `next dev`.                                                                                                                                       |
 
 ## How it is built
@@ -149,7 +149,7 @@ retried after a minute. The simulator never sends a transaction to the public RP
   Restarting the server deletes every workspace. Running several instances needs sticky sessions
   and per-instance limits; a shared store is future work.
 - **Client address.** Route Handlers cannot see the peer address, so without
-  `DRAWLET_WEB_TRUST_PROXY=1` behind a proxy, every client shares the server-wide buckets. One
+  `ACCUARD_WEB_TRUST_PROXY=1` behind a proxy, every client shares the server-wide buckets. One
   abusive client can then slow everyone down, though it cannot read or change their workspaces.
 - **Session ids are bearer tokens.** Anyone who has the cookie has the workspace. There are no
   accounts; this is a demo, not a place for real policies.

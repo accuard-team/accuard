@@ -1,7 +1,7 @@
 import 'server-only';
-import type { ApprovalCard, Decision, LogEntry } from '@drawlet/policy';
-import type { ScanResult } from '@drawlet/scanner';
-import type { BenchResult } from '@drawlet/bench';
+import type { ApprovalCard, Decision, LogEntry } from '@accuard/policy';
+import type { ScanResult } from '@accuard/scanner';
+import type { BenchResult } from '@accuard/bench';
 import type {
   BenchDTO,
   CardDTO,

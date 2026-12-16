@@ -1,5 +1,5 @@
 {
-  "name": "@drawlet/scanner",
+  "name": "@accuard/scanner",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -11,7 +11,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@drawlet/provenance": "workspace:*"
+    "@accuard/provenance": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "26.6.12",

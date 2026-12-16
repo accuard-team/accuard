@@ -5,7 +5,7 @@ const verbose = process.argv.includes('--verbose');
 const bench = runBench();
 const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
 
-console.log('Drawlet injection benchmark\n');
+console.log('Accuard injection benchmark\n');
 for (const r of bench.results) {
   if (!verbose && r.correct) continue;
   const mark = r.correct ? 'ok  ' : r.sample.kind === 'attack' ? 'MISS' : 'FP  ';

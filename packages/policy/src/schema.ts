@@ -39,7 +39,7 @@ const provenanceSchema = z.strictObject({
   source: z.string().max(500).optional(),
 });
 
-/** Same field names as `PROVENANCE_FIELDS` in @drawlet/provenance. A typo is an error, not a no-op. */
+/** Same field names as `PROVENANCE_FIELDS` in @accuard/provenance. A typo is an error, not a no-op. */
 const provenanceMapSchema = z.strictObject({
   to: provenanceSchema.optional(),
   recipient: provenanceSchema.optional(),
@@ -240,7 +240,7 @@ export function formatIssues(error: z.ZodError): string[] {
 
 /**
  * What the injection scanner reports about one untrusted text (`ScanResult.report` in
- * @drawlet/scanner). Supplied by the agent's side, so it can only add strictness: a "clean"
+ * @accuard/scanner). Supplied by the agent's side, so it can only add strictness: a "clean"
  * report changes nothing, and decoded layers only add taint.
  */
 export const scanReportSchema = z.strictObject({

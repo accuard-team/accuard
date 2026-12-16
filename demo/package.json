@@ -1,5 +1,5 @@
 {
-  "name": "@drawlet/demo",
+  "name": "@accuard/demo",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -10,9 +10,9 @@
     "grok": "node grok-replay.ts"
   },
   "dependencies": {
-    "@drawlet/policy": "workspace:*",
-    "@drawlet/scanner": "workspace:*",
-    "@drawlet/simulator": "workspace:*"
+    "@accuard/policy": "workspace:*",
+    "@accuard/scanner": "workspace:*",
+    "@accuard/simulator": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "26.6.12",

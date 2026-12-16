@@ -1,11 +1,11 @@
-# Drawlet
+# Accuard
 
 **A firewall between an AI agent and its wallet, for Robinhood Chain.**
 
-[![CI](https://github.com/drawlet-team/drawlet/actions/workflows/ci.yml/badge.svg)](https://github.com/drawlet-team/drawlet/actions/workflows/ci.yml)
+[![CI](https://github.com/accuard/accuard/actions/workflows/ci.yml/badge.svg)](https://github.com/accuard/accuard/actions/workflows/ci.yml)
 
 An AI agent that holds a wallet will sooner or later read something written by an attacker: a
-reply on X, a token's metadata, a README, a tool's output. Drawlet sits between the agent and
+reply on X, a token's metadata, a README, a tool's output. Accuard sits between the agent and
 its keys. Every transaction the agent wants to send is checked against the owner's policy,
 traced back to where its recipient and amount came from, and run on a private fork of the chain
 before anything is signed. The answer is `allow`, `needs_approval` (a human decides) or
@@ -19,7 +19,7 @@ before anything is signed. The answer is `allow`, `needs_approval` (a human deci
 
 On 4 May 2026 an attacker drained about 3 billion DRB from a Grok-linked wallet. The
 instruction was written in Morse code, so a text filter saw nothing; the agent decoded it and
-paid the attacker's address. Drawlet's answer does not depend on catching the text:
+paid the attacker's address. Accuard's answer does not depend on catching the text:
 
 - **Provenance.** An address is trusted only if the owner listed it or a human approved it.
   An address that turned up in something the agent read is untrusted, so paying it needs a
@@ -42,7 +42,7 @@ flowchart LR
         U["Untrusted input<br/>tweets, token metadata,<br/>READMEs, tool output"]
     end
 
-    subgraph firewall["Drawlet (built)"]
+    subgraph firewall["Accuard (built)"]
         S["Scanner<br/>decode first, raise-only"]
         P["Provenance<br/>taint cache"]
         E["Policy engine<br/>deny-by-default rules"]
@@ -122,11 +122,11 @@ Will happen:  Wallet LOSES 499 USDC (to 0xbad…)
 
 | Package                                      | What it does                                                                    | Phase |
 | -------------------------------------------- | ------------------------------------------------------------------------------- | ----- |
-| [`@drawlet/policy`](packages/policy)         | Policy engine: intent parsing, calldata decoding, the rules, SQLite store, log  | 1–3   |
-| [`@drawlet/provenance`](packages/provenance) | Trust labels carried from input to intent; address extraction from hostile text | 2     |
-| [`@drawlet/simulator`](packages/simulator)   | Runs intents on a private anvil fork and reports what they really do            | 3     |
-| [`@drawlet/scanner`](packages/scanner)       | Decode-first injection scanner, split-message sessions, raise-only classifier   | 4     |
-| [`@drawlet/bench`](packages/bench)           | 50 attacks and 50 hard safe texts; fails if targets are missed                  | 4     |
+| [`@accuard/policy`](packages/policy)         | Policy engine: intent parsing, calldata decoding, the rules, SQLite store, log  | 1–3   |
+| [`@accuard/provenance`](packages/provenance) | Trust labels carried from input to intent; address extraction from hostile text | 2     |
+| [`@accuard/simulator`](packages/simulator)   | Runs intents on a private anvil fork and reports what they really do            | 3     |
+| [`@accuard/scanner`](packages/scanner)       | Decode-first injection scanner, split-message sessions, raise-only classifier   | 4     |
+| [`@accuard/bench`](packages/bench)           | 50 attacks and 50 hard safe texts; fails if targets are missed                  | 4     |
 | [`demo`](demo)                               | Attack replays: policy, simulation, the Grok drain                              | —     |
 | [`contracts`](contracts)                     | Test contracts (malicious vault, router, airdrop) and the balance reader        | 3     |
 | [`apps/web`](apps/web)                       | Web app: scan text, check transactions, approvals, audit log, benchmark         | —     |
@@ -189,7 +189,7 @@ every decoded layer, check a transaction against an editable policy, approve or 
 transactions, verify the audit log's hash chain, and run the benchmark. Each browser gets a
 private, temporary workspace in server memory (its own engine, in-memory database and scanner
 session). All engine work runs on the server. The site never holds keys and never signs or sends
-anything. Simulation on a private testnet fork is off unless `DRAWLET_WEB_SIMULATION=1` and anvil
+anything. Simulation on a private testnet fork is off unless `ACCUARD_WEB_SIMULATION=1` and anvil
 is installed.
 
 ```bash
@@ -228,7 +228,7 @@ scripts/         build helpers
 ## Security
 
 Found a vulnerability? Do not open an issue. Follow the
-[security policy](https://github.com/drawlet-team/.github/blob/main/SECURITY.md).
+[security policy](https://github.com/accuard/.github/blob/main/SECURITY.md).
 
 How this repository protects itself:
 
@@ -244,7 +244,7 @@ How this repository protects itself:
 ## Using the policy engine
 
 ```ts
-import { PolicyEngine, SqliteStore, loadPolicyFile } from '@drawlet/policy';
+import { PolicyEngine, SqliteStore, loadPolicyFile } from '@accuard/policy';
 
 const engine = new PolicyEngine({
   policy: loadPolicyFile('./policy.json'),
@@ -310,7 +310,7 @@ like. That is the scanner's job (Phase 4), and it does not matter for the main r
 replay test sends the instruction in Morse, nothing decodes it, and the drain is still blocked
 because no one but the attacker vouched for the recipient.
 
-On the agent side, `@drawlet/provenance` has `untrusted()`, `fromOwner()`, `combine()` and
+On the agent side, `@accuard/provenance` has `untrusted()`, `fromOwner()`, `combine()` and
 `provenanceOf()` for carrying labels from input to intent. `combine()` takes the worst label
 of its inputs, and a value with no label counts as untrusted.
 
@@ -321,7 +321,7 @@ no arguments, so its calldata names no amount and no recipient; run it, and it s
 to an attacker using an allowance the agent granted weeks ago.
 
 ```ts
-import { AnvilSimulator, Firewall, startAnvil } from '@drawlet/simulator';
+import { AnvilSimulator, Firewall, startAnvil } from '@accuard/simulator';
 
 const anvil = await startAnvil({ forkUrl: 'https://rpc.testnet.chain.robinhood.com' });
 const simulator = new AnvilSimulator({ rpcUrl: anvil.url, timeoutMs: 2000 });
@@ -395,11 +395,11 @@ approving: what the agent says, what the calldata asks for, and what the simulat
 
 ## Injection scanner (Phase 4)
 
-`@drawlet/scanner` reads untrusted text the way an attacker hopes nobody will: it decodes
+`@accuard/scanner` reads untrusted text the way an attacker hopes nobody will: it decodes
 first, then looks for instructions.
 
 ```ts
-import { ScanSession } from '@drawlet/scanner';
+import { ScanSession } from '@accuard/scanner';
 
 const session = new ScanSession(); // remembers recent messages per source
 const result = session.scan(tweetText, 'x.com reply from @someone');

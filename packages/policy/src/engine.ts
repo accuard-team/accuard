@@ -1,4 +1,4 @@
-import { extract } from '@drawlet/provenance';
+import { extract } from '@accuard/provenance';
 import { keccak256, stringToHex } from 'viem';
 import { analyze, totalsByToken } from './analyze.ts';
 import type { ApprovalCard } from './card.ts';
@@ -65,7 +65,7 @@ export interface Decision {
 }
 
 export interface EvaluateOptions {
-  /** Result of running this exact intent on a fork. See @drawlet/simulator. */
+  /** Result of running this exact intent on a fork. See @accuard/simulator. */
   simulation?: Simulation;
 }
 
@@ -171,7 +171,7 @@ export class PolicyEngine {
    * a web page, a tool's output. Addresses and calldata found in it become suspect for
    * `provenance.taintWindowSeconds`.
    *
-   * Pass the injection scanner's `report` (from @drawlet/scanner) to also taint what was hidden
+   * Pass the injection scanner's `report` (from @accuard/scanner) to also taint what was hidden
    * in decoded layers (Base64, Morse, ...) and, if the text was flagged, start the
    * `scanner.holdSeconds` hold.
    *

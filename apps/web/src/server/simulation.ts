@@ -1,6 +1,6 @@
 import 'server-only';
-import { AnvilSimulator, anvilInstalled, startAnvil } from '@drawlet/simulator';
-import type { AnvilInstance } from '@drawlet/simulator';
+import { AnvilSimulator, anvilInstalled, startAnvil } from '@accuard/simulator';
+import type { AnvilInstance } from '@accuard/simulator';
 
 /** Robinhood Chain testnet. The fork copies it; the simulator only ever talks to the fork. */
 export const DEFAULT_FORK_URL = 'https://rpc.testnet.chain.robinhood.com';
@@ -31,7 +31,7 @@ function withTimeout<T>(promise: Promise<T>, ms: number, what: string): Promise<
 /**
  * One private anvil fork per server process, started on first use and warmed up once.
  *
- * Off unless DRAWLET_WEB_SIMULATION=1 and anvil is installed. The fork listens on 127.0.0.1 only
+ * Off unless ACCUARD_WEB_SIMULATION=1 and anvil is installed. The fork listens on 127.0.0.1 only
  * (see startAnvil); the simulator never sends anything to the public RPC itself.
  */
 export class SimulationManager {
@@ -47,15 +47,15 @@ export class SimulationManager {
   }
 
   get forkUrl(): string {
-    return this.#env['DRAWLET_WEB_FORK_URL'] || DEFAULT_FORK_URL;
+    return this.#env['ACCUARD_WEB_FORK_URL'] || DEFAULT_FORK_URL;
   }
 
   status(): SimulationStatus {
-    if (this.#env['DRAWLET_WEB_SIMULATION'] !== '1') {
+    if (this.#env['ACCUARD_WEB_SIMULATION'] !== '1') {
       return {
         available: false,
         reason:
-          'Simulation is switched off on this server (DRAWLET_WEB_SIMULATION is not 1). Decisions are made from the calldata alone.',
+          'Simulation is switched off on this server (ACCUARD_WEB_SIMULATION is not 1). Decisions are made from the calldata alone.',
       };
     }
     if (!anvilInstalled()) {
@@ -69,10 +69,10 @@ export class SimulationManager {
     try {
       url = new URL(this.forkUrl);
     } catch {
-      return { available: false, reason: 'DRAWLET_WEB_FORK_URL is not a valid URL.' };
+      return { available: false, reason: 'ACCUARD_WEB_FORK_URL is not a valid URL.' };
     }
     if (url.protocol !== 'https:') {
-      return { available: false, reason: 'DRAWLET_WEB_FORK_URL must be an https URL.' };
+      return { available: false, reason: 'ACCUARD_WEB_FORK_URL must be an https URL.' };
     }
     if (this.#lastError && Date.now() - this.#failedAt < RETRY_AFTER_FAILURE_MS) {
       return {

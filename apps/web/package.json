@@ -1,5 +1,5 @@
 {
-  "name": "@drawlet/web",
+  "name": "@accuard/web",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -11,11 +11,11 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@drawlet/bench": "workspace:*",
-    "@drawlet/policy": "workspace:*",
-    "@drawlet/provenance": "workspace:*",
-    "@drawlet/scanner": "workspace:*",
-    "@drawlet/simulator": "workspace:*",
+    "@accuard/bench": "workspace:*",
+    "@accuard/policy": "workspace:*",
+    "@accuard/provenance": "workspace:*",
+    "@accuard/scanner": "workspace:*",
+    "@accuard/simulator": "workspace:*",
     "next": "16.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",

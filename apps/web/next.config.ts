@@ -28,11 +28,11 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   // The engine packages export raw .ts source. Next compiles them as part of the app.
   transpilePackages: [
-    '@drawlet/bench',
-    '@drawlet/policy',
-    '@drawlet/provenance',
-    '@drawlet/scanner',
-    '@drawlet/simulator',
+    '@accuard/bench',
+    '@accuard/policy',
+    '@accuard/provenance',
+    '@accuard/scanner',
+    '@accuard/simulator',
   ],
   turbopack: { root: workspaceRoot },
   outputFileTracingRoot: workspaceRoot,

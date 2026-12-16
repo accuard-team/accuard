@@ -1,4 +1,4 @@
-import { normalize } from '@drawlet/provenance';
+import { normalize } from '@accuard/provenance';
 
 const cp = (...points: number[]) => String.fromCodePoint(...points);
 
