@@ -472,7 +472,10 @@ export function CheckWorkspace() {
   const [loadError, setLoadError] = useState<ApiError | null>(null);
   const [untrusted, setUntrusted] = useState({ source: 'x.com reply', text: '' });
   const [intent, setIntent] = useState<IntentForm>(EMPTY_INTENT);
-  const [simulate, setSimulate] = useState(false);
+  // On by default. Where the server can simulate, the default policy blocks anything that was not
+  // simulated (onFailure: "block"), so with this off every check would be blocked. The request
+  // only asks for a simulation when the server offers one.
+  const [simulate, setSimulate] = useState(true);
   const [busy, setBusy] = useState(false);
   const [decision, setDecision] = useState<DecisionDTO | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
