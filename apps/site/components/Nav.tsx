@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { AccessLink } from '@/components/AccessLink';
-import { brand } from '@/lib/content';
+import { brand, links } from '@/lib/content';
 
 const nav = [
   { id: 'replay', label: 'Replay' },
@@ -92,7 +92,10 @@ export function Nav() {
           <ul className="nav__links">{items}</ul>
         </nav>
         <div className="nav__actions">
-          <AccessLink className="btn btn--primary btn--sm nav__cta" />
+          <AccessLink className="btn btn--quiet btn--sm nav__cta" />
+          <a href={links.app} className="btn btn--primary btn--sm nav__app">
+            Open app
+          </a>
           <button
             type="button"
             className="nav__toggle"
@@ -107,8 +110,11 @@ export function Nav() {
       <div id="menu" className="menu" hidden={!open}>
         <nav aria-label="Menu" className="wrap">
           <ul className="menu__links">{items}</ul>
+          <a href={links.app} className="btn btn--primary btn--xl menu__cta">
+            Open app
+          </a>
           <span onClick={() => setOpen(false)}>
-            <AccessLink className="btn btn--primary btn--xl menu__cta" />
+            <AccessLink className="btn btn--quiet btn--xl menu__cta menu__cta--next" />
           </span>
         </nav>
       </div>

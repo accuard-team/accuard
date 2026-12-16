@@ -12,6 +12,11 @@ export type Verdict = 'allow' | 'needs_approval' | 'block';
 export const links = {
   org: 'https://github.com/accuard',
   security: 'https://github.com/accuard/.github/blob/main/SECURITY.md',
+  /**
+   * The web app (apps/web), where the scanner, transaction checks, approvals and benchmark run.
+   * Set NEXT_PUBLIC_APP_URL at build time to where it is deployed; locally it is `pnpm web:start`.
+   */
+  app: process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000/',
 };
 
 /**
