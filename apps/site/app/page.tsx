@@ -7,6 +7,7 @@ import { Playground } from '@/components/Playground';
 import { Replay } from '@/components/Replay';
 import { Statement } from '@/components/Statement';
 import { Status } from '@/components/Status';
+import { Install } from '@/components/Install';
 import { Tested } from '@/components/Tested';
 
 export default function Home() {
@@ -28,6 +29,7 @@ export default function Home() {
         <Approval />
         <Tested />
         <Status />
+        <Install />
       </main>
       <Closing />
     </>

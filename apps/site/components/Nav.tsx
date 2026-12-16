@@ -11,6 +11,7 @@ const nav = [
   { id: 'approval', label: 'Approval' },
   { id: 'tested', label: 'Tested' },
   { id: 'status', label: 'Status' },
+  { id: 'install', label: 'Install' },
 ];
 
 export function Nav() {

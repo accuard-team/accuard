@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 import { AccessForm } from '@/components/AccessForm';
 import { AccessLink } from '@/components/AccessLink';
+import { NpmLogo } from '@/components/docs/Npm';
 import { access, brand, links } from '@/lib/content';
 
 type Fx = {
@@ -19,6 +20,46 @@ type Fx = {
  * page's other one is the hero's gate field); it is still, stops when off screen, and falls
  * back to a CSS picture without WebGL.
  */
+type FooterLink = { label: string; href: string; npm?: boolean };
+
+const footer: { title: string; items: FooterLink[] }[] = [
+  {
+    title: 'Product',
+    items: [
+      ...(links.app ? [{ label: 'Open the app', href: links.app }] : []),
+      { label: 'How it works', href: '/docs/how-it-works' },
+      { label: 'Scanner', href: '/#scanner' },
+      { label: 'Status', href: '/#status' },
+    ],
+  },
+  {
+    title: 'Docs',
+    items: [
+      { label: 'Quickstart', href: '/docs/quickstart' },
+      { label: 'SDK', href: '/docs/sdk' },
+      { label: 'Claude Code, Codex, Cursor', href: '/docs/mcp' },
+      { label: 'Policy file', href: '/docs/policy' },
+    ],
+  },
+  {
+    title: 'Packages',
+    items: [
+      { label: '@accuard/sdk', href: 'https://www.npmjs.com/package/@accuard/sdk', npm: true },
+      { label: '@accuard/mcp', href: 'https://www.npmjs.com/package/@accuard/mcp', npm: true },
+      { label: 'All packages', href: 'https://www.npmjs.com/org/accuard', npm: true },
+    ],
+  },
+  {
+    title: 'Security',
+    items: [
+      { label: 'Security policy', href: links.security },
+      { label: 'Report a vulnerability', href: links.report },
+      { label: 'security.txt', href: '/.well-known/security.txt' },
+      { label: 'GitHub', href: links.org },
+    ],
+  },
+];
+
 export function Closing() {
   const ground = useRef<HTMLDivElement>(null);
 
@@ -66,16 +107,32 @@ export function Closing() {
         <p className="closing__word" aria-hidden="true">
           {brand.name}
         </p>
+        <nav className="closing__links" aria-label="Footer">
+          {footer.map((group) => (
+            <div key={group.title}>
+              <h3>{group.title}</h3>
+              <ul>
+                {group.items.map((item) => (
+                  <li key={item.label}>
+                    <a
+                      href={item.href}
+                      className="link"
+                      {...(item.href.startsWith('http')
+                        ? { target: '_blank', rel: 'noreferrer' }
+                        : {})}
+                    >
+                      {item.npm && <NpmLogo />}
+                      {item.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </nav>
         <div className="closing__foot">
           <span>{brand.name} is pre-release and is not affiliated with Robinhood.</span>
-          <span style={{ display: 'flex', gap: 24 }}>
-            <a href={links.security} className="link">
-              Report a vulnerability
-            </a>
-            <a href={links.org} className="link" target="_blank" rel="noreferrer">
-              GitHub
-            </a>
-          </span>
+          <span>Apache-2.0</span>
         </div>
       </div>
     </footer>

@@ -1778,3 +1778,113 @@ main > section {
 .count {
   font-variant-numeric: tabular-nums;
 }
+
+/* ---------- Install: the packages on npm. The npm mark is drawn in ink, not npm red. ---------- */
+
+.install__cmds {
+  display: grid;
+  gap: 16px;
+  margin-top: clamp(32px, 5vh, 48px);
+}
+@media (min-width: 900px) {
+  .install__cmds {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.install__cmd {
+  border: 1px solid var(--rule);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  overflow: hidden;
+}
+.install__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 40px;
+  padding: 0 8px 0 18px;
+  border-bottom: 1px solid var(--rule);
+  color: var(--mute);
+  font-size: var(--t-small);
+}
+.install__bar button {
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: var(--r-sm);
+  color: var(--mute);
+}
+.install__bar button:hover {
+  background: var(--surface-2);
+  color: var(--fg);
+}
+.install__cmd pre {
+  margin: 0;
+  padding: 18px;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 1rem;
+}
+.install__pkgs {
+  display: grid;
+  gap: 0 var(--col);
+  margin-top: clamp(32px, 5vh, 48px);
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 900px) {
+  .install__pkgs {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.install__pkgs li {
+  display: grid;
+  gap: 4px;
+  padding: 18px 0;
+  border-top: 1px solid var(--rule);
+}
+.install__pkg {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 32px;
+  width: fit-content;
+  color: var(--fg);
+  font-weight: 600;
+}
+.install__pkg:hover .mono {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.install__logo {
+  flex: none;
+}
+
+/* The footer's links, in groups. */
+.closing__links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 24px var(--col);
+  padding: 28px 0 8px;
+  margin-top: 24px;
+  border-top: 1px solid var(--rule);
+  font-size: var(--t-small);
+}
+.closing__links h3 {
+  margin: 0 0 6px;
+  color: var(--mute);
+  font-size: var(--t-small);
+  font-weight: 500;
+}
+.closing__links ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.closing__links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  color: var(--fg);
+}
