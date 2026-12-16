@@ -248,8 +248,9 @@ if (result.status === 'needs_approval') {
 const tools = guardTools({ ...accuardTools(accuard), ...myTools }, accuard);
 // hand \`tools\` to your model as usual`}</Code>
       <p>
-        Adapters for the Claude Agent SDK and elizaOS are not written yet; the Vercel AI SDK shape
-        works with any framework that accepts it.
+        The Vercel AI SDK shape works with any framework that accepts it. For the Claude Agent SDK,
+        the OpenAI Agents SDK, Claude Code, Codex and Cursor, use the{' '}
+        <DocLink slug="mcp">MCP server</DocLink>. There is no elizaOS adapter yet.
       </p>
 
       <H2 id="more">More guards</H2>

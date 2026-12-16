@@ -108,6 +108,14 @@ export default function Page() {
           </tr>
           <tr>
             <td>
+              <C>GET /v1/agent</C>
+            </td>
+            <td>agent or owner</td>
+            <td>none</td>
+            <td>The wallet address and chain this key acts for</td>
+          </tr>
+          <tr>
+            <td>
               <C>GET /v1/health</C>
             </td>
             <td>none</td>
@@ -137,6 +145,13 @@ export default function Page() {
 
 curl -s -X POST http://127.0.0.1:8787/v1/execute/42 \\
   -H "Authorization: Bearer $AGENT_API_KEY"`}</Code>
+
+      <Note title="Claude Code, Codex and Cursor">
+        <p>
+          Give an AI coding tool the agent key through the MCP server, and keep the server on
+          another machine. See <DocLink slug="mcp">Claude Code, Codex and Cursor</DocLink>.
+        </p>
+      </Note>
 
       <H2 id="client">From TypeScript</H2>
       <Code title="client.ts">{`import { AccuardClient } from '@accuard/sdk';
@@ -216,7 +231,8 @@ function Steps3() {
         <strong>Make an agent key and an owner key</strong>
         <p>
           Each command prints the key once (give it to the agent or the owner) and a line for the
-          config’s <C>keys</C> list, which holds only its hash.
+          config’s <C>keys</C> list, which holds only its hash. Agent keys start <C>ac_agt_</C>,
+          owner keys <C>ac_own_</C>.
         </p>
         <Code title="Terminal">{`pnpm --filter @accuard/api key my-agent agent
 pnpm --filter @accuard/api key my-agent owner`}</Code>

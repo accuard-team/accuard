@@ -85,6 +85,12 @@ export const docSections: DocSection[] = [
         title: 'HTTP API',
         summary: 'Run Accuard as a service for agents in another process or language.',
       },
+      {
+        slug: 'mcp',
+        title: 'Claude Code, Codex and Cursor',
+        summary:
+          'Connect any MCP client to Accuard, so its agent can only pay through the firewall.',
+      },
     ],
   },
   {
