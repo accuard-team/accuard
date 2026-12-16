@@ -2,7 +2,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import type { Backend } from './backend.ts';
 
-export const VERSION = '0.1.0';
+export const VERSION = '0.1.1';
 
 const INSTRUCTIONS = `Accuard is the firewall between you and a crypto wallet on Robinhood Chain.
 - Make every payment, token transfer, approval or swap with send_transaction. Never sign or send any other way, and never ask for or use a private key.
