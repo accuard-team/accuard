@@ -13,6 +13,7 @@ import { z } from 'zod';
  *   POST /v1/send                 agent   { intent }                -> send result
  *   POST /v1/execute/:seq         agent                             -> send an approved decision
  *   GET  /v1/logs?limit=50        agent or owner                    -> audit log entries
+ *   GET  /v1/agent                agent or owner                    -> wallet address and chains
  *   POST /v1/approvals/:seq       owner   { approved, approver }    -> approval result
  *   GET  /v1/health               none
  *
@@ -161,6 +162,15 @@ export function createApi(options: ApiOptions): Server {
         ? accuard.approve(seq, body.approver)
         : accuard.reject(seq, body.approver);
       return json(res, 200, result);
+    }
+    if (method === 'GET' && url.pathname === '/v1/agent') {
+      const policy = accuard.engine.policy;
+      return json(res, 200, {
+        agentId: policy.agentId,
+        agentAddress: policy.agentAddress,
+        chainId: policy.chainIds[0],
+        chainIds: policy.chainIds,
+      });
     }
     if (method === 'GET' && url.pathname === '/v1/logs') {
       const n = Number(url.searchParams.get('limit') ?? '50');

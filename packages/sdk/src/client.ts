@@ -81,6 +81,15 @@ export class AccuardClient {
   sendApproved(seq: number) {
     return this.#call('POST', `/v1/execute/${seq}`, {});
   }
+  /** Which wallet and chains this key acts for. */
+  info() {
+    return this.#call('GET', '/v1/agent') as Promise<{
+      agentId: string;
+      agentAddress: `0x${string}`;
+      chainId: number;
+      chainIds: number[];
+    }>;
+  }
   logs(limit = 50) {
     return this.#call('GET', `/v1/logs?limit=${limit}`);
   }

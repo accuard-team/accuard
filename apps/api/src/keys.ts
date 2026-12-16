@@ -7,6 +7,6 @@ if (!agentId || (role !== 'agent' && role !== 'owner')) {
   console.error('usage: node src/keys.ts <agentId> <agent|owner>');
   process.exit(1);
 }
-const key = `dl_${role === 'owner' ? 'own' : 'agt'}_${randomBytes(32).toString('base64url')}`;
+const key = `ac_${role === 'owner' ? 'own' : 'agt'}_${randomBytes(32).toString('base64url')}`;
 console.log(`key (shown once, store it safely): ${key}`);
 console.log(`config entry: ${JSON.stringify({ agentId, role, sha256: hashKey(key) })}`);

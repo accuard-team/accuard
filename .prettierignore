@@ -5,3 +5,4 @@ contracts/lib
 contracts/cache
 contracts/out
 .claude
+dist
