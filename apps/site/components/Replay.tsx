@@ -14,8 +14,9 @@ const switches: { value: Disabled; label: string }[] = [
 const clamp = (n: number) => Math.min(1, Math.max(0, n));
 
 /**
- * The page's main moment. On a wide screen the section is four screens tall, its inside
- * sticks, and the scroll position chooses the step. When the firewall decides, the verdict
+ * The page's main moment. The section is four screens tall, its inside sticks, and the scroll
+ * position chooses the step: on a wide screen the steps are listed beside the panel, on a
+ * phone one step shows at a time, its text over its panel. When the firewall decides, the verdict
  * takes the whole ground. Elsewhere, and with reduced motion, the four steps are simply
  * stacked and read top to bottom.
  */
@@ -32,6 +33,9 @@ export function Replay() {
     if (!el || !el.hasAttribute('data-live')) return;
     const { step, result: r } = state.current;
     el.querySelectorAll('.rp__step').forEach((s, i) => s.toggleAttribute('data-on', i === step));
+    el.querySelectorAll('.rp__progress span').forEach((s, i) =>
+      s.toggleAttribute('data-done', i <= step),
+    );
     const tone =
       step === 3
         ? r.verdict === 'block'
@@ -79,6 +83,7 @@ export function Replay() {
           el.removeAttribute('data-live');
           delete el.dataset.tone;
           el.querySelectorAll('.rp__step').forEach((s) => s.removeAttribute('data-on'));
+          el.querySelectorAll('.rp__progress span').forEach((s) => s.removeAttribute('data-done'));
         };
       });
       return () => mm.revert();
@@ -114,6 +119,11 @@ export function Replay() {
           className="wrap"
           style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}
         >
+          <div className="rp__progress" aria-hidden="true">
+            {[0, 1, 2, 3].map((i) => (
+              <span key={i} />
+            ))}
+          </div>
           <ol className="rp__steps">
             <li className="rp__step" data-on="">
               <div className="rp__text">

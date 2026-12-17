@@ -1888,3 +1888,101 @@ main > section {
   min-height: 36px;
   color: var(--fg);
 }
+
+/* ---------- Replay, live on a phone or tablet: one step at a time ---------- */
+
+.rp__progress {
+  display: none;
+}
+@media (max-width: 1023.98px) {
+  .rp[data-live] .rp__stick {
+    padding-top: calc(var(--nav) + 20px);
+    padding-bottom: 16px;
+  }
+  .rp[data-live] .section-head .lead {
+    display: none;
+  }
+  .rp[data-live] .rp__progress {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-top: 20px;
+  }
+  .rp[data-live] .rp__progress span {
+    height: 3px;
+    border-radius: 2px;
+    background: var(--rule);
+    transition: background-color 300ms linear;
+  }
+  .rp[data-live] .rp__progress span[data-done] {
+    background: var(--fg);
+  }
+  .rp[data-live] .rp__steps {
+    margin-top: 16px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 16px;
+  }
+  /* Every step's text sits in the same cell, and every panel in the one below: only the
+     current pair shows, so nothing jumps as the steps change. */
+  .rp[data-live] .rp__text {
+    grid-column: 1;
+    grid-row: 1;
+    padding: 0;
+    border-top: 0;
+    opacity: 0;
+    transform: translateY(10px);
+    transition:
+      opacity 300ms linear,
+      transform 400ms var(--ease);
+  }
+  .rp[data-live] .rp__step[data-on] .rp__text {
+    opacity: 1;
+    transform: none;
+  }
+  .rp[data-live] .rp__text p {
+    grid-template-rows: 1fr;
+    margin-top: 8px;
+  }
+  .rp[data-live] .rp__panel {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: start;
+    max-height: 100%;
+    overflow: hidden;
+  }
+  .rp[data-live] .rp__decoded {
+    font-size: clamp(1.25rem, 0.9rem + 2.4vw, 1.75rem);
+  }
+  .rp[data-live] .rp__switch {
+    margin-top: 12px;
+  }
+  .rp[data-live] .rp__switch button {
+    min-height: 40px;
+    padding: 0 10px;
+  }
+}
+/* Phones: the verdict and its reasons are tighter, so the last reason fits. On short screens,
+   each step keeps its heading and drops its sentence. */
+@media (max-width: 1023.98px) {
+  .rp[data-live] .rp__word {
+    font-size: clamp(3rem, 2rem + 6vw, 5rem);
+  }
+  .rp[data-live] .rp__reasons {
+    margin-top: 16px;
+    gap: 10px;
+    font-size: var(--t-small);
+  }
+  .rp[data-live] .rp__reasons li {
+    padding-top: 10px;
+  }
+}
+@media (max-width: 1023.98px) and (max-height: 760px) {
+  .rp[data-live] .rp__text p {
+    display: none;
+  }
+  .rp[data-live] .rp__steps {
+    margin-top: 12px;
+    gap: 12px;
+  }
+}
