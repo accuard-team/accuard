@@ -1,16 +1,44 @@
 {
   "name": "@accuard/api",
-  "version": "0.1.0",
-  "private": true,
+  "version": "0.2.0",
+  "description": "The Accuard server: holds an agent's wallet, checks every payment against the owner's policy, and signs only what passes.",
+  "license": "Apache-2.0",
+  "homepage": "https://accuard.sh/docs",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/accuard-team/accuard.git",
+    "directory": "apps/api"
+  },
   "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "bin": {
+    "accuard-api": "./dist/main.js",
+    "accuard-api-init": "./dist/init.js",
+    "accuard-api-key": "./dist/keys.js"
+  },
   "exports": {
     ".": "./src/index.ts"
   },
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
+    }
+  },
   "scripts": {
+    "build": "tsc -p tsconfig.build.json",
     "start": "node src/main.ts",
     "key": "node src/keys.ts",
     "test": "node --test --test-concurrency=1 \"test/**/*.test.ts\"",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "prepack": "tsc -p tsconfig.build.json"
   },
   "dependencies": {
     "@accuard/policy": "workspace:*",

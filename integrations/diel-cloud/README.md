@@ -12,6 +12,15 @@ run was tricked by something it read.
   server on your laptop at `127.0.0.1` will not do. Put TLS in front of it.
 - Two repository secrets: `ACCUARD_URL` and `ACCUARD_KEY` (from `agent.env`).
 
+- One edit in your fork, or the run will not see them. Diel Cloud only passes on secrets named in
+  its own list, so add both names to the `ALL_SECRETS` line in `.github/workflows/diel-cloud.yml`:
+
+  ```
+  "ACCUARD_KEY":${{ toJSON(secrets.ACCUARD_KEY) }},"ACCUARD_URL":${{ toJSON(secrets.ACCUARD_URL) }},
+  ```
+
+  Put it right after the opening `{`. Without it the skill reports `ACCUARD_UNAVAILABLE`.
+
 Never add `owner.env` or `wallet.env` to the repository's secrets.
 
 ## The skill

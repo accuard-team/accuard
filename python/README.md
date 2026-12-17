@@ -12,15 +12,15 @@ you. Robinhood Chain only, mainnet and testnet.
 
 ## Install
 
-The package itself needs only Python 3.9+. The server needs the Accuard repository, Node 24+,
-pnpm and [Foundry](https://getfoundry.sh).
-
 ```bash
-pnpm install              # in the Accuard repository
-pip install -e ./python   # adds the `accuard` command, which finds the server next to it
+pip install accuard
 ```
 
-Installed somewhere else? Set `ACCUARD_SERVER_DIR` to the repository folder.
+The client needs only Python 3.9+. The machine that runs the server also needs Node 24+ and
+[Foundry](https://getfoundry.sh); the first `accuard init` installs the server itself from npm,
+at one fixed version, in `~/.accuard/server`.
+
+From a copy of the repository: `pnpm install`, then `pip install -e ./python`.
 
 ## Start
 

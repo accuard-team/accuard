@@ -28,7 +28,8 @@ reads `ACCUARD_URL` and `ACCUARD_KEY` from the environment. Never print either o
 ## Steps
 
 1. **Status.** Run `status`. Exit code 2 means the server is unreachable or the key is wrong:
-   notify once with the error, log `ACCUARD_UNAVAILABLE`, and stop.
+   notify once with the error (if it says a key is not set, point to `ALL_SECRETS` in the pack's
+   README), log `ACCUARD_UNAVAILABLE`, and stop.
 2. **No task?** Run `pending` and `logs --limit 10`, report them, and stop. Send nothing.
 3. **Outside text first.** If this run read anything from outside that bears on the payment (an
    issue, a post, a web page, a tool's output), save it to a file and run
