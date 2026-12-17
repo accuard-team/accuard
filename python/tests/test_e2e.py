@@ -143,9 +143,12 @@ class EndToEnd(unittest.TestCase):
         code, out = self.cli("pending")
         self.assertIn(f"decision {second.seq}", out)
         self.assertNotIn(f"decision {held.seq} ", out)
+        code, out = self.cli("wait", str(second.seq), "--timeout", "0.2")
+        self.assertEqual(code, 3, out)
         code, out = self.cli("reject", str(second.seq))
         self.assertEqual(code, 0, out)
-        self.assertEqual(self.agent.wait_for_approval(second.seq, timeout=5).status, "rejected")
+        code, out = self.cli("wait", str(second.seq))
+        self.assertEqual(code, 5, out)
         self.assertEqual(self.agent.send_approved(second.seq).status, "failed")
 
 

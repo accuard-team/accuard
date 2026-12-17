@@ -45,7 +45,7 @@ accuard pending
 accuard approve 12        # or: accuard reject 12
 ```
 
-The agent then runs `accuard execute 12`. An approval lasts 10 minutes and works once.
+The agent then runs `accuard execute 12`, or `accuard wait 12` to wait for your answer. An approval lasts 10 minutes and works once.
 
 ## In a script
 
@@ -71,6 +71,8 @@ else:
 - **Amounts are base units** (wei). `parse_units("1.5", 6)` converts exactly; floats are refused.
 - **`AccuardOutcomeUnknown`** means the connection broke during a send. The payment may have gone
   out. Look at `acc.logs()` for an `execution` entry before trying again.
+- **A `check` that is allowed or held counts toward the daily limit**, as if it were sent. Do not
+  `check` before every `send`: `send` checks too.
 - `sent` without a receipt means it was broadcast but not yet confirmed. Do not send it again.
 
 For tokens pass `token="0x..."`, after adding the token and its limits to `tokens` in

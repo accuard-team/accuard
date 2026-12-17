@@ -240,6 +240,17 @@ def cmd_execute(args: argparse.Namespace) -> int:
     return _send_exit(result)
 
 
+def cmd_wait(args: argparse.Namespace) -> int:
+    try:
+        result = _client(args).wait_for_approval(args.seq, timeout=args.timeout)
+    except TimeoutError:
+        _emit(args, {"status": "needs_approval", "seq": args.seq},
+              ["No answer yet. Nothing was sent."])
+        return EXIT_HELD
+    _emit(args, result.raw, _send_lines(result))
+    return _send_exit(result)
+
+
 def cmd_pending(args: argparse.Namespace) -> int:
     waiting = _either_client(args).pending()
     lines = []
@@ -350,6 +361,11 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("execute", help="send a decision the owner approved")
     p.add_argument("seq", type=int, help="the decision number")
     p.set_defaults(run=cmd_execute)
+
+    p = sub.add_parser("wait", help="wait for the owner's answer, then send if approved")
+    p.add_argument("seq", type=int, help="the decision number")
+    p.add_argument("--timeout", type=float, default=480, metavar="SECONDS")
+    p.set_defaults(run=cmd_wait)
 
     sub.add_parser("pending", help="list what is waiting for the owner").set_defaults(
         run=cmd_pending)
