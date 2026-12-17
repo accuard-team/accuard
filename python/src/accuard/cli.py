@@ -14,6 +14,7 @@ Exit codes, so a script can branch on the answer:
     3  held: the owner must approve
     4  blocked by the firewall
     5  failed: it was allowed but could not be sent, or the owner rejected it
+    6  unknown: the connection broke while sending. Check ``accuard logs``; do not retry blindly
 """
 
 from __future__ import annotations
@@ -26,9 +27,9 @@ import time
 from typing import Any, Dict, List, Optional, Sequence
 
 from . import __version__, intents
-from .client import Accuard, AccuardError, Decision, SendResult
+from .client import Accuard, AccuardError, AccuardOutcomeUnknown, Decision, SendResult
 
-EXIT_OK, EXIT_USAGE, EXIT_HELD, EXIT_BLOCKED, EXIT_FAILED = 0, 2, 3, 4, 5
+EXIT_OK, EXIT_USAGE, EXIT_HELD, EXIT_BLOCKED, EXIT_FAILED, EXIT_UNKNOWN = 0, 2, 3, 4, 5, 6
 
 
 def _client(args: argparse.Namespace, *, owner: bool = False) -> Accuard:
@@ -239,7 +240,7 @@ def cmd_logs(args: argparse.Namespace) -> int:
         detail = (body.get("decision") or body.get("status") or body.get("txHash")
                   or body.get("error") or body.get("verdict") or "")
         ref = f" of decision {body['decisionSeq']}" if "decisionSeq" in body else ""
-        lines.append(f"{entry.get('seq'):>6}  {stamp}  {entry.get('kind')}{ref}  {detail}")
+        lines.append(f"{entry.get('seq')!s:>6}  {stamp}  {entry.get('kind')}{ref}  {detail}")
     _emit(args, entries, lines or ["The log is empty."])
     return EXIT_OK
 
@@ -308,6 +309,11 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("logs", help="the newest audit-log entries")
     p.add_argument("--limit", type=int, default=20)
     p.set_defaults(run=cmd_logs)
+
+    # Accept --json after the command as well as before it.
+    for command in sub.choices.values():
+        command.add_argument("--json", action="store_true", default=argparse.SUPPRESS,
+                             help="print the server's JSON")
     return parser
 
 
@@ -315,6 +321,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     args = build_parser().parse_args(argv)
     try:
         return int(args.run(args))
+    except AccuardOutcomeUnknown as error:
+        print(f"accuard: {error}", file=sys.stderr)
+        return EXIT_UNKNOWN
     except (AccuardError, ValueError, OSError) as error:
         print(f"accuard: {error}", file=sys.stderr)
         return EXIT_USAGE

@@ -15,8 +15,10 @@ been talked into something by a prompt injection can ask, and that is all it can
 
 from __future__ import annotations
 
+import http.client
 import json
 import os
+import socket
 import time
 import urllib.error
 import urllib.parse
@@ -37,6 +39,14 @@ class AccuardError(Exception):
 
 class AccuardConnectionError(AccuardError):
     """The server could not be reached, or did not answer in time."""
+
+
+class AccuardOutcomeUnknown(AccuardConnectionError):
+    """The connection broke after a send was requested, so it may or may not have gone out.
+
+    Do not retry: look at ``logs()`` first. An ``execution`` entry with a ``txHash`` means the
+    payment was sent.
+    """
 
 
 class AccuardApiError(AccuardError):
@@ -205,7 +215,11 @@ class Accuard:
         self._base = f"{parts.scheme}://{parts.netloc}"
         self._key = key
         self._timeout = timeout
-        self._opener = urllib.request.build_opener(_NoRedirect)
+        handlers: List[Any] = [_NoRedirect]
+        if parts.hostname in _LOCAL_HOSTS:
+            # A proxy from the environment must not be handed a key meant for this machine.
+            handlers.append(urllib.request.ProxyHandler({}))
+        self._opener = urllib.request.build_opener(*handlers)
         self._wallet: Optional[Wallet] = None
 
     def __repr__(self) -> str:  # never show the key
@@ -213,7 +227,8 @@ class Accuard:
 
     # ------------------------------------------------------------------ transport
 
-    def _call(self, method: str, path: str, body: Any = None, *, auth: bool = True) -> Any:
+    def _call(self, method: str, path: str, body: Any = None, *, auth: bool = True,
+              moves_money: bool = False) -> Any:
         headers = {"accept": "application/json"}
         if auth:
             headers["authorization"] = f"Bearer {self._key}"
@@ -227,9 +242,14 @@ class Accuard:
             with self._opener.open(request, timeout=self._timeout) as response:
                 status, raw = response.status, response.read(_MAX_RESPONSE_BYTES + 1)
         except urllib.error.HTTPError as error:
-            status, raw = error.code, error.read(_MAX_RESPONSE_BYTES + 1)
-        except (urllib.error.URLError, OSError) as error:
+            with error:
+                status, raw = error.code, error.read(_MAX_RESPONSE_BYTES + 1)
+        except (urllib.error.URLError, OSError, http.client.HTTPException) as error:
             reason = getattr(error, "reason", error)
+            if moves_money and not isinstance(reason, (ConnectionRefusedError, socket.gaierror)):
+                raise AccuardOutcomeUnknown(
+                    f"Lost the Accuard server while sending ({reason}). The payment may have "
+                    "gone out: check the logs before trying again.") from None
             raise AccuardConnectionError(
                 f"Could not reach the Accuard server at {self._base}: {reason}") from None
         if len(raw) > _MAX_RESPONSE_BYTES:
@@ -238,9 +258,13 @@ class Accuard:
             payload = json.loads(raw.decode("utf-8")) if raw else {}
         except ValueError:
             payload = None
-        if status >= 400 or not isinstance(payload, dict):
+        if not 200 <= status < 300 or not isinstance(payload, dict):
             message = payload.get("error") if isinstance(payload, dict) else None
             code = payload.get("code") if isinstance(payload, dict) else None
+            if moves_money and (status >= 500 or status < 400):
+                raise AccuardOutcomeUnknown(
+                    f"The server failed while sending (HTTP {status}). The payment may have gone "
+                    "out: check the logs before trying again.")
             raise AccuardApiError(status, str(message or f"HTTP {status} from the Accuard server"),
                                   code if isinstance(code, str) else None)
         return payload
@@ -271,11 +295,13 @@ class Accuard:
 
     def send(self, intent: Intent) -> SendResult:
         """Check the intent and, only if the answer is ``allow``, sign and send it."""
-        return SendResult(self._call("POST", "/v1/send", {"intent": intent}))
+        return SendResult(self._call("POST", "/v1/send", {"intent": intent},
+                                     moves_money=True))
 
     def send_approved(self, seq: int) -> SendResult:
         """Send a decision the owner approved. Works once per decision."""
-        return SendResult(self._call("POST", f"/v1/execute/{int(seq)}", {}))
+        return SendResult(self._call("POST", f"/v1/execute/{int(seq)}", {},
+                                     moves_money=True))
 
     def logs(self, limit: int = 50) -> List[Dict[str, Any]]:
         """The newest audit-log entries, with each entry's ``body`` parsed."""

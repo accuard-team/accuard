@@ -58,6 +58,8 @@ export interface AccuardOptions {
   classifier?: Classifier;
   /** Wait for each sent transaction to be mined and report its status. Default true. */
   waitForReceipt?: boolean;
+  /** How long to wait for that receipt, in ms. Default 120000. After it, `sent` has no receipt. */
+  receiptTimeoutMs?: number;
   /** Injectable clock for tests (ms). */
   clock?: () => number;
 }
@@ -95,6 +97,7 @@ export class Accuard {
   readonly #wallet: WalletClient | undefined;
   readonly #reader: PublicClient | undefined;
   readonly #wait: boolean;
+  readonly #receiptTimeoutMs: number;
   readonly #ownStore: SqliteStore | null;
   readonly #store: PolicyStore;
 
@@ -127,6 +130,7 @@ export class Accuard {
     });
     this.#classifier = options.classifier;
     this.#wait = options.waitForReceipt ?? true;
+    this.#receiptTimeoutMs = options.receiptTimeoutMs ?? 120_000;
     this.#account = options.account;
     if (options.account) {
       if (options.account.address.toLowerCase() !== policy.policy.agentAddress) {
@@ -278,11 +282,16 @@ export class Accuard {
       });
       this.engine.recordExecution(seq, { txHash });
       if (!this.#wait || !this.#reader) return { status: 'sent', txHash, decision };
-      const receipt = await this.#reader.waitForTransactionReceipt({
-        hash: txHash,
-        timeout: 120_000,
-        pollingInterval: 250,
-      });
+      // From here on the transaction is out. A missing receipt (slow block, RPC hiccup) must not
+      // read as "failed": the agent would send the payment again.
+      const receipt = await this.#reader
+        .waitForTransactionReceipt({
+          hash: txHash,
+          timeout: this.#receiptTimeoutMs,
+          pollingInterval: 250,
+        })
+        .catch(() => null);
+      if (!receipt) return { status: 'sent', txHash, decision };
       return {
         status: 'sent',
         txHash,

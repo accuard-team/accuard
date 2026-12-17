@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { after, before, test } from 'node:test';
 import { encodeFunctionData } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
@@ -187,3 +189,46 @@ test(
     d.close();
   },
 );
+
+test('sdk: a payment whose receipt never arrives is sent, not failed', { skip }, async () => {
+  const w = world!;
+  // An RPC that broadcasts normally but never knows the receipt, like a lagging node.
+  const proxy = createServer((req, res) => {
+    void (async () => {
+      const chunks: Buffer[] = [];
+      for await (const c of req) chunks.push(c as Buffer);
+      const body = Buffer.concat(chunks).toString('utf8');
+      const call = JSON.parse(body) as { id: number; method: string };
+      res.setHeader('content-type', 'application/json');
+      if (call.method === 'eth_getTransactionReceipt') {
+        res.end(JSON.stringify({ jsonrpc: '2.0', id: call.id, result: null }));
+        return;
+      }
+      const upstream = await fetch(w.rpcUrl, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body,
+      });
+      res.end(await upstream.text());
+    })();
+  });
+  await new Promise<void>((r) => proxy.listen(0, '127.0.0.1', r));
+  const d = await Accuard.create({
+    policy: policyFor(w),
+    store: ':memory:',
+    rpcUrl: `http://127.0.0.1:${(proxy.address() as AddressInfo).port}`,
+    forkRpcUrl: w.rpcUrl,
+    simulationTimeoutMs: 5000,
+    receiptTimeoutMs: 600,
+    account: privateKeyToAccount(AGENT_KEY),
+  });
+  const before = await w.balanceOf(w.usdc, ALICE);
+  const result = await d.send(pay(ALICE, 1n));
+  assert.equal(result.status, 'sent', show(result));
+  assert.match((result as { txHash: string }).txHash, /^0x[0-9a-f]{64}$/);
+  assert.equal((result as { receipt?: unknown }).receipt, undefined);
+  assert.equal((await w.balanceOf(w.usdc, ALICE)) - before, USDC_UNIT);
+  d.close();
+  proxy.closeAllConnections();
+  proxy.close();
+});
