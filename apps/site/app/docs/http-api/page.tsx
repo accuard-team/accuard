@@ -153,6 +153,12 @@ curl -s -X POST http://127.0.0.1:8787/v1/execute/42 \\
         </p>
       </Note>
 
+      <H2 id="python">From Python</H2>
+      <p>
+        <C>pip install accuard</C> gives you a client and a command that sets this server up for
+        you. See <DocLink slug="python">Python</DocLink>.
+      </p>
+
       <H2 id="client">From TypeScript</H2>
       <Code title="client.ts">{`import { AccuardClient } from '@accuard/sdk';
 

@@ -1375,16 +1375,28 @@ main > section {
     display: none;
   }
 }
-/* Between the phone menu and a wide screen, seven links and two buttons do not fit with the
-   full gaps: tighten them, and below 1000px leave "Follow on GitHub" to the closing section. */
+/* On phones and tablets the Python button is in the menu. */
+@media (max-width: 859.98px) {
+  .nav__py {
+    display: none;
+  }
+}
+/* Between the phone menu and a wide screen, the links and three buttons do not fit with the
+   full gaps: tighten them, and below 1120px leave "Follow on GitHub" to the closing section. */
 @media (min-width: 860px) and (max-width: 1199.98px) {
   .nav__links {
     gap: 20px;
   }
 }
-@media (min-width: 860px) and (max-width: 999.98px) {
+@media (min-width: 860px) and (max-width: 1119.98px) {
   .nav__cta {
     display: none;
+  }
+}
+@media (min-width: 860px) and (max-width: 939.98px) {
+  .nav__links {
+    gap: 14px;
+    white-space: nowrap;
   }
 }
 /* On the smallest phones the logo, Open app and Menu share about 280px: tighten the gaps and

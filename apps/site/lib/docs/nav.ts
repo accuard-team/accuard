@@ -76,6 +76,11 @@ export const docSections: DocSection[] = [
         summary: 'One object for your agent: read, check, send, approve.',
       },
       {
+        slug: 'python',
+        title: 'Python',
+        summary: 'Let a Python agent pay from a wallet without giving it the wallet.',
+      },
+      {
         slug: 'guards',
         title: 'Tool, memory and payment guards',
         summary: 'Protect tool definitions, long-term memory and x402 payments.',

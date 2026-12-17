@@ -97,6 +97,9 @@ export function Nav() {
           <ul className="nav__links">{items}</ul>
         </nav>
         <div className="nav__actions">
+          <a href="/docs/python" className="btn btn--quiet btn--sm nav__py">
+            Python
+          </a>
           <AccessLink className="btn btn--quiet btn--sm nav__cta" />
           {links.app && (
             <a href={links.app} className="btn btn--primary btn--sm nav__app">
@@ -122,6 +125,9 @@ export function Nav() {
               Open app
             </a>
           )}
+          <a href="/docs/python" className="btn btn--quiet btn--xl menu__cta menu__cta--next">
+            Python
+          </a>
           <span onClick={() => setOpen(false)}>
             <AccessLink className="btn btn--quiet btn--xl menu__cta menu__cta--next" />
           </span>
