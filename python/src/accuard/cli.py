@@ -24,9 +24,10 @@ import json
 import os
 import sys
 import time
+from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence
 
-from . import __version__, intents
+from . import __version__, intents, server
 from .client import Accuard, AccuardError, AccuardOutcomeUnknown, Decision, SendResult
 
 EXIT_OK, EXIT_USAGE, EXIT_HELD, EXIT_BLOCKED, EXIT_FAILED, EXIT_UNKNOWN = 0, 2, 3, 4, 5, 6
@@ -142,6 +143,45 @@ def _read_file(path: str) -> str:
 
 
 # ---------------------------------------------------------------------- commands
+
+
+def _folder(args: argparse.Namespace) -> Path:
+    return Path(args.dir) if args.dir else server.default_dir(args.network)
+
+
+def cmd_init(args: argparse.Namespace) -> int:
+    if args.network == "mainnet" and not args.real_funds:
+        raise AccuardError(
+            "Mainnet moves real money, and Accuard is pre-release and not audited. Try testnet "
+            "first. To go on anyway, add --real-funds and only fund what you can lose.")
+    made = server.init(_folder(args), args.network, allow=args.allow, port=args.port,
+                       rpc_url=args.rpc_url)
+    where = f" --dir '{made['dir']}'" if args.dir else (
+        " --network mainnet" if args.network == "mainnet" else "")
+    caps = made["caps"]
+    _emit(args, made, [
+        f"New agent wallet on Robinhood Chain {made['network']} (chain {made['chainId']}):",
+        f"  {made['address']}",
+        f"Limits: {intents.format_units(caps['maxPerTx'], 18)} ETH per payment, "
+        f"{intents.format_units(caps['dailyCap'], 18)} ETH per day. Change them in policy.json.",
+        "",
+        f"Files, readable only by you, in {made['dir']}:",
+        "  wallet.env   the wallet's private key. Back it up; losing it loses the funds.",
+        "  owner.env    your key, for approving. Never give it to the agent.",
+        "  agent.env    the agent's key, the only one its script needs.",
+        "  policy.json  what the agent may do",
+        "",
+        "Next:",
+        "  1. Send a little ETH to the address above.",
+        f"  2. accuard up{where}",
+        f"  3. In the agent's terminal:  source '{made['dir']}/agent.env' && accuard status",
+        f"  4. In your own terminal:     source '{made['dir']}/owner.env' && accuard pending",
+    ])
+    return EXIT_OK
+
+
+def cmd_up(args: argparse.Namespace) -> int:
+    return server.up(_folder(args))
 
 
 def cmd_status(args: argparse.Namespace) -> int:
@@ -272,6 +312,22 @@ def build_parser() -> argparse.ArgumentParser:
                         help="server URL (default: ACCUARD_URL, else http://127.0.0.1:8787)")
     parser.add_argument("--json", action="store_true", help="print the server's JSON")
     sub = parser.add_subparsers(dest="command", required=True, metavar="command")
+
+    p = sub.add_parser("init", help="make a wallet, a cautious policy and the keys")
+    p.add_argument("--network", choices=("testnet", "mainnet"), default="testnet")
+    p.add_argument("--dir", help="where to put it (default: ~/.accuard/<network>)")
+    p.add_argument("--allow", action="append", metavar="ADDRESS",
+                   help="an address the agent may pay without asking (repeatable)")
+    p.add_argument("--port", type=int, help="local port for the server (default 8787)")
+    p.add_argument("--rpc-url", help="your own RPC; the public one is rate-limited")
+    p.add_argument("--real-funds", action="store_true",
+                   help="required for mainnet: you accept that this is real money")
+    p.set_defaults(run=cmd_init)
+
+    p = sub.add_parser("up", help="run the server that holds the wallet (Ctrl-C stops it)")
+    p.add_argument("--network", choices=("testnet", "mainnet"), default="testnet")
+    p.add_argument("--dir", help="the folder `accuard init` made")
+    p.set_defaults(run=cmd_up)
 
     sub.add_parser("status", help="is the server up, and which wallet is this").set_defaults(
         run=cmd_status)

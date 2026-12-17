@@ -25,6 +25,8 @@ export interface FreshForkOptions {
   clock?: () => number;
 }
 
+const ATTEMPTS = 3;
+
 interface Fork {
   anvil: AnvilInstance;
   simulator: AnvilSimulator;
@@ -125,11 +127,25 @@ export class FreshForkSimulator implements Simulator {
     return this.#next;
   }
 
+  /** Public RPCs stall now and then, so a stuck start is dropped and tried again. */
   async #replace(): Promise<void> {
+    for (let attempt = 1; ; attempt++) {
+      try {
+        return await this.#startFork();
+      } catch (error) {
+        if (attempt >= ATTEMPTS || this.#closed) {
+          const why = (error as Error).message.split('\n')[0];
+          throw new Error(`could not copy the chain in ${attempt} tries: ${why}`);
+        }
+      }
+    }
+  }
+
+  async #startFork(): Promise<void> {
     const bornAt = this.#clock(); // before starting: the fork's block is no older than this
     const anvil = await startAnvil({
       forkUrl: this.#options.forkUrl,
-      startTimeoutMs: 30_000,
+      startTimeoutMs: 20_000,
       ...(this.#options.binary ? { binary: this.#options.binary } : {}),
     });
     const simulator = new AnvilSimulator({
