@@ -73,6 +73,13 @@ jobs:
       - name: Test
         run: pnpm test
 
+      - name: Python client
+        working-directory: python
+        env:
+          ACCUARD_E2E: '1'
+          PYTHONPATH: src
+        run: python3 -m unittest discover -s tests -t .
+
       - name: Simulator tests must run, not skip
         working-directory: packages/simulator
         run: |
