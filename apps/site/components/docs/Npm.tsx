@@ -4,6 +4,7 @@ import { Code } from './Code';
 export const npmPackages = [
   { name: '@accuard/sdk', what: 'The firewall in your agent’s process: check, sign and send.' },
   { name: '@accuard/mcp', what: 'MCP server for Claude Code, Codex, Cursor and other clients.' },
+  { name: '@accuard/api', what: 'The server that holds the wallet, for agents in any language.' },
   { name: '@accuard/policy', what: 'Policy file, rules, decisions and the hash-chained log.' },
   { name: '@accuard/scanner', what: 'Finds prompt injections, including hidden encodings.' },
   { name: '@accuard/provenance', what: 'Tracks where every value came from.' },

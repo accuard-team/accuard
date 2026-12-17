@@ -61,7 +61,8 @@ accuard up        # leave it running`}</Code>
         </li>
         <li>
           <p>
-            Send a little testnet ETH to the address <C>init</C> printed.
+            Send at least 0.01 testnet ETH to the address <C>init</C> printed. With less, the
+            payment below is blocked: one payment may not take more than 25% of the wallet.
           </p>
         </li>
         <li>

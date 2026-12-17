@@ -264,7 +264,7 @@ export const approvalCard = {
 };
 
 export const status = {
-  text: 'Pre-release. The SDK and MCP server are on npm at version 0.1; there is no hosted service or on-chain guard yet, so do not protect real funds with it.',
+  text: 'Pre-release. The SDK, MCP server and API server are on npm; there is no hosted service or on-chain guard yet, so do not protect real funds with it.',
 };
 
 export const roadmap = [

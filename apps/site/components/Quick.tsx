@@ -132,7 +132,11 @@ export function Quick() {
           ))}
         </ul>
         <p className="pkgs__note mute">
-          Six open-source packages, Apache-2.0, for Node 24 or later.
+          Seven open-source packages, Apache-2.0, for Node 24 or later. For Python:{' '}
+          <a href="/docs/python" className="link">
+            pip install accuard
+          </a>
+          .
         </p>
       </div>
     </section>

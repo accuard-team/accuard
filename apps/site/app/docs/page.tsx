@@ -91,8 +91,8 @@ export default function Page() {
 
       <Note kind="warn" title="Status: pre-release">
         <p>
-          The packages are on npm at version 0.1, and there is no hosted service yet. Do not protect
-          real funds with {brand.name} yet. Follow progress on{' '}
+          The packages are on npm and PyPI, and there is no hosted service yet. Do not protect real
+          funds with {brand.name} yet. Follow progress on{' '}
           <a href={links.org} rel="noopener">
             GitHub
           </a>

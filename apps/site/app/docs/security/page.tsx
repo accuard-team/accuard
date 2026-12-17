@@ -123,10 +123,7 @@ export default function Page() {
           ))}
         </tbody>
       </Table>
-      <p>
-        “Built” means built and tested. Phases 1 to 6 are on npm at version 0.1, except the HTTP
-        API, which runs from the repository.
-      </p>
+      <p>“Built” means built and tested. Phases 1 to 6 are on npm.</p>
 
       <H2 id="report">Reporting a vulnerability</H2>
       <Note title="Please do not open a public issue">
