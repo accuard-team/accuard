@@ -19,7 +19,7 @@ import type {
 } from '@accuard/policy';
 import { ScanSession, withClassifier } from '@accuard/scanner';
 import type { Classifier, ScanResult } from '@accuard/scanner';
-import { AnvilSimulator, Firewall, MarketReader } from '@accuard/simulator';
+import { AnvilSimulator, Firewall, FreshForkSimulator, MarketReader } from '@accuard/simulator';
 import { createPublicClient, createWalletClient, defineChain, http } from 'viem';
 import type { Account, PublicClient, WalletClient } from 'viem';
 
@@ -49,6 +49,13 @@ export interface AccuardOptions {
    * policy with simulation on then blocks everything, which is the safe failure.
    */
   forkRpcUrl?: string;
+  /**
+   * Instead of `forkRpcUrl`: the chain to copy. Accuard then runs the private fork itself and
+   * replaces it as it ages. Use this for anything that runs longer than a few minutes; a fork
+   * started by hand stays frozen at its first block. Needs Foundry's anvil.
+   */
+  forkUrl?: string;
+  /** Time limit for one simulation. Default 2 s with `forkRpcUrl`, 15 s with `forkUrl`. */
   simulationTimeoutMs?: number;
   /** RPC for stock-token and price-feed reads. Default `rpcUrl`. */
   marketRpcUrl?: string;
@@ -98,10 +105,16 @@ export class Accuard {
   readonly #reader: PublicClient | undefined;
   readonly #wait: boolean;
   readonly #receiptTimeoutMs: number;
+  readonly #fork: FreshForkSimulator | undefined;
   readonly #ownStore: SqliteStore | null;
   readonly #store: PolicyStore;
 
-  private constructor(options: AccuardOptions, policy: LoadedPolicy) {
+  private constructor(
+    options: AccuardOptions,
+    policy: LoadedPolicy,
+    fork: FreshForkSimulator | undefined,
+  ) {
+    this.#fork = fork;
     const store =
       typeof options.store === 'string' ? new SqliteStore(options.store) : options.store;
     this.#ownStore = typeof options.store === 'string' ? (store as SqliteStore) : null;
@@ -116,6 +129,7 @@ export class Accuard {
     });
     this.#firewall = new Firewall({
       engine: this.engine,
+      ...(fork ? { simulator: fork } : {}),
       ...(options.forkRpcUrl
         ? {
             simulator: new AnvilSimulator({
@@ -160,7 +174,22 @@ export class Accuard {
       typeof options.policy === 'string'
         ? loadPolicyFile(options.policy)
         : parsePolicy(options.policy);
-    return new Accuard(options, policy);
+    if (options.forkUrl && options.forkRpcUrl) {
+      throw new Error('give forkUrl or forkRpcUrl, not both');
+    }
+    const fork = options.forkUrl
+      ? await FreshForkSimulator.start({
+          forkUrl: options.forkUrl,
+          warmFor: policy.policy.agentAddress,
+          ...(options.simulationTimeoutMs ? { timeoutMs: options.simulationTimeoutMs } : {}),
+        })
+      : undefined;
+    try {
+      return new Accuard(options, policy, fork);
+    } catch (error) {
+      await fork?.close();
+      throw error;
+    }
   }
 
   get agentAddress(): Address {
@@ -226,8 +255,9 @@ export class Accuard {
     return this.#store.listLog(this.engine.policy.agentId, Math.min(Math.max(limit, 1), 1000));
   }
 
-  /** Close the database if Accuard opened it. */
+  /** Close the database if Accuard opened it, and stop the fork it runs. */
   close(): void {
+    void this.#fork?.close();
     this.#ownStore?.close();
   }
 

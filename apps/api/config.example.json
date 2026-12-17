@@ -5,7 +5,7 @@
       "policy": "../../packages/policy/policy.example.json",
       "store": "accuard.db",
       "rpcUrl": "https://rpc.testnet.chain.robinhood.com",
-      "forkRpcUrl": "http://127.0.0.1:8545",
+      "forkUrl": "https://rpc.testnet.chain.robinhood.com",
       "accountKeyEnv": "ACCUARD_AGENT_KEY"
     }
   ],

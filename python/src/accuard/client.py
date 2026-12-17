@@ -202,7 +202,7 @@ class Accuard:
     """
 
     def __init__(self, url: Optional[str] = None, key: Optional[str] = None, *,
-                 timeout: float = 150.0) -> None:
+                 timeout: float = 240.0) -> None:
         url = url or os.environ.get("ACCUARD_URL") or DEFAULT_URL
         key = key or os.environ.get("ACCUARD_KEY") or ""
         if not key:

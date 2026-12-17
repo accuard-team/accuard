@@ -20,7 +20,11 @@ export const configSchema = z.strictObject({
         policy: z.string(),
         store: z.string(),
         rpcUrl: z.string().url(),
+        /** A private fork you run yourself. It stays at its first block, so restart it often. */
         forkRpcUrl: z.string().url().optional(),
+        /** Or: the chain to copy, and Accuard runs the fork and keeps it fresh. Needs anvil. */
+        forkUrl: z.string().url().optional(),
+        simulationTimeoutMs: z.number().int().min(100).max(60_000).optional(),
         marketRpcUrl: z.string().url().optional(),
         stockRegistry: z.string().optional(),
         /** Name of the environment variable holding the agent's private key. Omit for check-only. */
@@ -62,6 +66,8 @@ export async function loadConfig(path: string, env: NodeJS.ProcessEnv = process.
       store: a.store === ':memory:' ? a.store : at(a.store),
       rpcUrl: a.rpcUrl,
       ...(a.forkRpcUrl ? { forkRpcUrl: a.forkRpcUrl } : {}),
+      ...(a.forkUrl ? { forkUrl: a.forkUrl } : {}),
+      ...(a.simulationTimeoutMs ? { simulationTimeoutMs: a.simulationTimeoutMs } : {}),
       ...(a.marketRpcUrl ? { marketRpcUrl: a.marketRpcUrl } : {}),
       ...(a.stockRegistry ? { stockRegistry: at(a.stockRegistry) } : {}),
       ...(account ? { account } : {}),

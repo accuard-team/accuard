@@ -1,12 +1,12 @@
 import { analyze, decodeIntent, hashIntent, intentSchema } from '@accuard/policy';
 import type { Address, Decision, MarketData, PolicyEngine } from '@accuard/policy';
 import type { MarketReader } from './market.ts';
-import type { AnvilSimulator } from './simulator.ts';
+import type { Simulator } from './freshFork.ts';
 
 export interface FirewallOptions {
   engine: PolicyEngine;
   /** Leave out to judge without simulating (the policy blocks if it requires simulation). */
-  simulator?: AnvilSimulator;
+  simulator?: Simulator;
   /** Reads stock-token and price-feed state. Needed when the policy enables the stock rules. */
   market?: MarketReader;
 }
@@ -18,7 +18,7 @@ export interface FirewallOptions {
  */
 export class Firewall {
   #engine: PolicyEngine;
-  #simulator: AnvilSimulator | undefined;
+  #simulator: Simulator | undefined;
   #market: MarketReader | undefined;
 
   constructor(options: FirewallOptions) {
