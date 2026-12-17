@@ -7,7 +7,7 @@ import { brand, links } from '@/lib/content';
 const nav = [
   { id: 'install', label: 'Install' },
   { id: 'replay', label: 'Replay' },
-  { id: 'scanner', label: 'Scanner' },
+  { id: 'lab', label: 'Attack lab' },
   { id: 'checks', label: 'How it works' },
   { id: 'tested', label: 'Tested' },
 ];

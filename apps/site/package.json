@@ -10,12 +10,14 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@accuard/policy": "workspace:*",
     "@accuard/scanner": "workspace:*",
     "@gsap/react": "2.1.2",
     "gsap": "3.15.1",
     "next": "16.5.1",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "viem": "2.58.13"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "4.3.5",

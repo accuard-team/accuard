@@ -3,7 +3,7 @@ import { Checks } from '@/components/Checks';
 import { Closing } from '@/components/Closing';
 import { Hero } from '@/components/Hero';
 import { Nav } from '@/components/Nav';
-import { Playground } from '@/components/Playground';
+import { Lab } from '@/components/Lab';
 import { Replay } from '@/components/Replay';
 import { Statement } from '@/components/Statement';
 import { Status } from '@/components/Status';
@@ -26,7 +26,7 @@ export default function Home() {
         <Proof />
         <Quick />
         <Replay />
-        <Playground />
+        <Lab />
         <Statement />
         <Checks />
         <Approval />

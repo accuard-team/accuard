@@ -27,7 +27,7 @@ const footer: { title: string; items: FooterLink[] }[] = [
     items: [
       ...(links.app ? [{ label: 'Open the app', href: links.app }] : []),
       { label: 'How it works', href: '/docs/how-it-works' },
-      { label: 'Scanner', href: '/#scanner' },
+      { label: 'Attack lab', href: '/#lab' },
       { label: 'Status', href: '/#status' },
     ],
   },
