@@ -1,7 +1,7 @@
 import { AuditFrame } from '@/components/AuditFrame';
 import { GateField } from '@/components/GateField';
 import { AccessLink } from '@/components/AccessLink';
-import { hero } from '@/lib/content';
+import { hero, links } from '@/lib/content';
 
 export function Hero() {
   const words = hero.title.split(' ');
@@ -24,10 +24,16 @@ export function Hero() {
             {hero.lead}
           </p>
           <div className="hero__actions" data-up style={{ ['--i' as string]: 1 }}>
-            <a href="#replay" className="btn btn--primary">
+            {links.app ? (
+              <a href={links.app} className="btn btn--primary">
+                Open the app
+              </a>
+            ) : (
+              <AccessLink className="btn btn--primary" />
+            )}
+            <a href="#replay" className="btn btn--quiet">
               Watch the replay
             </a>
-            <AccessLink className="btn btn--quiet" />
           </div>
           <p className="hero__fact" data-up style={{ ['--i' as string]: 2 }}>
             {hero.fact}

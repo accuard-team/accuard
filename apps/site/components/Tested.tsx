@@ -47,29 +47,37 @@ export function Tested() {
         </div>
 
         <div className="tested__groups">
-          {report.groups.map((g) => (
-            <section key={g.name} className="tested__group" aria-label={g.name}>
-              <h3>
-                {g.name}
-                <span className="mute">
-                  {g.tests.filter((t) => t.ok).length}/{g.tests.length}
-                </span>
-              </h3>
-              <ul>
-                {g.tests.map((t) => (
-                  <li key={t.name} data-ok={t.ok ? '' : undefined}>
-                    <span className="tested__mark" aria-label={t.ok ? 'Passed' : 'Failed'}>
-                      {t.ok ? '✓' : '✕'}
-                    </span>
-                    <span>
-                      {t.name}
-                      {t.note && <small className="mute">{t.note}</small>}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
+          {report.groups.map((g) => {
+            const ok = g.tests.filter((t) => t.ok).length;
+            return (
+              <details
+                key={g.name}
+                className="tested__group"
+                data-ok={ok === g.tests.length ? '' : undefined}
+              >
+                <summary>
+                  <span className="tested__count">
+                    {ok}/{g.tests.length}
+                  </span>
+                  <span className="tested__name">{g.name}</span>
+                  <span className="tested__more" aria-hidden="true" />
+                </summary>
+                <ul>
+                  {g.tests.map((t) => (
+                    <li key={t.name} data-ok={t.ok ? '' : undefined}>
+                      <span className="tested__mark" aria-label={t.ok ? 'Passed' : 'Failed'}>
+                        {t.ok ? '✓' : '✕'}
+                      </span>
+                      <span>
+                        {t.name}
+                        {t.note && <small className="mute">{t.note}</small>}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            );
+          })}
         </div>
       </div>
     </section>

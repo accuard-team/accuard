@@ -2,7 +2,6 @@
 
 import { useEffect, useRef } from 'react';
 import { AccessForm } from '@/components/AccessForm';
-import { AccessLink } from '@/components/AccessLink';
 import { NpmLogo } from '@/components/docs/Npm';
 import { access, brand, links } from '@/lib/content';
 
@@ -94,13 +93,23 @@ export function Closing() {
         <h2>Test it on your agent</h2>
         <p className="lead" style={{ marginTop: 20 }}>
           Building an agent that holds a wallet on Robinhood Chain? Try {brand.name} against it
-          before launch.
-          {access.open
-            ? ''
-            : ' Early-access requests are not open yet; follow the build on GitHub.'}
+          before launch: the app is open, and the SDK is on npm.
         </p>
         <div id="access" className="closing__actions">
-          {access.open ? <AccessForm /> : <AccessLink className="btn btn--primary btn--xl" />}
+          {access.open ? (
+            <AccessForm />
+          ) : (
+            <>
+              {links.app && (
+                <a href={links.app} className="btn btn--primary btn--xl">
+                  Open the app
+                </a>
+              )}
+              <a href="/docs/quickstart" className="btn btn--quiet btn--xl">
+                Read the quickstart
+              </a>
+            </>
+          )}
         </div>
       </div>
       <div className="wrap">

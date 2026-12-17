@@ -275,3 +275,105 @@ export const roadmap = [
   { phase: '10', title: 'Smart-contract guard: Safe, ERC-7579 and ERC-7710', done: false },
   { phase: '11', title: 'Threat network and honeypots', done: false },
 ] as const;
+
+/**
+ * The code on the home page. Every sample is the documented API, taken from the docs pages
+ * (quickstart, SDK, MCP): change it there first, then here.
+ */
+export const quick = {
+  title: 'The agent gets send, never the key',
+  lead: `${brand.name} holds the signer, judges each transaction, and signs exactly the fields it judged, only when the answer is allow.`,
+  install: 'npm install @accuard/sdk viem',
+};
+
+export type Sample = { id: string; label: string; file: string; code: string };
+
+export const samples: Sample[] = [
+  {
+    id: 'sdk',
+    label: 'SDK',
+    file: 'agent.ts',
+    code: `import { Accuard } from '@accuard/sdk';
+import { privateKeyToAccount } from 'viem/accounts';
+
+const accuard = await Accuard.create({
+  policy: 'policy.json',
+  store: 'accuard.db',
+  rpcUrl: 'https://rpc.testnet.chain.robinhood.com',
+  account: privateKeyToAccount(process.env.AGENT_KEY),
+});
+
+// Everything the agent reads from outside goes through read.
+await accuard.read(tweetText, 'x.com reply from @someone');
+
+// The agent asks to send. Only an allow is signed.
+const result = await accuard.send(intent);
+// 'sent' | 'needs_approval' | 'blocked' | 'failed'`,
+  },
+  {
+    id: 'tools',
+    label: 'Agent framework',
+    file: 'tools.ts',
+    code: `import { accuardTools, guardTools } from '@accuard/sdk';
+
+// send_transaction and check_transaction, in the Vercel AI SDK tool shape.
+// The output of your other tools goes through read before the model sees it.
+const tools = guardTools({ ...accuardTools(accuard), ...myTools }, accuard);
+
+// hand \`tools\` to your model as usual`,
+  },
+  {
+    id: 'claude',
+    label: 'Claude Code',
+    file: 'Terminal',
+    code: `claude mcp add accuard \\
+  --env ACCUARD_URL=https://accuard.example.com \\
+  --env ACCUARD_KEY=ac_agt_… \\
+  -- npx -y @accuard/mcp`,
+  },
+  {
+    id: 'cursor',
+    label: 'Cursor',
+    file: 'mcp.json',
+    code: `{
+  "mcpServers": {
+    "accuard": {
+      "command": "npx",
+      "args": ["-y", "@accuard/mcp"],
+      "env": {
+        "ACCUARD_URL": "https://accuard.example.com",
+        "ACCUARD_KEY": "ac_agt_…"
+      }
+    }
+  }
+}`,
+  },
+];
+
+/** Where each check is explained in full. */
+export const checkDocs: Record<(typeof checks)[number]['name'], string> = {
+  Scanner: '/docs/scanner',
+  Provenance: '/docs/provenance',
+  Simulation: '/docs/simulation',
+  Policy: '/docs/policy',
+};
+
+/**
+ * The approval request, as the owner sees it. The rule is the one that fires when simulation
+ * shows the wallet losing more than the agent said (docs/rules); the two answers are what the
+ * docs say happens next (docs/verdicts).
+ */
+export const approvalFlow = {
+  rule: 'effectMismatch',
+  reason: 'The wallet loses more than expected, and pays someone not named.',
+  approved: 'Approved. It is signed and sent once; a second attempt is refused.',
+  rejected: 'Rejected. Nothing is signed.',
+};
+
+/**
+ * How many encodings the scanner unwraps, counted from the list in docs/scanner ("What it
+ * decodes"): Base64, Base64url, Base32, hex, binary, percent-encoding, HTML entities, Morse,
+ * Braille, NATO, ROT13, reversed text, leetspeak, Unicode tags, emoji variation selectors and
+ * right-to-left overrides.
+ */
+export const decoderCount = 16;

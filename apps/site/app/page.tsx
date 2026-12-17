@@ -7,7 +7,8 @@ import { Playground } from '@/components/Playground';
 import { Replay } from '@/components/Replay';
 import { Statement } from '@/components/Statement';
 import { Status } from '@/components/Status';
-import { Install } from '@/components/Install';
+import { Proof } from '@/components/Proof';
+import { Quick } from '@/components/Quick';
 import { Tested } from '@/components/Tested';
 
 export default function Home() {
@@ -22,6 +23,8 @@ export default function Home() {
       <Nav />
       <main id="main">
         <Hero />
+        <Proof />
+        <Quick />
         <Replay />
         <Playground />
         <Statement />
@@ -29,7 +32,6 @@ export default function Home() {
         <Approval />
         <Tested />
         <Status />
-        <Install />
       </main>
       <Closing />
     </>
