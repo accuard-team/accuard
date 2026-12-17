@@ -12,3 +12,10 @@ policy.json
 
 # Claude Code local state (worktrees, settings)
 .claude/
+
+# Python
+__pycache__/
+*.pyc
+*.egg-info/
+.venv/
+build/
