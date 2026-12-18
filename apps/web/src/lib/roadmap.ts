@@ -1,9 +1,9 @@
-/** What is built and tested today, for the home page. Planned work is not listed here. */
+/** What is built and tested today, from the repository README. Planned work is not listed. */
 export const BUILT: string[] = [
   'Policy engine',
   'Provenance',
   'Simulation and intent-versus-effect',
   'Decode-first injection scanner and benchmark',
-  'SDK, MCP server and HTTP API, with x402',
-  'Human approval and hash-chained audit log',
+  'Stock-token pack: oracle pause, multiplier changes, fake tickers',
+  'SDK, HTTP API and MCP server, with x402',
 ];
