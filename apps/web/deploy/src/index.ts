@@ -6,6 +6,8 @@ const STATE_URL = 'http://app/api/internal/state';
 /** Requests that change what must outlive a restart: after one, the state is saved again. */
 const KEPT = /^\/api\/registry(\/|$)/;
 const EMPTY_STATE = JSON.stringify({ version: 1, registry: [] });
+/** How long a stopped container is given before it is started again. */
+const RESTART_WAIT_MS = 5000;
 
 const hex = (bytes: Uint8Array) => [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('');
 
@@ -80,14 +82,25 @@ export class AccuardApp extends Container {
   async #load(): Promise<void> {
     try {
       const kept = (await this.ctx.storage.get<string>('state')) ?? EMPTY_STATE;
-      const response = await this.containerFetch(
-        this.#state({
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: kept,
-        }),
-        this.defaultPort,
-      );
+      const send = () =>
+        this.containerFetch(
+          this.#state({
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: kept,
+          }),
+          this.defaultPort,
+        );
+      let response = await send();
+      if (response.status === 404) {
+        // A container started without this object's secret (by a deploy from before the secret
+        // existed) has no state endpoints: it would keep its registry in memory and lose it.
+        // Start it again; this time it gets the secret.
+        console.warn('state: the container does not know the secret; restarting it');
+        await this.stop();
+        await new Promise((resolve) => setTimeout(resolve, RESTART_WAIT_MS));
+        response = await send();
+      }
       if (response.ok) this.#loaded = true;
       else console.error('state: load refused', response.status, await response.text());
     } catch (error) {
