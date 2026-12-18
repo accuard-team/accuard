@@ -90,6 +90,23 @@ export const tokenUtilities = [
   },
 ] as const;
 
+/**
+ * What a holder can use today: holder access in the web app (apps/web, its /holders page).
+ * The numbers are the app's own limits; change them here when they change there.
+ */
+export const tokenLive = {
+  title: 'Holder access in the app',
+  text: 'Connect a wallet that holds 10,000 ACRD or more and sign one line of text. It sends no transaction and approves nothing. Your workspace in the app then gets:',
+  gets: [
+    '240 requests a minute, against 60',
+    '20,000 actions in a workspace, against 2,000',
+    'An export of the audit log, with its hash chain checked',
+    'Policy templates written for your own policy',
+  ],
+  note: 'The balance is read from Robinhood Chain and read again every ten minutes. It never changes a verdict.',
+  path: 'holders',
+} as const;
+
 export const tokenPrinciples = [
   {
     title: 'The core firewall stays free and open source',
@@ -105,7 +122,7 @@ export const tokenPrinciples = [
   },
   {
     title: 'Only what is built is called live',
-    text: 'Every utility on this page is planned. Each one stays marked “Planned” until it ships.',
+    text: 'One thing on this page is live: holder access in the app. Each of the five utilities stays marked “Planned” until it ships.',
   },
 ] as const;
 

@@ -1,9 +1,18 @@
 import type { Metadata } from 'next';
 import { Nav } from '@/components/Nav';
 import { Ca } from '@/components/night/Ca';
-import { Pill, Reveal } from '@/components/night/motion';
+import { Btn, Pill, Reveal } from '@/components/night/motion';
 import { End } from '@/components/night/Sections';
-import { brand, ogAlt, token, tokenNever, tokenPrinciples, tokenUtilities } from '@/lib/content';
+import {
+  brand,
+  links,
+  ogAlt,
+  token,
+  tokenLive,
+  tokenNever,
+  tokenPrinciples,
+  tokenUtilities,
+} from '@/lib/content';
 import '@/components/night/night.css';
 import './token.css';
 
@@ -55,8 +64,8 @@ export default function Page() {
               <Reveal delay={0.16}>
                 <p className="n-sub">
                   ${token.symbol} is the {brand.name} token. Five utilities are planned for holders,
-                  all in services {brand.name} runs. None of them is live yet: each one is marked
-                  “Planned” until it ships.
+                  all in services {brand.name} runs. They are marked “Planned” until they ship. The
+                  first step is live: holder access in the app.
                 </p>
               </Reveal>
               <Reveal delay={0.24} className="tk-hero__ca">
@@ -65,11 +74,37 @@ export default function Page() {
             </div>
           </header>
 
+          {links.app && (
+            <section className="tk-sec" aria-labelledby="tk-live-title">
+              <div className="n-wrap">
+                <header className="n-head n-head--left">
+                  <h2 id="tk-live-title">Live now</h2>
+                </header>
+                <Reveal className="tk-live">
+                  <div className="tk-live__say">
+                    <h3>{tokenLive.title}</h3>
+                    <p>{tokenLive.text}</p>
+                    <ul>
+                      {tokenLive.gets.map((line) => (
+                        <li key={line}>{line}</li>
+                      ))}
+                    </ul>
+                    <p className="tk-live__note">{tokenLive.note}</p>
+                  </div>
+                  <div className="tk-live__go">
+                    <span className="tk-tag tk-tag--live">Live</span>
+                    <Btn href={`${links.app}${tokenLive.path}`}>Connect a wallet</Btn>
+                  </div>
+                </Reveal>
+              </div>
+            </section>
+          )}
+
           <section className="tk-sec" aria-labelledby="tk-use-title">
             <div className="n-wrap">
               <header className="n-head n-head--left">
                 <h2 id="tk-use-title">Five utilities for holders</h2>
-                <p className="n-sub">More will be added over time.</p>
+                <p className="n-sub">All planned. More will be added over time.</p>
               </header>
               <ol className="tk-list">
                 {tokenUtilities.map((u, i) => (

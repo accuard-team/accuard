@@ -136,6 +136,79 @@
   }
 }
 
+/* What is live: one row, with the way in. */
+.tk-live {
+  display: grid;
+  gap: 24px;
+  padding: 24px 22px;
+  border: 1px solid var(--n-line-2);
+  border-radius: 16px;
+  background: linear-gradient(#0c0c0c, #111);
+}
+.tk-live__say {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.night .tk-live h3 {
+  font: 500 22px/30px var(--n-sans);
+  color: #fff;
+}
+.tk-live p {
+  max-width: 44em;
+  font: 400 16px/24px var(--n-sans);
+  color: var(--n-mute);
+}
+.tk-live ul {
+  display: grid;
+  gap: 8px;
+}
+.tk-live li {
+  position: relative;
+  padding-left: 22px;
+  font: 400 16px/24px var(--n-sans);
+  color: #fff;
+}
+.tk-live li::before {
+  content: '';
+  position: absolute;
+  top: 9px;
+  left: 2px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--n-accent);
+}
+.tk-live .tk-live__note {
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--n-dim);
+}
+.tk-live__go {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+/* Green is "allow": this one is open. */
+.tk-tag--live {
+  border-color: rgb(0 222 163 / 0.4);
+  background: rgb(0 222 163 / 0.12);
+  color: var(--n-accent);
+}
+@media (min-width: 900px) {
+  .tk-live {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 40px;
+    padding: 32px;
+  }
+  .tk-live__go {
+    flex-direction: column;
+    align-items: flex-end;
+  }
+}
+
 /* What the token does not change. */
 .tk-rules {
   display: grid;
