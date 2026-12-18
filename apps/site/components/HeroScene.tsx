@@ -8,7 +8,7 @@ import { Logo } from '@/components/Logo';
  * drawn where `.hero__orb` sits in the layout. three.js loads after the page is up, and until
  * it has, or where there is no WebGL, the flat mark shows in the same place. Decorative.
  */
-export function HeroScene() {
+export function HeroScene({ scroll = true }: { scroll?: boolean }) {
   const host = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
 
@@ -18,13 +18,13 @@ export function HeroScene() {
     let stop = () => {};
     let gone = false;
     import('../lib/hero-scene.ts').then(({ mountHeroScene }) => {
-      if (!gone) stop = mountHeroScene(host.current!, canvas.current!, anchor);
+      if (!gone) stop = mountHeroScene(host.current!, canvas.current!, anchor, { scroll });
     });
     return () => {
       gone = true;
       stop();
     };
-  }, []);
+  }, [scroll]);
 
   return (
     <div ref={host} className="hero3d" aria-hidden="true">

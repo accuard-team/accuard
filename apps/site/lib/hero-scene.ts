@@ -52,6 +52,8 @@ export function mountHeroScene(
   host: HTMLElement,
   canvas: HTMLCanvasElement,
   anchor: HTMLElement,
+  /** `scroll: false` keeps the pieces together however far the page has moved. */
+  opts: { scroll?: boolean } = {},
 ): () => void {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const small = matchMedia('(max-width: 899.98px)').matches;
@@ -251,7 +253,8 @@ export function mountHeroScene(
   };
 
   const draw = (dt: number) => {
-    const scroll = Math.min(1, Math.max(0, window.scrollY / Math.max(1, h * 0.8)));
+    const scroll =
+      opts.scroll === false ? 0 : Math.min(1, Math.max(0, window.scrollY / Math.max(1, h * 0.8)));
     const intro = still ? 1 : 1 - Math.pow(1 - Math.min(1, t / 1.9), 4);
 
     lean.x += (lean.tx - lean.x) * Math.min(1, dt * 3);

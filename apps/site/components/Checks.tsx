@@ -35,7 +35,7 @@ function Wires({ dir, delay }: { dir: 'out' | 'in'; delay: number }) {
  */
 const drain = auditLog.find((e) => e.id === 'all-funds')!;
 
-const shots: Record<(typeof checks)[number]['name'], React.ReactNode> = {
+export const shots: Record<(typeof checks)[number]['name'], React.ReactNode> = {
   Scanner: (
     <div className="shot">
       <p className="shot__cap">{replay.source}</p>

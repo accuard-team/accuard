@@ -15,7 +15,7 @@ const bench = numbers(tests.find((t) => /benchmark cases/i.test(t.name))?.note ?
 );
 const median = numbers(tests.find((t) => /median/i.test(t.note))?.note ?? '')[0] ?? 0;
 
-const figures: { value: number; unit?: string; label: string }[] = [
+export const figures: { value: number; unit?: string; label: string }[] = [
   {
     value: report.passed,
     unit: `/${report.total}`,
