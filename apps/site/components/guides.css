@@ -1,0 +1,289 @@
+/*
+ * The step-by-step guides on the home page. Built from the page's parts (grounds, section head,
+ * code frame, verdict mark); colour still means a verdict. On a wide screen the guides are a
+ * column of tabs beside the open guide; on a narrow one they are a row that scrolls sideways.
+ */
+
+.guides__grid {
+  display: grid;
+  gap: 28px var(--col);
+  margin-top: clamp(32px, 5vh, 56px);
+  scroll-margin-top: calc(var(--nav) + 16px);
+}
+@media (min-width: 1000px) {
+  .guides__grid {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+    align-items: start;
+  }
+}
+
+/* ---------- The guide list ---------- */
+
+.guides__tabs {
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin-inline: calc(-1 * var(--gut));
+  padding: 2px var(--gut) 6px;
+  scroll-padding-inline: var(--gut);
+}
+.guides__tabs::-webkit-scrollbar {
+  display: none;
+}
+.guides__tabs button {
+  flex: none;
+  display: grid;
+  gap: 2px;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--rule);
+  border-radius: var(--r-lg);
+  text-align: left;
+  color: var(--mute);
+  transition:
+    background-color 150ms linear,
+    border-color 150ms linear,
+    color 150ms linear;
+}
+.guides__tabs button:hover {
+  color: var(--fg);
+}
+.guides__tabs button[aria-selected='true'] {
+  background: var(--color-night);
+  border-color: var(--color-night);
+  color: var(--color-chalk);
+}
+.guides__tab {
+  font-size: var(--t-small);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.guides__hint {
+  display: none;
+  font-size: var(--t-label);
+  opacity: 0.75;
+}
+@media (min-width: 1000px) {
+  .guides__tabs {
+    position: sticky;
+    top: calc(var(--nav) + 24px);
+    flex-direction: column;
+    overflow: visible;
+    margin: 0;
+    padding: 0;
+  }
+  .guides__tabs button {
+    padding: 14px 16px;
+  }
+  .guides__tab {
+    font-size: var(--t-body);
+  }
+  .guides__hint {
+    display: block;
+  }
+}
+
+/* ---------- One guide ---------- */
+
+.guide {
+  min-width: 0;
+  outline: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .guide {
+    animation: up 320ms var(--ease) both;
+  }
+}
+.guide__head {
+  display: grid;
+  gap: 10px;
+  padding-bottom: 24px;
+}
+.guide__title {
+  font-size: var(--t-h3);
+}
+.guide__lead {
+  color: var(--mute);
+  max-width: 40em;
+}
+
+.guide__needs {
+  padding: 18px 20px;
+  border: 1px solid var(--rule);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+.guide__needs h4 {
+  font-size: var(--t-label);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+.guide__needs ul {
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+}
+.guide__needs li {
+  position: relative;
+  padding-left: 18px;
+  overflow-wrap: anywhere;
+}
+.guide__needs li::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 0.7em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--mute);
+}
+
+.guide__steps {
+  margin-top: 12px;
+}
+.guide__step {
+  display: grid;
+  gap: 16px var(--col);
+  padding: 24px 0;
+  border-top: 1px solid var(--rule);
+}
+.guide__step:first-child {
+  border-top: 0;
+}
+@media (min-width: 1200px) {
+  .guide__step {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: start;
+  }
+}
+.guide__say {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  gap: 6px 0;
+  min-width: 0;
+}
+.guide__say > :not(.guide__n) {
+  grid-column: 2;
+}
+.guide__n {
+  grid-row: 1;
+  padding-top: 0.2em;
+  color: var(--mute);
+}
+.guide__say h4 {
+  font-size: 1.125rem;
+  font-weight: 500;
+  line-height: 1.3;
+}
+.guide__say p {
+  color: var(--mute);
+  overflow-wrap: anywhere;
+}
+.guide__code,
+.guide__checks,
+.guide__verdicts {
+  min-width: 0;
+}
+
+/* The four checks and the three verdicts, set as small rows. */
+.guide__checks {
+  display: grid;
+  gap: 1px;
+  border: 1px solid var(--rule);
+  border-radius: var(--r-lg);
+  background: var(--rule);
+  overflow: hidden;
+}
+.guide__checks li {
+  display: grid;
+  gap: 4px;
+  padding: 14px 16px;
+  background: var(--surface);
+}
+.guide__checks span {
+  color: var(--mute);
+  font-size: var(--t-small);
+}
+@media (min-width: 640px) {
+  .guide__checks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.guide__verdicts {
+  display: grid;
+  gap: 10px;
+}
+.guide__verdicts li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 12px 16px;
+  border: 1px solid var(--rule);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+.guide__verdicts li > span:last-child {
+  color: var(--mute);
+}
+
+.guide__last {
+  margin-top: 8px;
+  padding: 16px 20px;
+  border-left: 2px solid var(--allow-c);
+  background: var(--surface);
+  border-radius: 0 var(--r-lg) var(--r-lg) 0;
+  overflow-wrap: anywhere;
+}
+.guide__more {
+  margin-top: 20px;
+  font-weight: 500;
+}
+
+/* ---------- Code frames in a guide: as tall as what they hold ---------- */
+
+.guides .code {
+  box-shadow: 0 30px 60px -40px rgb(0 0 0 / 0.55);
+}
+.guides .code pre {
+  min-height: 0;
+  padding: 14px 0 16px;
+}
+.guides .code__bar .quick__copy {
+  margin-left: auto;
+}
+.guides .code__title {
+  padding: 0 12px;
+  color: var(--mute);
+  font-size: var(--t-small);
+  font-weight: 500;
+}
+.guides .code:not(.code--term) .code__line {
+  display: grid;
+  grid-template-columns: 3.4em minmax(0, 1fr);
+}
+/* A terminal: no line numbers, and long commands wrap between words instead of running off. */
+.guides .code--term pre {
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+.guides .code--term .code__line {
+  padding-left: 20px;
+}
+.guides .code--term .code__line::before {
+  content: none;
+}
+.guides .code__word {
+  white-space: nowrap;
+}
+@media (max-width: 479.98px) {
+  .guides .code__word {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}

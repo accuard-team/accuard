@@ -1,0 +1,295 @@
+/* ---------- Playground: the attack lab's frame, on paper, with the visitor as the owner ---------- */
+.pg {
+  box-shadow: 0 50px 90px -70px rgb(11 20 17 / 0.45);
+}
+.pg .lab__check input {
+  accent-color: var(--fg);
+}
+.pg input[type='text'] {
+  min-width: 0;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--rule);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--fg);
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+}
+.pg input[type='text']:focus-visible {
+  outline: none;
+  border-color: var(--fg);
+}
+.pg__wide {
+  width: 100%;
+}
+.pg textarea {
+  word-break: break-all;
+}
+.pg .lab__amount input {
+  width: 7.5em;
+}
+.pg .lab__amount .lab__chips {
+  gap: 8px;
+}
+.pg__err {
+  color: var(--block-c);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+/* Limits: a small table, one row a token. */
+.pg__limits {
+  display: grid;
+  grid-template-columns: 2.8em repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: 8px;
+  width: 100%;
+  font-size: var(--t-label);
+  line-height: 1.3;
+}
+.pg__limitrow {
+  display: contents;
+}
+.pg__limitrow > span {
+  align-self: center;
+  font-size: var(--t-small);
+}
+.pg__limits input[type='text'] {
+  width: 100%;
+  padding: 0 8px;
+}
+
+.pg__trusted {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  font-size: var(--t-small);
+}
+.pg__trusted ul {
+  display: grid;
+  border: 1px solid var(--rule);
+  border-radius: var(--r-md);
+}
+.pg__trusted li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 6px 6px 6px 12px;
+  border-top: 1px solid var(--rule);
+}
+.pg__trusted li:first-child {
+  border-top: 0;
+}
+.pg__trusted li .mute {
+  flex: 1;
+}
+.pg__remove {
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: var(--r-sm);
+  color: var(--mute);
+  font-size: var(--t-label);
+}
+.pg__remove:hover {
+  color: var(--block-c);
+}
+.pg__add {
+  display: flex;
+  gap: 8px;
+}
+.pg__add input[type='text'] {
+  flex: 1;
+  width: 0;
+}
+
+/* Switches with a sentence under each. */
+.pg__switches {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+}
+.pg__switches li {
+  display: grid;
+  gap: 4px;
+}
+.pg__switches button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  justify-self: start;
+  min-height: 34px;
+  padding: 0 12px 0 8px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  font-size: var(--t-small);
+  text-align: left;
+  transition: border-color 150ms linear;
+}
+.pg__switches button:hover {
+  border-color: var(--fg);
+}
+.pg__switches i {
+  position: relative;
+  flex: none;
+  width: 28px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  transition: background-color 200ms linear;
+}
+.pg__switches i::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--mute);
+  transition:
+    transform 250ms var(--ease),
+    background-color 200ms linear;
+}
+.pg__switches button[aria-checked='true'] i {
+  background: color-mix(in srgb, var(--allow-c) 30%, var(--surface-2));
+}
+.pg__switches button[aria-checked='true'] i::after {
+  transform: translateX(12px);
+  background: var(--allow-c);
+}
+.pg__switches button[aria-checked='false'] {
+  color: var(--mute);
+}
+.pg__switches p {
+  padding-left: 12px;
+  line-height: 1.45;
+}
+.pg__rate input[type='text'] {
+  width: 3.2em;
+  min-height: 28px;
+  padding: 0 6px;
+  text-align: center;
+}
+
+/* The owner's answer to a held payment. */
+.pg__owner {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px dashed var(--rule);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+.pg__owner .mono {
+  overflow-wrap: anywhere;
+}
+.pg__ownerbtns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pg .lab__meters dd {
+  font-size: 1.25rem;
+  overflow-wrap: anywhere;
+}
+.pg__later {
+  justify-self: start;
+  margin-top: 2px;
+}
+.pg__counted {
+  margin-top: -12px;
+}
+@media (max-width: 520px) {
+  .pg .lab__meters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pg .lab__meters > div {
+    border-left: 0;
+    border-top: 1px solid var(--rule);
+  }
+  .pg .lab__meters > div:first-child {
+    border-top: 0;
+  }
+}
+
+/* The file. */
+.pg__file {
+  display: grid;
+  gap: 10px;
+  padding: clamp(18px, 2.4vw, 28px);
+  border-top: 1px solid var(--rule);
+}
+.pg__filehead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.lab__step-like {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+.pg__fileerr {
+  padding: 10px 14px;
+  border: 1px solid color-mix(in srgb, var(--block-c) 45%, var(--rule));
+  border-radius: var(--r-md);
+  font-size: var(--t-small);
+}
+.pg__json {
+  max-height: 22rem;
+  overflow: auto;
+  padding: 14px 16px;
+  border: 1px solid var(--rule);
+  border-radius: var(--r-md);
+  background: var(--color-night);
+  color: var(--color-chalk);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.55;
+}
+.pg__json:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 2px;
+}
+
+/* One column below 1000px: keep it to the frame's width, and let long choices wrap. */
+@media (max-width: 999.98px) {
+  .pg .lab__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 420px) {
+  .pg .lab__chips button {
+    white-space: normal;
+    text-align: left;
+  }
+}
+
+/* The answer stays in view while the rules and the request, a long column, scroll past.
+   overflow: clip still rounds the frame's corners but, unlike hidden, lets the answer stick. */
+.pg.lab {
+  overflow: clip;
+}
+.pg__stick {
+  display: grid;
+  align-content: start;
+  gap: 22px;
+  min-width: 0;
+}
+@media (min-width: 1000px) {
+  .pg__stick {
+    position: sticky;
+    top: calc(var(--nav) + 20px);
+  }
+}
+
+.pg .lab__verdict {
+  scroll-margin-top: calc(var(--nav) + 20px);
+}
