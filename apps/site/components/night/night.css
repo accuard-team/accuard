@@ -349,58 +349,34 @@
   overflow: hidden;
   text-align: center;
 }
-/* Behind the hero: brand green rising out of the dark. Every light is a radial gradient that
-   ends in nothing, and the whole layer is masked by one soft ellipse, so no edge of it
-   can be seen. The grain on top keeps the dark steps from banding. */
 .n-hero__glow {
   position: absolute;
   inset: 0 0 auto;
-  height: min(100%, 1180px);
+  height: 720px;
   background:
-    radial-gradient(46% 30% at 50% 0%, rgb(255 255 255 / 0.09), transparent 72%),
-    radial-gradient(
-      34% 26% at 50% 50%,
-      rgb(120 255 214 / 0.2),
-      rgb(0 222 163 / 0.1) 42%,
-      transparent 76%
-    ),
-    radial-gradient(
-      70% 52% at 50% 58%,
-      rgb(0 222 163 / 0.3),
-      rgb(0 222 163 / 0.17) 30%,
-      rgb(0 168 126 / 0.08) 56%,
-      rgb(0 120 92 / 0.03) 72%,
-      transparent 86%
-    ),
-    radial-gradient(44% 46% at 14% 46%, rgb(0 176 132 / 0.2), rgb(0 140 108 / 0.07) 48%, transparent 78%),
-    radial-gradient(44% 46% at 86% 46%, rgb(0 196 150 / 0.18), rgb(0 140 108 / 0.06) 48%, transparent 78%);
-  -webkit-mask-image: radial-gradient(
-      78% 64% at 50% 50%,
-      #000 22%,
-      rgb(0 0 0 / 0.86) 40%,
-      rgb(0 0 0 / 0.58) 58%,
-      rgb(0 0 0 / 0.28) 76%,
-      rgb(0 0 0 / 0.08) 90%,
-      transparent
-    );
-  mask-image: radial-gradient(
-      78% 64% at 50% 50%,
-      #000 22%,
-      rgb(0 0 0 / 0.86) 40%,
-      rgb(0 0 0 / 0.58) 58%,
-      rgb(0 0 0 / 0.28) 76%,
-      rgb(0 0 0 / 0.08) 90%,
-      transparent
-    );
+    radial-gradient(52% 62% at 50% 0%, rgb(255 255 255 / 0.1), transparent 70%),
+    radial-gradient(30% 36% at 50% 58%, rgb(0 222 163 / 0.07), transparent 70%);
   pointer-events: none;
 }
-.n-hero__glow::after {
-  content: '';
+.n-hero__rock {
   position: absolute;
-  inset: 0;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.5 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
-  opacity: 0.045;
-  mix-blend-mode: overlay;
+  top: 250px;
+  z-index: 0;
+  width: clamp(280px, 38vw, 600px);
+  pointer-events: none;
+}
+.n-hero__rock--l {
+  left: clamp(-180px, -7vw, -60px);
+}
+.n-hero__rock--r {
+  right: clamp(-180px, -7vw, -60px);
+}
+.n-hero__rock svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  -webkit-mask-image: linear-gradient(#000 55%, transparent 96%);
+  mask-image: linear-gradient(#000 55%, transparent 96%);
 }
 .n-hero__in {
   position: relative;
@@ -1314,7 +1290,9 @@
 }
 .n-cta {
   position: relative;
-  padding: clamp(40px, 8vh, 96px) 0 clamp(72px, 12vh, 128px);
+  padding: clamp(96px, 16vh, 176px) 0 clamp(120px, 20vh, 220px);
+  /* Ends on the footer's own tone, so the two meet without a line. */
+  background: linear-gradient(transparent 55%, #0e0e0e);
   overflow: hidden;
   text-align: center;
 }
@@ -1336,6 +1314,57 @@
   justify-content: center;
   gap: 6px;
   margin-top: 10px;
+}
+/* Behind the closing ask, where the stone was: brand green rising out of the dark. Every
+   light is a radial gradient that ends in nothing, and the whole layer is masked by one soft
+   ellipse, so no edge of it can be seen. The grain on top keeps the dark steps from banding. */
+.n-cta__glow {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      34% 26% at 50% 50%,
+      rgb(120 255 214 / 0.2),
+      rgb(0 222 163 / 0.1) 42%,
+      transparent 76%
+    ),
+    radial-gradient(
+      70% 52% at 50% 58%,
+      rgb(0 222 163 / 0.3),
+      rgb(0 222 163 / 0.17) 30%,
+      rgb(0 168 126 / 0.08) 56%,
+      rgb(0 120 92 / 0.03) 72%,
+      transparent 86%
+    ),
+    radial-gradient(44% 46% at 14% 46%, rgb(0 176 132 / 0.2), rgb(0 140 108 / 0.07) 48%, transparent 78%),
+    radial-gradient(44% 46% at 86% 46%, rgb(0 196 150 / 0.18), rgb(0 140 108 / 0.06) 48%, transparent 78%);
+  -webkit-mask-image: radial-gradient(
+      78% 64% at 50% 50%,
+      #000 22%,
+      rgb(0 0 0 / 0.86) 40%,
+      rgb(0 0 0 / 0.58) 58%,
+      rgb(0 0 0 / 0.28) 76%,
+      rgb(0 0 0 / 0.08) 90%,
+      transparent
+    );
+  mask-image: radial-gradient(
+      78% 64% at 50% 50%,
+      #000 22%,
+      rgb(0 0 0 / 0.86) 40%,
+      rgb(0 0 0 / 0.58) 58%,
+      rgb(0 0 0 / 0.28) 76%,
+      rgb(0 0 0 / 0.08) 90%,
+      transparent
+    );
+  pointer-events: none;
+}
+.n-cta__glow::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.5 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.045;
+  mix-blend-mode: overlay;
 }
 .n-foot {
   position: relative;
