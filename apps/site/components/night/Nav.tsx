@@ -1,0 +1,193 @@
+'use client';
+
+import { AnimatePresence, motion } from 'motion/react';
+import { useEffect, useState } from 'react';
+import { Logo } from '@/components/Logo';
+import { Btn, EASE } from '@/components/night/motion';
+import { brand, links } from '@/lib/content';
+
+const main = [
+  { label: 'How it works', href: '#how' },
+  { label: 'Checks', href: '#checks' },
+  { label: 'Developers', href: '#install' },
+  { label: 'Playground', href: '#playground' },
+  { label: 'Python', href: '/python' },
+];
+
+/** The docs, as the menu lists them. Every link is a page that exists under app/docs. */
+export const docs = [
+  {
+    title: 'Start',
+    items: [
+      ['Quickstart', '/docs/quickstart'],
+      ['How it works', '/docs/how-it-works'],
+      ['Verdicts', '/docs/verdicts'],
+      ['Security', '/docs/security'],
+    ],
+  },
+  {
+    title: 'Checks',
+    items: [
+      ['Scanner', '/docs/scanner'],
+      ['Provenance', '/docs/provenance'],
+      ['Simulation', '/docs/simulation'],
+      ['Policy', '/docs/policy'],
+      ['Rules', '/docs/rules'],
+    ],
+  },
+  {
+    title: 'Install',
+    items: [
+      ['TypeScript SDK', '/docs/sdk'],
+      ['MCP server', '/docs/mcp'],
+      ['HTTP API', '/docs/http-api'],
+      ['Python', '/docs/python'],
+    ],
+  },
+  {
+    title: 'More',
+    items: [
+      ['Guards', '/docs/guards'],
+      ['Stock tokens', '/docs/stock-tokens'],
+      ['All docs', '/docs'],
+    ],
+  },
+] as const;
+
+export function Nav() {
+  const [scrolled, setScrolled] = useState(false);
+  const [menu, setMenu] = useState(false);
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    const on = () => setScrolled(window.scrollY > 12);
+    on();
+    window.addEventListener('scroll', on, { passive: true });
+    return () => window.removeEventListener('scroll', on);
+  }, []);
+
+  useEffect(() => {
+    if (!menu && !open) return;
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMenu(false);
+        setOpen(false);
+      }
+    };
+    window.addEventListener('keydown', key);
+    return () => window.removeEventListener('keydown', key);
+  }, [menu, open]);
+
+  return (
+    <motion.header
+      className="n-nav"
+      data-scrolled={scrolled || undefined}
+      initial={{ opacity: 0, y: -16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.8, ease: EASE }}
+    >
+      <nav className="n-wrap n-nav__in" aria-label="Main">
+        <a href="#top" className="n-nav__logo">
+          <Logo size={22} />
+          {brand.name}
+        </a>
+
+        <ul className="n-nav__links">
+          {main.map((l) => (
+            <li key={l.href}>
+              <a href={l.href}>{l.label}</a>
+            </li>
+          ))}
+          <li onMouseEnter={() => setMenu(true)} onMouseLeave={() => setMenu(false)}>
+            <button
+              type="button"
+              aria-expanded={menu}
+              aria-controls="n-docs"
+              onClick={() => setMenu((m) => !m)}
+              onFocus={() => setMenu(true)}
+            >
+              Docs
+              <svg viewBox="0 0 12 12" width="12" height="12" fill="none" aria-hidden="true" data-open={menu || undefined}>
+                <path d="M3 4.5 6 7.5 9 4.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
+            <AnimatePresence>
+              {menu && (
+                <motion.div
+                  id="n-docs"
+                  className="n-mega"
+                  initial={{ opacity: 0, y: 8, scale: 0.98, filter: 'blur(6px)' }}
+                  animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
+                  exit={{ opacity: 0, y: 6, scale: 0.985, filter: 'blur(4px)' }}
+                  transition={{ duration: 0.28, ease: EASE }}
+                >
+                  {docs.map((col) => (
+                    <div key={col.title}>
+                      <p>{col.title}</p>
+                      <ul>
+                        {col.items.map(([label, href]) => (
+                          <li key={href}>
+                            <a href={href}>{label}</a>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </li>
+        </ul>
+
+        <div className="n-nav__end">
+          <a href={links.org} className="n-nav__quiet" rel="noopener">
+            GitHub
+          </a>
+          {links.app && (
+            <Btn href={links.app} kind="dark">
+              Open app
+            </Btn>
+          )}
+          <button
+            type="button"
+            className="n-nav__burger"
+            aria-label={open ? 'Close menu' : 'Open menu'}
+            aria-expanded={open}
+            onClick={() => setOpen((o) => !o)}
+            data-open={open || undefined}
+          >
+            <i />
+            <i />
+          </button>
+        </div>
+      </nav>
+
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            className="n-sheet"
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.4, ease: EASE }}
+          >
+            <ul className="n-wrap">
+              {[...main, { label: 'Docs', href: '/docs' }, { label: 'GitHub', href: links.org }].map((l, i) => (
+                <motion.li
+                  key={l.href}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.5, delay: 0.04 * i, ease: EASE }}
+                >
+                  <a href={l.href} onClick={() => setOpen(false)}>
+                    {l.label}
+                  </a>
+                </motion.li>
+              ))}
+            </ul>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </motion.header>
+  );
+}
