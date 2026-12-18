@@ -796,6 +796,14 @@
   letter-spacing: -0.03em;
   color: #6f6f6f;
   white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+}
+.n-band li svg {
+  flex: none;
+  width: 1.05em;
+  height: 1.05em;
 }
 @keyframes n-slide {
   to {

@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { shots } from '@/components/Checks';
 import { Logo } from '@/components/Logo';
 import { Console, type View } from '@/components/night/Console';
+import { bandMarks } from '@/components/night/marks';
 import { docs } from '@/components/night/Nav';
 import { Btn, Count, EASE, Pill, Reveal, Words } from '@/components/night/motion';
 import { figures } from '@/components/Proof';
@@ -36,7 +37,19 @@ export function Band() {
         {[0, 1].map((k) => (
           <ul key={k}>
             {names.map((n) => (
-              <li key={n}>{n}</li>
+              <li key={n}>
+                {bandMarks[n] ? (
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d={bandMarks[n]} />
+                  </svg>
+                ) : (
+                  // No brand to show for a plain HTTP call, so it gets a pair of braces.
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M8 4C6 4 5 5 5 7v2c0 1.500-1 3-2.500 3C4 12 5 13.500 5 15v2c0 2 1 3 3 3M16 4c2 0 3 1 3 3v2c0 1.500 1 3 2.500 3-1.500 0-2.500 1.500-2.500 3v2c0 2-1 3-3 3" />
+                  </svg>
+                )}
+                {n}
+              </li>
             ))}
           </ul>
         ))}
