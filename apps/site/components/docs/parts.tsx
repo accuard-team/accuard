@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { brand, verdictLabel, type Verdict } from '@/lib/content';
+import { brand, verdictLabel, type Verdict, ogAlt } from '@/lib/content';
 import { docHref, docPage, docSections, neighbours } from '@/lib/docs/nav';
 import { Toc } from './Toc';
 
@@ -13,7 +13,13 @@ export function docMeta(slug: string): Metadata {
     title,
     description: page.summary,
     alternates: { canonical: docHref(slug) },
-    openGraph: { title, description: page.summary, url: docHref(slug) },
+    openGraph: {
+      title,
+      description: page.summary,
+      url: docHref(slug),
+      images: [{ url: '/og.png', width: 1200, height: 630, alt: ogAlt }],
+    },
+    twitter: { card: 'summary_large_image', title, description: page.summary, images: ['/og.png'] },
   };
 }
 

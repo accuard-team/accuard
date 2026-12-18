@@ -3137,3 +3137,10 @@ main > section.proof {
 .lab__more a {
   color: var(--fg);
 }
+
+/* The footer's line with the mark. */
+.closing__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}

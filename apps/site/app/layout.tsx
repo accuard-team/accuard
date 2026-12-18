@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { Chivo_Mono, Host_Grotesk } from 'next/font/google';
-import { brand } from '@/lib/content';
+import { brand, ogAlt } from '@/lib/content';
 import './globals.css';
 
 // One family does the talking; the mono is only for real data (addresses, calldata, Morse).
@@ -14,9 +14,6 @@ const chivoMono = Chivo_Mono({
 
 const description =
   'A firewall between an AI agent and its wallet. Every transaction is checked against your policy and traced to where its recipient came from, before anything is signed.';
-
-const ogAlt =
-  'Accuard: a firewall between an AI agent and its wallet. Every transaction ends in allow, needs approval or block.';
 
 export const metadata: Metadata = {
   title: `${brand.name}: a firewall for AI agents that hold wallets`,

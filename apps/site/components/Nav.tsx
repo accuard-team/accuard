@@ -3,6 +3,7 @@
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { AccessLink } from '@/components/AccessLink';
+import { Logo } from '@/components/Logo';
 import { brand, links } from '@/lib/content';
 
 /** Sections of the home page, marked while they are read. */
@@ -110,7 +111,7 @@ export function Nav() {
     <header ref={bar} className="nav">
       <div className="wrap nav__in">
         <a href="/#top" className="nav__logo" onClick={() => setOpen(false)}>
-          <Mark />
+          <Logo size={26} />
           {brand.name}
         </a>
         <nav aria-label="Main">
@@ -148,15 +149,5 @@ export function Nav() {
         </nav>
       </div>
     </header>
-  );
-}
-
-/** A gate: two posts and a bar across. */
-function Mark() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none">
-      <path d="M5 3.5v17M19 3.5v17" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
-      <path d="M5 12h14" stroke="var(--color-allow)" strokeWidth="2.6" strokeLinecap="round" />
-    </svg>
   );
 }

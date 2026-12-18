@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { Toc } from '@/components/docs/Toc';
 import { C, DocLink, H2, Note, Table } from '@/components/docs/parts';
-import { brand, links } from '@/lib/content';
+import { brand, links, ogAlt } from '@/lib/content';
 
 const description = `How to report a vulnerability in ${brand.name}, what is in scope, and what to expect.`;
 
@@ -9,7 +9,13 @@ export const metadata: Metadata = {
   title: `Security policy · ${brand.name}`,
   description,
   alternates: { canonical: '/security' },
-  openGraph: { title: `Security policy · ${brand.name}`, description, url: '/security' },
+  openGraph: {
+    title: `Security policy · ${brand.name}`,
+    description,
+    url: '/security',
+    images: [{ url: '/og.png', width: 1200, height: 630, alt: ogAlt }],
+  },
+  twitter: { card: 'summary_large_image', images: ['/og.png'] },
 };
 
 export default function Page() {

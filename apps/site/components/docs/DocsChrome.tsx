@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
+import { Logo } from '@/components/Logo';
 import { brand, links } from '@/lib/content';
 import { docHref, docSections } from '@/lib/docs/nav';
 
@@ -43,7 +44,7 @@ export function DocsChrome({ children }: { children: ReactNode }) {
       <header className="docs-bar" data-ground="night">
         <div className="docs-bar__in">
           <Link href="/" className="docs-bar__logo">
-            <Mark />
+            <Logo size={26} />
             {brand.name}
           </Link>
           <Link href="/docs" className="docs-bar__section">
@@ -102,15 +103,5 @@ export function DocsChrome({ children }: { children: ReactNode }) {
         {children}
       </div>
     </div>
-  );
-}
-
-/** A gate: two posts and a bar across. Same mark as the home page's navbar. */
-function Mark() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none">
-      <path d="M5 3.5v17M19 3.5v17" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
-      <path d="M5 12h14" stroke="var(--color-allow)" strokeWidth="2.6" strokeLinecap="round" />
-    </svg>
   );
 }

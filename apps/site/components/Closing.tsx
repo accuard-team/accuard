@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 import { AccessForm } from '@/components/AccessForm';
 import { NpmLogo } from '@/components/docs/Npm';
+import { Logo } from '@/components/Logo';
 import { access, brand, links } from '@/lib/content';
 
 type Fx = {
@@ -141,7 +142,10 @@ export function Closing() {
           ))}
         </nav>
         <div className="closing__foot">
-          <span>{brand.name} is pre-release and is not affiliated with Robinhood.</span>
+          <span className="closing__brand">
+            <Logo size={22} />
+            {brand.name} is pre-release and is not affiliated with Robinhood.
+          </span>
           <span>Apache-2.0</span>
         </div>
       </div>

@@ -5,7 +5,7 @@ import { Nav } from '@/components/Nav';
 import { Verdict } from '@/components/Verdict';
 import { CodeFrame, InstallCommand } from '@/components/python/CodeFrame';
 import { docHref, docPage } from '@/lib/docs/nav';
-import { brand } from '@/lib/content';
+import { brand, ogAlt } from '@/lib/content';
 import './python.css';
 
 /*
@@ -22,8 +22,13 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: '/python' },
-  openGraph: { title, description, url: '/python' },
-  twitter: { title, description },
+  openGraph: {
+    title,
+    description,
+    url: '/python',
+    images: [{ url: '/og.png', width: 1200, height: 630, alt: ogAlt }],
+  },
+  twitter: { card: 'summary_large_image', title, description, images: ['/og.png'] },
 };
 
 const pypi = 'https://pypi.org/project/accuard/';
@@ -43,6 +48,7 @@ export default function Page() {
         <Hero />
         <How />
         <Start />
+        <Rules />
         <Script />
         <Keys />
         <Exits />
@@ -237,8 +243,10 @@ accuard up        # leave it running`}
           <Step n={2} title="Fund the wallet">
             <p>
               Send at least 0.01 testnet ETH to the address <span className="mono">init</span>{' '}
-              printed. With less, the payment below is blocked: one payment may not take more than
-              25% of the wallet.
+              printed, for example from a testnet faucet. With less, the payment below is blocked:
+              one payment may not take more than 25% of the wallet.{' '}
+              <span className="mono">accuard status</span> shows the balance. The testnet limits
+              are 0.01 ETH a payment and 0.05 ETH a day.
             </p>
           </Step>
           <Step
@@ -274,7 +282,8 @@ accuard approve 12        # or: accuard reject 12`}
           >
             <p>
               <span className="mono">pending</span> lists what is waiting, with what the agent said
-              the payment is for.
+              the payment is for. Use the decision number <span className="mono">send</span>{' '}
+              printed; 12 is only an example.
             </p>
           </Step>
           <Step
@@ -293,6 +302,53 @@ accuard approve 12        # or: accuard reject 12`}
   );
 }
 
+/* ---------- Your rules ---------- */
+
+const rulesCode = `# On the server's machine, as the owner. Restart accuard up after each.
+accuard allow 0x…                      # pay it within the limits, no question asked
+accuard token add 0xaf3d…93f9 --max-per-tx 0.5 --daily-cap 2   # e.g. AAPL`;
+
+const holds: [string, string][] = [
+  ['A new address', 'After you approve one, payments to it still wait for an hour, unless you allow it.'],
+  ['Something suspicious was read', 'After the agent reads text that looks like an attack, every payment waits for 10 minutes.'],
+  ['Too many tries', 'The sixth try in a minute waits; checks and blocked tries count too.'],
+  ['Code the policy does not name', 'Such as a token proxy’s implementation. token add lists it for you.'],
+];
+
+function Rules() {
+  return (
+    <section id="py-rules" data-ground="paper" aria-labelledby="py-rules-title">
+      <div className="wrap">
+        <div className="section-head">
+          <h2 id="py-rules-title">Your rules, in two commands</h2>
+          <p className="lead">
+            <span className="mono">policy.json</span> says what the agent may do. Two commands
+            change it for you, so you do not edit it by hand.
+          </p>
+        </div>
+        <div className="py-split">
+          <div>
+            <CodeFrame term title="Your terminal" code={rulesCode} />
+            <p className="py-rules__note">
+              <span className="mono">token add</span> reads the symbol and decimals from the chain.
+              Every Robinhood stock token is a proxy: it also lists the code the proxy runs, and
+              after an upgrade, running it again lists the new code.
+            </p>
+          </div>
+          <ul className="py-notes">
+            {holds.map(([title, text]) => (
+              <li key={title}>
+                <h3>{title}</h3>
+                <p>{text}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 /* ---------- In a script ---------- */
 
 const script = `from accuard import Accuard, parse_units
@@ -300,6 +356,7 @@ const script = `from accuard import Accuard, parse_units
 acc = Accuard()    # reads ACCUARD_URL and ACCUARD_KEY
 
 # All outside text goes through read().
+post_text = "Thanks for the hosting, see you next month"
 acc.read(post_text, "x.com/@someone")
 
 result = acc.transfer(
@@ -365,8 +422,8 @@ function Script() {
             <li>
               <h3>Tokens and other calls</h3>
               <p>
-                Add the token and its limits to <span className="mono">policy.json</span>, then pass{' '}
-                <span className="mono">token="0x…"</span>. For other calls, build an intent with{' '}
+                Add the token with <span className="mono">accuard token add</span> (below), then
+                pass <span className="mono">token="0x…"</span>. For other calls, build an intent with{' '}
                 <span className="mono">contract_call</span> and send it with{' '}
                 <span className="mono">acc.send</span>; the contract must be in the policy.
               </p>
@@ -590,7 +647,9 @@ function Diel() {
             <p>
               Two repository secrets, <span className="mono">ACCUARD_URL</span> and{' '}
               <span className="mono">ACCUARD_KEY</span>, and both names added to the{' '}
-              <span className="mono">ALL_SECRETS</span> line of your fork’s workflow. Never add{' '}
+              <span className="mono">ALL_SECRETS</span> lines of your fork’s two workflows,{' '}
+              <span className="mono">diel-cloud.yml</span> and{' '}
+              <span className="mono">messages.yml</span>. Never add{' '}
               <span className="mono">owner.env</span> or <span className="mono">wallet.env</span>.
             </p>
           </li>
@@ -602,8 +661,9 @@ function Diel() {
               installed disabled, and runs only when you start it.
             </p>
             <p>
-              When a payment needs you, it sends a notification with a decision number and waits 8
-              minutes. Answer with <span className="mono">accuard approve</span> on your machine.
+              When a payment needs you, the run stops and you get a notification with a decision
+              number. Approve it on your machine within 10 minutes, then start the skill again with{' '}
+              <span className="mono">decision &lt;number&gt;</span> to send it.
             </p>
           </li>
           <li>
