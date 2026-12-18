@@ -51,7 +51,7 @@ export function DocsChrome({ children }: { children: ReactNode }) {
           </Link>
           <nav aria-label="Site" className="docs-bar__links">
             <Link href="/">Home</Link>
-            <Link href="/docs/python">Python</Link>
+            <Link href="/python">Python</Link>
             <a href={links.org} rel="noopener">
               GitHub
             </a>

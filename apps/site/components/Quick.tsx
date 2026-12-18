@@ -18,7 +18,7 @@ function useCopy(text: string) {
   return { copied, copy };
 }
 
-function CopyButton({ text }: { text: string }) {
+export function CopyButton({ text }: { text: string }) {
   const { copied, copy } = useCopy(text);
   return (
     <button type="button" className="quick__copy" onClick={copy}>
@@ -133,7 +133,7 @@ export function Quick() {
         </ul>
         <p className="pkgs__note mute">
           Seven open-source packages, Apache-2.0, for Node 24 or later. For Python:{' '}
-          <a href="/docs/python" className="link">
+          <a href="/python" className="link">
             pip install accuard
           </a>
           .

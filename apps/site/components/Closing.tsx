@@ -36,6 +36,7 @@ const footer: { title: string; items: FooterLink[] }[] = [
     items: [
       { label: 'Quickstart', href: '/docs/quickstart' },
       { label: 'SDK', href: '/docs/sdk' },
+      { label: 'Python', href: '/python' },
       { label: 'Claude Code, Codex, Cursor', href: '/docs/mcp' },
       { label: 'Policy file', href: '/docs/policy' },
     ],

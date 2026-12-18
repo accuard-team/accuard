@@ -1,10 +1,12 @@
 'use client';
 
+import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { AccessLink } from '@/components/AccessLink';
 import { brand, links } from '@/lib/content';
 
-const nav = [
+/** Sections of the home page, marked while they are read. */
+const sections = [
   { id: 'install', label: 'Install' },
   { id: 'replay', label: 'Replay' },
   { id: 'lab', label: 'Attack lab' },
@@ -12,9 +14,21 @@ const nav = [
   { id: 'tested', label: 'Tested' },
 ];
 
+/** Pages of their own, marked when they are the page open. */
+const pages = [
+  { href: '/python', label: 'Python' },
+  { href: '/docs', label: 'Docs' },
+];
+
+/** '/python/', '/python.html' and '/python' are the same page. */
+function normalise(path: string): string {
+  return path.replace(/\.html$/, '').replace(/\/+$/, '') || '/';
+}
+
 export function Nav() {
   const [open, setOpen] = useState(false);
   const [current, setCurrent] = useState('');
+  const path = normalise(usePathname() ?? '/');
 
   // Once the page moves under it, the bar turns translucent and blurs what passes beneath.
   const bar = useRef<HTMLElement>(null);
@@ -37,7 +51,7 @@ export function Nav() {
 
   // Mark the section being read.
   useEffect(() => {
-    const els = nav.flatMap((n) => document.getElementById(n.id) ?? []);
+    const els = sections.flatMap((n) => document.getElementById(n.id) ?? []);
     const io = new IntersectionObserver(
       (entries) => {
         for (const e of entries) if (e.isIntersecting) setCurrent(e.target.id);
@@ -67,22 +81,28 @@ export function Nav() {
 
   const items = (
     <>
-      {nav.map((n) => (
+      {sections.map((n) => (
         <li key={n.id}>
           <a
             href={`/#${n.id}`}
-            aria-current={current === n.id ? 'true' : undefined}
+            aria-current={path === '/' && current === n.id ? 'true' : undefined}
             onClick={() => setOpen(false)}
           >
             {n.label}
           </a>
         </li>
       ))}
-      <li>
-        <a href="/docs" onClick={() => setOpen(false)}>
-          Docs
-        </a>
-      </li>
+      {pages.map((p) => (
+        <li key={p.href}>
+          <a
+            href={p.href}
+            aria-current={path === p.href ? 'page' : undefined}
+            onClick={() => setOpen(false)}
+          >
+            {p.label}
+          </a>
+        </li>
+      ))}
     </>
   );
 
@@ -97,9 +117,6 @@ export function Nav() {
           <ul className="nav__links">{items}</ul>
         </nav>
         <div className="nav__actions">
-          <a href="/docs/python" className="btn btn--quiet btn--sm nav__py">
-            Python
-          </a>
           <AccessLink className="btn btn--quiet btn--sm nav__cta" />
           {links.app && (
             <a href={links.app} className="btn btn--primary btn--sm nav__app">
@@ -125,9 +142,6 @@ export function Nav() {
               Open app
             </a>
           )}
-          <a href="/docs/python" className="btn btn--quiet btn--xl menu__cta menu__cta--next">
-            Python
-          </a>
           <span onClick={() => setOpen(false)}>
             <AccessLink className="btn btn--quiet btn--xl menu__cta menu__cta--next" />
           </span>

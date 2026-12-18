@@ -1,0 +1,409 @@
+/*
+ * The Python page. It is built from the home page's parts (grounds, section heads, the code
+ * frame, the verdict mark) and adds only what this page needs. Colour still means a verdict.
+ */
+
+/* ---------- Hero: fills the first screen on a wide one ---------- */
+
+.py > .py-hero {
+  display: flex;
+  align-items: center;
+  padding: calc(var(--nav) + clamp(40px, 8vh, 96px)) 0 clamp(56px, 9vh, 104px);
+}
+@media (min-width: 1000px) {
+  .py > .py-hero {
+    min-height: 100svh;
+  }
+}
+.py-hero__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 48px var(--col);
+  align-items: center;
+}
+@media (min-width: 1000px) {
+  .py-hero__grid {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+}
+.py-hero__say {
+  display: grid;
+  gap: 22px;
+  min-width: 0;
+}
+.py-hero h1 {
+  max-width: 13em;
+}
+.py-kicker {
+  font-size: var(--t-label);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+.py-hero .quick__cmd {
+  max-width: 30rem;
+}
+.py-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.py-hero__fact {
+  font-size: var(--t-small);
+}
+
+/* What `accuard init` writes: which key lives where. */
+.py-files {
+  min-width: 0;
+  border: 1px solid var(--rule);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: 0 50px 90px -50px rgb(0 0 0 / 0.85);
+}
+.py-files figcaption {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--rule);
+  font-size: var(--t-small);
+  color: var(--mute);
+}
+.py-files ul {
+  padding: 4px 20px;
+}
+.py-files li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 16px;
+  padding: 16px 0;
+  border-top: 1px solid var(--rule);
+}
+.py-files li:first-child {
+  border-top: 0;
+}
+.py-files__name {
+  font-size: 1rem;
+}
+.py-files__who {
+  font-size: var(--t-small);
+  font-weight: 500;
+  text-align: right;
+}
+.py-files__what {
+  grid-column: 1 / -1;
+  font-size: var(--t-small);
+}
+
+/* ---------- How it works ---------- */
+
+.py-steps h3 {
+  margin-top: 6px;
+}
+.py-steps__n {
+  font-size: var(--t-small);
+  font-weight: 500;
+}
+.py-ends {
+  display: grid;
+  gap: 0 var(--col);
+  margin-top: clamp(40px, 6vh, 64px);
+}
+@media (min-width: 900px) {
+  .py-ends {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.py-ends li {
+  padding: 20px 0;
+  border-top: 1px solid var(--rule);
+}
+.py-ends .verdict {
+  font-size: 1.25rem;
+}
+.py-ends p {
+  margin-top: 8px;
+  color: var(--mute);
+  font-size: 0.9375rem;
+}
+
+/* ---------- Quick start: a step, then the terminal it happens in ---------- */
+
+.py-steps-list {
+  margin-top: clamp(32px, 5vh, 56px);
+}
+.py-step {
+  display: grid;
+  gap: 20px var(--col);
+  padding: 28px 0;
+  border-top: 1px solid var(--rule);
+}
+@media (min-width: 1000px) {
+  .py-step {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: start;
+  }
+}
+.py-step__say {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  gap: 8px 0;
+  min-width: 0;
+}
+.py-step__say > :not(.py-step__n) {
+  grid-column: 2;
+}
+.py-step__n {
+  grid-row: 1;
+  font-size: var(--t-h3);
+  line-height: 1.15;
+  color: var(--mute);
+}
+.py-step__say p {
+  color: var(--mute);
+}
+.py-step__code {
+  min-width: 0;
+}
+
+/* ---------- Code frames on this page ---------- */
+
+.py .code pre {
+  min-height: 0;
+  padding: 16px 0 18px;
+}
+.py .code__bar .quick__copy {
+  margin-left: auto;
+}
+.code__title {
+  padding: 0 12px;
+  color: var(--mute);
+  font-size: var(--t-small);
+  font-weight: 500;
+}
+.py .code {
+  box-shadow: 0 40px 80px -50px rgb(0 0 0 / 0.7);
+}
+/* Code wraps rather than running off a narrow frame; a wrapped line stays right of its number. */
+.py .code pre {
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+.py .code:not(.code--term) .code__line {
+  display: grid;
+  grid-template-columns: 3.4em minmax(0, 1fr);
+}
+/* A terminal: no line numbers, and long commands wrap instead of running off the frame. */
+.code--term pre {
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+.code--term .code__line {
+  padding-left: 20px;
+}
+.code__word {
+  white-space: nowrap;
+}
+.code--term .code__line::before {
+  content: none;
+}
+
+/* ---------- Two columns: code beside what it means ---------- */
+
+.py-split {
+  display: grid;
+  gap: 40px var(--col);
+  margin-top: clamp(32px, 5vh, 56px);
+  align-items: start;
+}
+@media (min-width: 1000px) {
+  .py-split {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+}
+.py-split__code {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.py-small {
+  font-size: var(--t-small);
+}
+.py-notes li {
+  padding: 16px 0 18px;
+  border-top: 1px solid var(--rule);
+}
+.py-notes li:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.py-notes h3 {
+  font-size: 1.125rem;
+}
+.py-notes p {
+  margin-top: 6px;
+  color: var(--mute);
+  font-size: 0.9375rem;
+}
+
+/* ---------- The agent key ---------- */
+
+.py-keys {
+  display: grid;
+  gap: 40px var(--col);
+  margin-top: clamp(32px, 5vh, 56px);
+}
+@media (min-width: 900px) {
+  .py-keys {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.py-keys h3 {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--fg);
+}
+.py-keys li {
+  display: grid;
+  gap: 4px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.py-keys li strong {
+  font-weight: 500;
+}
+.py-keys li .mute {
+  font-size: 0.9375rem;
+}
+
+/* ---------- Exit codes ---------- */
+
+.py-codes {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+.py-codes th {
+  padding: 0 0 12px;
+  border-bottom: 1px solid var(--fg);
+  font-size: var(--t-small);
+  font-weight: 500;
+}
+.py-codes td {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: top;
+}
+.py-codes td:first-child {
+  width: 4rem;
+  font-size: 1.125rem;
+}
+.py-codes__m {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+}
+.py-codes .verdict,
+.py-codes__gap {
+  flex: none;
+  width: 1em;
+}
+.py-codes .verdict svg {
+  transform: translateY(0.12em);
+}
+
+/* ---------- Mainnet ---------- */
+
+.py-list {
+  counter-reset: step;
+}
+.py-list li {
+  position: relative;
+  padding: 16px 0 16px 2.25rem;
+  border-top: 1px solid var(--rule);
+  counter-increment: step;
+}
+.py-list li:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.py-list li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  color: var(--mute);
+  font-weight: 500;
+}
+.py-warn {
+  padding: 20px 22px;
+  border: 1px solid var(--fg);
+  border-radius: var(--r-md);
+}
+.py-warn h3 {
+  font-size: 1.125rem;
+}
+.py-warn p {
+  margin-top: 8px;
+  font-size: 0.9375rem;
+}
+
+/* ---------- Diel Cloud ---------- */
+
+@media (min-width: 1100px) {
+  .checks.py-diel {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.py-diel h3 {
+  font-size: 1.25rem;
+}
+.py-diel p + p {
+  margin-top: 12px;
+}
+.py-diel__go {
+  margin-top: clamp(32px, 5vh, 48px);
+}
+
+/* ---------- The reference ---------- */
+
+.py-more {
+  display: grid;
+  gap: 0 var(--col);
+  margin-top: clamp(32px, 5vh, 56px);
+}
+@media (min-width: 700px) {
+  .py-more {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1100px) {
+  .py-more {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.py-more a {
+  display: grid;
+  gap: 8px;
+  height: 100%;
+  padding: 18px 0 24px;
+  border-top: 1px solid var(--fg);
+}
+.py-more h3 {
+  font-size: 1.25rem;
+}
+.py-more p {
+  font-size: 0.9375rem;
+}
+.py-more__go {
+  font-size: 1.25rem;
+  transition: transform 200ms var(--ease);
+}
+.py-more a:hover .py-more__go {
+  transform: translateX(4px);
+}
+.py-more a:hover h3 {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* A flag or a file name is never split across lines. */
+.py .mono {
+  white-space: nowrap;
+}

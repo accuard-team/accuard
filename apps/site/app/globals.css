@@ -1375,13 +1375,7 @@ main > section {
     display: none;
   }
 }
-/* On phones and tablets the Python button is in the menu. */
-@media (max-width: 859.98px) {
-  .nav__py {
-    display: none;
-  }
-}
-/* Between the phone menu and a wide screen, the links and three buttons do not fit with the
+/* Between the phone menu and a wide screen, the links and the buttons do not fit with the
    full gaps: tighten them, and below 1120px leave "Follow on GitHub" to the closing section. */
 @media (min-width: 860px) and (max-width: 1199.98px) {
   .nav__links {
@@ -2081,6 +2075,7 @@ main > section.proof {
 
 .quick__grid {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 40px var(--col);
   align-items: center;
 }
@@ -2091,6 +2086,7 @@ main > section.proof {
 }
 .quick__say {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 22px;
   min-width: 0;
 }
@@ -2107,6 +2103,7 @@ main > section.proof {
   background: var(--surface);
 }
 .quick__cmd code {
+  min-width: 0;
   overflow-x: auto;
   white-space: nowrap;
   font-family: var(--font-mono);
