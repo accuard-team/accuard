@@ -1,5 +1,6 @@
 import { Checks } from '@/components/Checks';
 import { Closing } from '@/components/Closing';
+import { HowItWorks } from '@/components/HowItWorks';
 import { Hero } from '@/components/Hero';
 import { Nav } from '@/components/Nav';
 import { Lab } from '@/components/Lab';
@@ -25,6 +26,7 @@ export default function Home() {
         <Hero />
         <Ticker />
         <Proof />
+        <HowItWorks />
         <Checks />
         <Statement />
         <Lab />

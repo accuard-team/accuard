@@ -125,7 +125,7 @@ export function Checks() {
     <section id="checks" data-ground="paper" aria-labelledby="checks-title">
       <div className="wrap">
         <div className="section-head">
-          <h2 id="checks-title">Four checks on every transaction</h2>
+          <h2 id="checks-title">Four checks on <em>every transaction</em></h2>
           <p className="lead">Each one stands alone. The agent cannot talk any of them round.</p>
         </div>
 

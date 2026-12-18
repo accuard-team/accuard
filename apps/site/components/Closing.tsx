@@ -92,7 +92,7 @@ export function Closing() {
     <footer className="closing" data-ground="night">
       <div ref={ground} className="closing__fx" aria-hidden="true" />
       <div className="wrap">
-        <h2>Test it on your agent</h2>
+        <h2>Test it on <em>your agent</em></h2>
         <p className="lead" style={{ marginTop: 20 }}>
           Building an agent that holds a wallet on Robinhood Chain? Try {brand.name} against it
           before launch: the app is open, and the SDK is on npm.

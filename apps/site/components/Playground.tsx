@@ -483,7 +483,7 @@ export function Playground() {
     >
       <div className="wrap">
         <div className="section-head">
-          <h2 id="playground-title">Now write your own rules</h2>
+          <h2 id="playground-title">Now write <em>your own rules</em></h2>
           <p className="lead">
             Here you are the owner. Set the limits, choose who the agent may pay, then ask for
             payments the way your agent would. The same policy engine answers, in your browser, and

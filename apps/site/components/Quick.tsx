@@ -50,7 +50,9 @@ export function Quick() {
       <div className="wrap">
         <div className="quick__grid">
           <div className="quick__say">
-            <h2 id="install-title">{quick.title}</h2>
+            <h2 id="install-title">
+              {quick.title.split(', ')[0]}, <em>{quick.title.split(', ')[1]}</em>
+            </h2>
             <p className="lead">{quick.lead}</p>
             <div className="quick__cmd">
               <code>

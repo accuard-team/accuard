@@ -290,7 +290,7 @@ export function Lab() {
     >
       <div className="wrap">
         <div className="section-head">
-          <h2 id="lab-title">Now you try to rob it</h2>
+          <h2 id="lab-title">Now you try to <em>rob it</em></h2>
           <p className="lead">
             You are the attacker. Write what the agent reads, pick the transaction it sends, and see
             what the firewall says. This is the real scanner and policy engine, running in your

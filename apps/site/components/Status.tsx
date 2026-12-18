@@ -5,7 +5,7 @@ export function Status() {
     <section id="status" data-ground="paper" aria-labelledby="status-title">
       <div className="wrap">
         <div className="section-head">
-          <h2 id="status-title">The build, phase by phase</h2>
+          <h2 id="status-title">The build, <em>phase by phase</em></h2>
           <p className="lead">{status.text}</p>
         </div>
         <ol className="track">
