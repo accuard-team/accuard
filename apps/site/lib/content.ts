@@ -17,6 +17,7 @@ export const links = {
   org: 'https://github.com/accuard-team',
   /** The project's account on X. */
   x: 'https://x.com/useAccuard',
+  npm: 'https://www.npmjs.com/~useaccuard',
   /** The security policy, on this site. */
   security: '/security',
   /**
