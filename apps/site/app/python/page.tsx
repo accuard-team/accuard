@@ -27,9 +27,9 @@ export const metadata: Metadata = {
     title,
     description,
     url: '/python',
-    images: [{ url: '/og.png', width: 1200, height: 630, alt: ogAlt }],
+    images: [{ url: '/og.jpg', width: 1200, height: 630, type: 'image/jpeg', alt: ogAlt }],
   },
-  twitter: { card: 'summary_large_image', title, description, images: ['/og.png'] },
+  twitter: { card: 'summary_large_image', title, description, images: ['/og.jpg'] },
 };
 
 const pypi = 'https://pypi.org/project/accuard/';

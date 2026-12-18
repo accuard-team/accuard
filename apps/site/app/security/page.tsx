@@ -13,9 +13,9 @@ export const metadata: Metadata = {
     title: `Security policy · ${brand.name}`,
     description,
     url: '/security',
-    images: [{ url: '/og.png', width: 1200, height: 630, alt: ogAlt }],
+    images: [{ url: '/og.jpg', width: 1200, height: 630, type: 'image/jpeg', alt: ogAlt }],
   },
-  twitter: { card: 'summary_large_image', images: ['/og.png'] },
+  twitter: { card: 'summary_large_image', images: ['/og.jpg'] },
 };
 
 export default function Page() {

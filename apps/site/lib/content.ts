@@ -7,9 +7,10 @@
 /** The product name is not final: rename it here and nowhere else. */
 export const brand = { name: 'Accuard' } as const;
 
-/** Alt text of the share card (public/og.png), used by every page's metadata. */
+/** Alt text of the share card (public/og.jpg), used by every page's metadata. public/og.png is
+ *  the same picture, kept so links shared before the change still show a card. */
 export const ogAlt =
-  'Accuard: a firewall between an AI agent and its wallet. Every transaction ends in allow, needs approval or block.';
+  'The Accuard site at accuard.sh under the words Agents, Wallets, Firewall. Its headline reads: One firewall. For every transfer.';
 
 export type Verdict = 'allow' | 'needs_approval' | 'block';
 

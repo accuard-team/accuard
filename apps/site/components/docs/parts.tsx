@@ -17,9 +17,9 @@ export function docMeta(slug: string): Metadata {
       title,
       description: page.summary,
       url: docHref(slug),
-      images: [{ url: '/og.png', width: 1200, height: 630, alt: ogAlt }],
+      images: [{ url: '/og.jpg', width: 1200, height: 630, type: 'image/jpeg', alt: ogAlt }],
     },
-    twitter: { card: 'summary_large_image', title, description: page.summary, images: ['/og.png'] },
+    twitter: { card: 'summary_large_image', title, description: page.summary, images: ['/og.jpg'] },
   };
 }
 
