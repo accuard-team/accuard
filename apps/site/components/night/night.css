@@ -194,8 +194,8 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  font: 400 17px/1 var(--font-wide), var(--n-sans);
-  letter-spacing: 0.01em;
+  font: 600 20px/1 var(--n-sans);
+  letter-spacing: -0.04em;
   color: #fff;
 }
 .n-nav__links {
@@ -1484,9 +1484,9 @@
   justify-content: center;
   margin-top: clamp(40px, 7vh, 80px);
   /* Edge to edge at any width, and sunk into the floor: the footer cuts the lower half off. */
-  margin-bottom: -0.3em;
-  font: 800 15.4vw / 1 var(--font-heavy), var(--font-wide), var(--n-sans);
-  letter-spacing: 0;
+  margin-bottom: -0.27em;
+  font: 700 25vw / 1 var(--n-sans);
+  letter-spacing: -0.055em;
   white-space: nowrap;
   user-select: none;
   cursor: default;
@@ -1494,8 +1494,9 @@
 .n-foot__word > span {
   grid-area: 1 / 1;
   padding-inline: 0.05em;
-  /* Wider than the face is drawn, so the letters read broad rather than tall. */
-  transform: scaleX(1.14) translateZ(0);
+  /* Taller than the face is drawn, pulled up from the top edge. */
+  transform: scaleY(1.22) translateZ(0);
+  transform-origin: 50% 0;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
