@@ -420,8 +420,13 @@ function FootWord() {
 
   useEffect(() => {
     const forget = () => (rect.current = null);
+    // The measured box is in window coordinates, so a scroll makes it stale too.
     window.addEventListener('resize', forget);
-    return () => window.removeEventListener('resize', forget);
+    window.addEventListener('scroll', forget, { passive: true });
+    return () => {
+      window.removeEventListener('resize', forget);
+      window.removeEventListener('scroll', forget);
+    };
   }, []);
 
   return (
