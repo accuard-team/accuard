@@ -1,6 +1,6 @@
 'use client';
 
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring } from 'motion/react';
 import { useId, useState } from 'react';
 import { shots } from '@/components/Checks';
 import { Logo } from '@/components/Logo';
@@ -400,6 +400,35 @@ export function Numbers() {
 
 /* ---------- The last word, and the footer ---------- */
 
+/** The name, set as wide as the page. A green light follows the pointer across the letters. */
+function FootWord() {
+  const still = useReducedMotion();
+  const x = useMotionValue(50);
+  const y = useMotionValue(50);
+  const on = useMotionValue(0);
+  const soft = { stiffness: 90, damping: 20, mass: 0.6 };
+  const sx = useSpring(x, soft);
+  const sy = useSpring(y, soft);
+  const son = useSpring(on, { stiffness: 60, damping: 18 });
+  return (
+    <motion.p
+      className="n-foot__word"
+      aria-hidden="true"
+      style={{ '--mx': sx, '--my': sy, '--on': son } as never}
+      onPointerMove={(e) => {
+        if (still) return;
+        const r = e.currentTarget.getBoundingClientRect();
+        x.set(((e.clientX - r.left) / r.width) * 100);
+        y.set(((e.clientY - r.top) / r.height) * 100);
+        on.set(1);
+      }}
+      onPointerLeave={() => on.set(0)}
+    >
+      <span>{brand.name}</span>
+    </motion.p>
+  );
+}
+
 export function End() {
   const cols = [
     {
@@ -470,9 +499,7 @@ export function End() {
             </div>
           ))}
         </div>
-        <p className="n-foot__word" aria-hidden="true">
-          {brand.name}
-        </p>
+        <FootWord />
       </div>
     </footer>
   );

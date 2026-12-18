@@ -1380,14 +1380,53 @@
   transform: translateX(3px);
 }
 .n-foot__word {
-  margin: clamp(40px, 7vh, 80px) 0 -0.2em;
-  padding-inline: 24px;
-  font: 400 clamp(3rem, 15.4vw, 15.5rem) / 0.86 var(--font-wide), var(--n-sans);
+  --mx: 50;
+  --my: 50;
+  --on: 0;
+  margin-top: clamp(40px, 7vh, 80px);
+  padding: 0 24px clamp(28px, 4vw, 56px);
+  font: 400 clamp(2.6rem, 16.4vw, 17rem) / 1.08 var(--font-wide), var(--n-sans);
   letter-spacing: -0.04em;
-  color: rgb(255 255 255 / 0.035);
   text-align: center;
   white-space: nowrap;
   user-select: none;
+  cursor: default;
+}
+.n-foot__word span {
+  display: inline-block;
+  background:
+    radial-gradient(
+      26vw circle at calc(var(--mx) * 1%) calc(var(--my) * 1%),
+      rgb(0 222 163 / calc(var(--on) * 0.95)) 0%,
+      rgb(0 222 163 / calc(var(--on) * 0.28)) 45%,
+      transparent 72%
+    ),
+    linear-gradient(
+      100deg,
+      rgb(255 255 255 / 0.035) 0%,
+      rgb(255 255 255 / calc(0.035 + var(--on) * 0.12)) 50%,
+      rgb(255 255 255 / 0.035) 100%
+    );
+  background-size:
+    100% 100%,
+    240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-stroke: 1px rgb(255 255 255 / calc(0.03 + var(--on) * 0.07));
+  animation: n-flow 5s linear infinite;
+}
+@keyframes n-flow {
+  from {
+    background-position:
+      0 0,
+      120% 0;
+  }
+  to {
+    background-position:
+      0 0,
+      -120% 0;
+  }
 }
 @media (min-width: 900px) {
   .n-foot__in {
@@ -1457,6 +1496,7 @@
   .n-pass__track,
   .n-gate__tile,
   .n-gate__line::after,
+  .n-foot__word span,
   .n-bar i {
     animation: none;
   }
