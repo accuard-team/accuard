@@ -109,7 +109,7 @@ export function Nav() {
   return (
     <header ref={bar} className="nav">
       <div className="wrap nav__in">
-        <a href="/#top" className="nav__logo" onClick={() => setOpen(false)}>
+        <a href="/" className="nav__logo" onClick={() => setOpen(false)}>
           <Logo size={26} />
           {brand.name}
         </a>

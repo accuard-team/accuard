@@ -60,6 +60,8 @@ export function Nav() {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
+    // An old link to the top of the page: the address is the page itself.
+    if (location.hash === '#top') history.replaceState(null, '', location.pathname + location.search);
     const on = () => setScrolled(window.scrollY > 12);
     on();
     window.addEventListener('scroll', on, { passive: true });
@@ -87,7 +89,17 @@ export function Nav() {
       transition={{ duration: 0.8, ease: EASE }}
     >
       <nav className="n-wrap n-nav__in" aria-label="Main">
-        <a href="#top" className="n-nav__logo">
+        <a
+          href="/"
+          className="n-nav__logo"
+          onClick={(e) => {
+            // Already on this page: go to the top without reloading, and leave no fragment.
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+            e.preventDefault();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            history.replaceState(null, '', location.pathname + location.search);
+          }}
+        >
           <Logo size={22} />
           {brand.name}
         </a>
