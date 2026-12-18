@@ -526,9 +526,9 @@ export function End({ home = '' }: { home?: string }) {
           <div className="n-foot__about">
             <Logo size={36} />
             <p>
-              A firewall between an AI agent
+              The firewall for AI agents
               <br />
-              and its wallet.
+              that hold wallets.
             </p>
             <Pill>Fully operational</Pill>
             <div className="n-foot__social">
@@ -548,7 +548,7 @@ export function End({ home = '' }: { home?: string }) {
                 </svg>
               </a>
             </div>
-            <small>{status.text}</small>
+            <small>{status.foot}</small>
           </div>
           {cols.map((c) => (
             <div key={c.title} className="n-foot__col">

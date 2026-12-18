@@ -273,6 +273,8 @@ export const approvalCard = {
 };
 
 export const status = {
+  /** The footer's version: what is live and what is not, next to the status pill. */
+  foot: 'Every transaction your agent wants to send is checked against your policy and traced to where its recipient came from, before anything is signed. The SDK, MCP server and API server are on npm; there is no hosted service or on-chain guard yet, so do not protect real funds with it.',
   text: 'Pre-release. The SDK, MCP server and API server are on npm; there is no hosted service or on-chain guard yet, so do not protect real funds with it.',
 };
 
