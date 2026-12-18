@@ -1,3 +1,4 @@
+import { formatDuration, formatTime } from '../format.ts';
 import type { Finding, Rule } from './types.ts';
 import { needsApproval } from './types.ts';
 
@@ -18,10 +19,11 @@ export const newAddressDelay: Rule = {
           needsApproval('NEW_ADDRESS', `First time sending to ${address}. A human must approve.`),
         );
       } else if (now < known.firstApprovedAt + policy.newAddressDelay.delaySeconds * 1000) {
+        const until = known.firstApprovedAt + policy.newAddressDelay.delaySeconds * 1000;
         findings.push(
           needsApproval(
             'ADDRESS_IN_DELAY',
-            `${address} was approved recently and is still inside the waiting period.`,
+            `${address} was approved recently. For the next ${formatDuration(until - now)} (until ${formatTime(until)}), a human must approve payments to it.`,
           ),
         );
       }

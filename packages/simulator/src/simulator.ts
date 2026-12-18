@@ -107,7 +107,8 @@ function walk(frame: CallFrame, visit: (f: CallFrame) => void): void {
  *
  * Fees are real (the block's base fee), so a contract cannot tell it is being simulated by
  * looking for a zero gas price. If the agent cannot cover gas, its balance is raised inside the
- * simulation by exactly the shortfall.
+ * simulation by exactly the shortfall, and the real balance is reported as `native.balance` so
+ * the policy can still say the wallet cannot pay.
  */
 export class AnvilSimulator {
   #client: PublicClient;
@@ -376,6 +377,8 @@ export class AnvilSimulator {
         before: value(preOk, preValues, 0) ?? 0n,
         after: value(postOk, postValues, 0) ?? 0n,
         gasCost: gasUsed * effectiveFee,
+        // The real balance, so the policy can tell "not enough ETH" from the top-up above.
+        balance,
       },
       tokens: tokens.sort(byToken),
       transfersOut: scan.transfersOut,

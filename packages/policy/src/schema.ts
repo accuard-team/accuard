@@ -137,7 +137,13 @@ export const policySchema = z
     tokens: z.array(tokenPolicySchema),
     addressAllowlist: z.strictObject({
       enabled: z.boolean(),
-      addresses: z.array(z.strictObject({ address: addressSchema, label: z.string().max(100) })),
+      /** Each entry is an address, or `{ address, label }` to remember who it is. */
+      addresses: z.array(
+        z.preprocess(
+          (entry) => (typeof entry === 'string' ? { address: entry, label: '' } : entry),
+          z.strictObject({ address: addressSchema, label: z.string().max(100) }),
+        ),
+      ),
     }),
     contractAllowlist: z.strictObject({
       enabled: z.boolean(),

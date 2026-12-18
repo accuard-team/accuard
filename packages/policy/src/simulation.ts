@@ -18,7 +18,17 @@ export interface SimulationOk {
   /** The fork block the transaction ran on top of. */
   blockNumber: bigint;
   gasUsed: bigint;
-  native: { before: bigint; after: bigint; gasCost: bigint };
+  native: {
+    before: bigint;
+    after: bigint;
+    gasCost: bigint;
+    /**
+     * What the wallet really holds at `blockNumber`. `before` can be higher: a wallet that cannot
+     * cover the worst-case gas is topped up inside the simulation so the transaction can run.
+     * Left out by simulators that never top up; `before` is then the real balance.
+     */
+    balance?: bigint;
+  };
   tokens: { token: Address; before: bigint; after: bigint }[];
   /** Value leaving the agent: ERC-20 `Transfer` logs, and native value in the call trace. */
   transfersOut: { token: TokenId; to: Address; amount: bigint }[];

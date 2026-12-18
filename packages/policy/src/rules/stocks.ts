@@ -10,6 +10,7 @@
  *
  * Every rule here can only add a hold or a block.
  */
+import { formatAmount } from '../format.ts';
 import type { MarketOk, TokenReading } from '../market.ts';
 import { marketSession } from '../marketHours.ts';
 import type { Session } from '../marketHours.ts';
@@ -478,7 +479,7 @@ export const offHoursGuard: Rule = {
             findings.push(
               block(
                 'OFF_HOURS_SIZE',
-                `Outside regular hours a ${entry.symbol} trade may move at most ${maxPerTxPercent}% of the usual limit (${cap} base units); this one moves ${amount}.`,
+                `Outside regular hours a ${entry.symbol} trade may move at most ${maxPerTxPercent}% of the usual limit (${formatAmount(cap, side, config)}); this one moves ${formatAmount(amount, side, config)}.`,
               ),
             );
           }
@@ -600,7 +601,7 @@ export const launchpadGuard: Rule = {
         findings.push(
           block(
             'LAUNCH_SIZE',
-            `A buy of a launchpad token may spend at most ${launchpad.maxPerTxPercent}% of the usual limit (${cap} base units); this one spends ${amount}.`,
+            `A buy of a launchpad token may spend at most ${launchpad.maxPerTxPercent}% of the usual limit (${formatAmount(cap, pay, config)}); this one spends ${formatAmount(amount, pay, config)}.`,
           ),
         );
       }

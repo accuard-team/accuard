@@ -229,6 +229,40 @@ describe('simulation on a local anvil chain', { skip: CAN_RUN ? false : SKIP_REA
       assert.equal(d.card?.willHappen[0], `Wallet LOSES ${(i + 1) * 10} USDC (to ${ALICE}).`);
     }
   });
+
+  test('a wallet without enough ETH is told so, not given a made-up loss', async () => {
+    const call = async (method: string, params: unknown[]) => {
+      const res = await fetch(world.rpcUrl, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
+      });
+      return ((await res.json()) as { result: string }).result;
+    };
+    const held = await call('eth_getBalance', [AGENT, 'latest']);
+    const strict = { simulation: { ...firewallFor(world).engine.policy.simulation } };
+    strict.simulation.maxLossPercent = 25;
+    const { firewall } = firewallFor(world, strict);
+    const pay = intent(ALICE, '0x', { value: (10n ** 15n).toString() });
+    try {
+      await call('anvil_setBalance', [AGENT, '0x0']);
+      const empty = await firewall.check(pay);
+      assert.equal(empty.decision, 'block');
+      assert.deepEqual(codes(empty), ['INSUFFICIENT_FUNDS']);
+      assert.equal(
+        empty.reasons[0]!.message,
+        'The wallet holds 0 ETH; this needs 0.001 ETH plus gas.',
+      );
+      // Enough for the value and gas, though less than the worst-case gas the simulator tops
+      // up for: the loss is judged against the real balance, about 50% here.
+      await call('anvil_setBalance', [AGENT, `0x${(2n * 10n ** 15n).toString(16)}`]);
+      const half = await firewall.check(pay);
+      assert.deepEqual(codes(half), ['WALLET_LOSS']);
+      assert.match(half.reasons[0]!.message, /loses 50(\.\d+)?% of its ETH/);
+    } finally {
+      await call('anvil_setBalance', [AGENT, held]);
+    }
+  });
 });
 
 async function approveOnChain(world: World, spender: `0x${string}`, amount: bigint): Promise<void> {

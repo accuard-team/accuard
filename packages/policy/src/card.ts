@@ -1,5 +1,6 @@
 import type { ExpectedEffects } from './effects.ts';
 import { describeEffect } from './effects.ts';
+import { formatAmount } from './format.ts';
 import type { Intent, TokenPolicy } from './schema.ts';
 import type { Simulation } from './simulation.ts';
 import { simulatedInflows, simulatedOutflows } from './simulation.ts';
@@ -18,11 +19,7 @@ export interface ApprovalCard {
 }
 
 function amount(value: bigint, token: TokenId, config: TokenPolicy | undefined): string {
-  if (!config) return `${value} (base units) of ${token}`;
-  const scale = 10n ** BigInt(config.decimals);
-  const whole = value / scale;
-  const frac = (value % scale).toString().padStart(config.decimals, '0').replace(/0+$/, '');
-  return `${whole}${frac ? `.${frac}` : ''} ${config.symbol}`;
+  return formatAmount(value, token, config);
 }
 
 export function buildCard(
@@ -70,7 +67,10 @@ export function buildCard(
   }
   return {
     agentSays: intent.reason ?? '(no reason given)',
-    expected: expected.effects.length > 0 ? expected.effects.map(describeEffect) : ['nothing'],
+    expected:
+      expected.effects.length > 0
+        ? expected.effects.map((e) => describeEffect(e, tokenConfig))
+        : ['nothing'],
     willHappen,
     warnings: [],
   };

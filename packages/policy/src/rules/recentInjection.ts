@@ -1,3 +1,4 @@
+import { formatDuration, formatTime } from '../format.ts';
 import type { TaintKind } from '../store.ts';
 import type { Rule } from './types.ts';
 import { block, needsApproval } from './types.ts';
@@ -27,10 +28,11 @@ export const recentInjection: Rule = {
     if (!hit) return [];
     const what =
       hit.kind === 'injection-malicious' ? 'a likely prompt injection' : 'suspicious text';
-    const until = new Date(hit.lastSeen + holdSeconds * 1000).toISOString();
+    const until = hit.lastSeen + holdSeconds * 1000;
     const message =
       `The agent read ${what} ${ago(now - hit.lastSeen)} ago (from ${hit.source}). ` +
-      `Until ${until}, ${action === 'block' ? 'its transactions are blocked' : 'a human must approve its transactions'}.`;
+      `For the next ${formatDuration(until - now)} (until ${formatTime(until)}), ` +
+      `${action === 'block' ? 'its transactions are blocked' : 'a human must approve its transactions'}.`;
     return [
       action === 'block'
         ? block('INJECTION_RECENT', message)

@@ -8,7 +8,7 @@ import { block } from './types.ts';
  */
 export const walletLoss: Rule = {
   name: 'walletLoss',
-  evaluate({ policy, simulation, intentHash, tokenConfig }) {
+  evaluate({ policy, simulation, intentHash, intent, tokenConfig }) {
     const { enabled, maxLossPercent } = policy.simulation;
     if (!enabled || maxLossPercent >= 100) return [];
     if (
@@ -20,12 +20,17 @@ export const walletLoss: Rule = {
     }
     // Basis points, to keep the comparison in integers.
     const limitBps = BigInt(Math.round(maxLossPercent * 100));
+    // The simulator may have raised the balance so the transaction could run; judge the loss
+    // against what the wallet really holds. If that is not even enough to pay, the
+    // insufficientFunds rule says so, and a percentage of it would mean nothing.
+    const { native } = simulation;
+    const held = native.balance ?? native.before;
+    const topUp = native.before - held;
+    const canPay = held >= intent.value + native.gasCost;
     const balances: { token: TokenId; before: bigint; after: bigint }[] = [
-      {
-        token: 'native',
-        before: simulation.native.before,
-        after: simulation.native.after + simulation.native.gasCost,
-      },
+      ...(canPay
+        ? [{ token: 'native' as const, before: held, after: native.after + native.gasCost - topUp }]
+        : []),
       ...simulation.tokens,
     ];
     const findings: Finding[] = [];

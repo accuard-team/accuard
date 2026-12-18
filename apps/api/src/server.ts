@@ -13,7 +13,8 @@ import { z } from 'zod';
  *   POST /v1/send                 agent   { intent }                -> send result
  *   POST /v1/execute/:seq         agent                             -> send an approved decision
  *   GET  /v1/logs?limit=50        agent or owner                    -> audit log entries
- *   GET  /v1/agent                agent or owner                    -> wallet address and chains
+ *   GET  /v1/agent                agent or owner                    -> wallet, chains, balance
+ *   GET  /v1/pending              agent or owner                    -> sends waiting for the owner
  *   POST /v1/approvals/:seq       owner   { approved, approver }    -> approval result
  *   GET  /v1/health               none
  *
@@ -165,12 +166,24 @@ export function createApi(options: ApiOptions): Server {
     }
     if (method === 'GET' && url.pathname === '/v1/agent') {
       const policy = accuard.engine.policy;
+      const native = policy.tokens.find((t) => t.address === 'native');
+      // A balance the RPC would not give is reported as unknown, never as zero.
+      const balance = await accuard.balance().then(
+        (b) => b.toString(),
+        () => null,
+      );
       return json(res, 200, {
         agentId: policy.agentId,
         agentAddress: policy.agentAddress,
         chainId: policy.chainIds[0],
         chainIds: policy.chainIds,
+        /** Native coin held by the wallet, in wei as a decimal string; `null` if unreadable. */
+        balance,
+        native: { symbol: native?.symbol ?? 'ETH', decimals: native?.decimals ?? 18 },
       });
+    }
+    if (method === 'GET' && url.pathname === '/v1/pending') {
+      return json(res, 200, { entries: accuard.pending() });
     }
     if (method === 'GET' && url.pathname === '/v1/logs') {
       const n = Number(url.searchParams.get('limit') ?? '50');

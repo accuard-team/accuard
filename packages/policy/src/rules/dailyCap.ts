@@ -1,4 +1,5 @@
 import { totalsByToken } from '../analyze.ts';
+import { formatAmount } from '../format.ts';
 import type { Finding, Rule } from './types.ts';
 import { block } from './types.ts';
 
@@ -17,7 +18,7 @@ export const dailyCap: Rule = {
         findings.push(
           block(
             'OVER_DAILY_CAP',
-            `${spent} ${config.symbol} already spent in the last 24h; ${amount} more would pass the daily cap of ${config.dailyCap}.`,
+            `${formatAmount(spent, token, config)} already spent in the last 24h; ${formatAmount(amount, token, config)} more would pass the daily cap of ${formatAmount(config.dailyCap, token, config)}.`,
           ),
         );
       }

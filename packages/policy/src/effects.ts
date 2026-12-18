@@ -1,5 +1,7 @@
 import type { Action } from './decode.ts';
 import type { Intent } from './schema.ts';
+import type { TokenUnits } from './format.ts';
+import { formatAmount } from './format.ts';
 import type { Address, TokenId } from './util.ts';
 
 /**
@@ -123,16 +125,21 @@ export function allowedOutflows(effects: Effect[]): Map<TokenId, bigint> {
   return out;
 }
 
-/** One line per effect, for approval messages and logs. */
-export function describeEffect(e: Effect): string {
+/** One line per effect, for approval messages and logs. Amounts use the policy's decimals. */
+export function describeEffect(
+  e: Effect,
+  units: (token: TokenId) => TokenUnits | undefined = () => undefined,
+): string {
+  const amount = (value: bigint, token: TokenId) => formatAmount(value, token, units(token));
+  const name = (token: TokenId) => units(token)?.symbol ?? (token === 'native' ? 'ETH' : token);
   switch (e.type) {
     case 'send':
-      return `send ${e.amount} of ${e.token}${e.to ? ` to ${e.to}` : ''}`;
+      return `send ${amount(e.amount, e.token)}${e.to ? ` to ${e.to}` : ''}`;
     case 'approve':
-      return `${e.mode === 'increase' ? 'raise allowance by' : 'approve'} ${e.amount} of ${e.token} for ${e.spender}`;
+      return `${e.mode === 'increase' ? 'raise allowance by' : 'approve'} ${amount(e.amount, e.token)} for ${e.spender}`;
     case 'operator-approval':
       return `give ${e.operator} control of every ${e.token} token`;
     case 'swap':
-      return `swap up to ${e.maxIn ?? '?'} of ${e.tokenIn ?? '?'} for ${e.tokenOut ?? '?'}`;
+      return `swap up to ${e.maxIn === null || e.tokenIn === null ? `${e.maxIn ?? '?'} of ${e.tokenIn ?? '?'}` : amount(e.maxIn, e.tokenIn)} for ${e.tokenOut === null ? '?' : name(e.tokenOut)}`;
   }
 }

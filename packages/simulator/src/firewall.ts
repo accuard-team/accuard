@@ -1,5 +1,5 @@
 import { analyze, decodeIntent, hashIntent, intentSchema } from '@accuard/policy';
-import type { Address, Decision, MarketData, PolicyEngine } from '@accuard/policy';
+import type { Address, Decision, MarketData, PolicyEngine, Purpose } from '@accuard/policy';
 import type { MarketReader } from './market.ts';
 import type { Simulator } from './freshFork.ts';
 
@@ -31,10 +31,15 @@ export class Firewall {
     return this.#engine;
   }
 
-  async check(raw: unknown): Promise<Decision> {
+  /**
+   * Judge `raw`. Pass `purpose: 'check'` when the caller will not send it: the decision is then
+   * logged as a check, which can never be approved or executed.
+   */
+  async check(raw: unknown, options: { purpose?: Purpose } = {}): Promise<Decision> {
+    const purpose = options.purpose ?? 'send';
     const parsed = intentSchema.safeParse(raw);
     // Invalid intents are blocked by the engine without simulating or reading anything.
-    if (!parsed.success) return this.#engine.evaluate(raw);
+    if (!parsed.success) return this.#engine.evaluate(raw, { purpose });
     const intent = parsed.data;
 
     // Read what calldata and the agent's statement point at while the simulation runs.
@@ -52,7 +57,7 @@ export class Firewall {
       const plan = this.#engine.marketPlan(raw, { simulation });
       if (plan && !samePlan(plan, firstPlan!)) market = await this.#market.read(plan);
     }
-    return this.#engine.evaluate(raw, { simulation, market });
+    return this.#engine.evaluate(raw, { simulation, market, purpose });
   }
 
   #watchList(intent: ReturnType<typeof intentSchema.parse>): Address[] {

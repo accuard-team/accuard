@@ -1,12 +1,14 @@
 import type { Effect } from '../effects.ts';
 import { allowedOutflows, describeEffect } from '../effects.ts';
+import type { TokenUnits } from '../format.ts';
+import { formatAmount } from '../format.ts';
 import { simulatedInflows, simulatedOutflows } from '../simulation.ts';
 import type { Address, TokenId } from '../util.ts';
 import type { Finding, Rule } from './types.ts';
 import { block } from './types.ts';
 
-function label(token: TokenId, tokenConfig: (t: TokenId) => { symbol: string } | undefined) {
-  return tokenConfig(token)?.symbol ?? token;
+function label(token: TokenId, tokenConfig: (t: TokenId) => TokenUnits | undefined) {
+  return tokenConfig(token)?.symbol ?? (token === 'native' ? 'ETH' : token);
 }
 
 /**
@@ -33,7 +35,7 @@ export const effectMismatch: Rule = {
         ? expected.source === 'none'
           ? 'Neither the calldata nor the agent says this moves anything'
           : 'The intent says this moves nothing'
-        : `Expected: ${effects.map(describeEffect).join('; ')}`;
+        : `Expected: ${effects.map((e) => describeEffect(e, tokenConfig)).join('; ')}`;
 
     // 1. Losses beyond what the expected effects allow.
     const allowed = allowedOutflows(effects);
@@ -43,7 +45,7 @@ export const effectMismatch: Rule = {
         findings.push(
           block(
             'UNEXPECTED_OUTFLOW',
-            `Simulation: the wallet loses ${lost} ${label(token, tokenConfig)}, ${ok === 0n ? 'none expected' : `only ${ok} expected`}. ${said}.`,
+            `Simulation: the wallet loses ${formatAmount(lost, token, tokenConfig(token))}, ${ok === 0n ? 'none expected' : `only ${formatAmount(ok, token, tokenConfig(token))} expected`}. ${said}.`,
           ),
         );
       }
@@ -72,7 +74,7 @@ export const effectMismatch: Rule = {
       findings.push(
         block(
           'UNEXPECTED_RECIPIENT',
-          `Simulation: ${t.amount} ${label(t.token, tokenConfig)} goes to ${t.to}, which the intent does not name.`,
+          `Simulation: ${formatAmount(t.amount, t.token, tokenConfig(t.token))} goes to ${t.to}, which the intent does not name.`,
         ),
       );
     }
@@ -93,7 +95,7 @@ export const effectMismatch: Rule = {
         findings.push(
           block(
             'UNEXPECTED_APPROVAL',
-            `Simulation: ${a.spender} gets an allowance of ${a.after} over ${label(a.token, tokenConfig)}${match ? `, more than the ${match.amount} expected` : ', which the intent does not mention'}.`,
+            `Simulation: ${a.spender} gets an allowance of ${formatAmount(a.after, a.token, tokenConfig(a.token))}${match ? `, more than the ${formatAmount(match.amount, a.token, tokenConfig(a.token))} expected` : ', which the intent does not mention'}.`,
           ),
         );
       }

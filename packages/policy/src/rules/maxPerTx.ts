@@ -1,4 +1,5 @@
 import { totalsByToken } from '../analyze.ts';
+import { formatAmount } from '../format.ts';
 import type { Finding, Rule } from './types.ts';
 import { block } from './types.ts';
 
@@ -15,7 +16,7 @@ export const maxPerTx: Rule = {
         findings.push(
           block(
             'OVER_MAX_PER_TX',
-            `${amount} ${config.symbol} (base units) is over the per-transaction limit of ${config.maxPerTx}.`,
+            `${formatAmount(amount, token, config)} is over the per-transaction limit of ${formatAmount(config.maxPerTx, token, config)}.`,
           ),
         );
       }
