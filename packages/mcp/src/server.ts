@@ -1,8 +1,13 @@
+import { createRequire } from 'node:module';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import type { Backend } from './backend.ts';
 
-export const VERSION = '0.1.1';
+// Read from this package's own package.json: one level up from src/ in the repo and from dist/
+// when installed. npm always ships package.json, so this works in both places.
+export const VERSION: string = (
+  createRequire(import.meta.url)('../package.json') as { version: string }
+).version;
 
 const INSTRUCTIONS = `Accuard is the firewall between you and a crypto wallet on Robinhood Chain.
 - Make every payment, token transfer, approval or swap with send_transaction. Never sign or send any other way, and never ask for or use a private key.

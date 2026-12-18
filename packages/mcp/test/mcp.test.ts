@@ -1,11 +1,19 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { createServer as createHttpServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
+import { fileURLToPath } from 'node:url';
 import { after, before, test } from 'node:test';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
-import { backendFromEnv, createServer, localBackend, remoteBackend } from '../src/index.ts';
+import {
+  VERSION,
+  backendFromEnv,
+  createServer,
+  localBackend,
+  remoteBackend,
+} from '../src/index.ts';
 import type { Backend } from '../src/index.ts';
 
 const policy = JSON.parse(
@@ -191,4 +199,13 @@ test('mcp: configuration refuses the owner key and mixed modes', async () => {
     ACCUARD_KEY: 'ac_agt_0123456789abcdef',
   });
   assert.equal(remote.mode, 'remote');
+});
+
+test('mcp: the reported version is the one in package.json', async () => {
+  const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+  assert.equal(VERSION, pkg.version);
+  assert.equal(local.client.getServerVersion()?.version, pkg.version);
+  const main = fileURLToPath(new URL('../src/main.ts', import.meta.url));
+  const printed = execFileSync(process.execPath, [main, '--version'], { encoding: 'utf8' });
+  assert.equal(printed.trim(), pkg.version);
 });
