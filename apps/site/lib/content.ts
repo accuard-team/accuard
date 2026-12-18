@@ -49,6 +49,74 @@ export const token = {
 } as const;
 
 /**
+ * What the token is for (app/token/page.tsx). None of it is built yet, so every entry says
+ * "Planned" and the page says "will", never "is live". When one ships, change it here.
+ */
+export const tokenUtilities = [
+  {
+    title: 'Real-time threat network',
+    text: 'New attack patterns, malicious addresses and injection signatures are shared across a network of protected agents. Holders’ agents will get each update in real time. The public feed will get it after a delay.',
+    where: 'Hosted threat feed',
+    status: 'Planned',
+    phase: 'Roadmap phase 11',
+  },
+  {
+    title: 'Early access to protection packs',
+    text: 'New packs, such as stock-token rules, tool and memory guards, post-quantum signatures, and new chains and tokens, will come first as a hosted beta for holders. The open-source code follows in a later public release.',
+    where: 'Hosted API',
+    status: 'Planned',
+    phase: '',
+  },
+  {
+    title: 'Premium owner dashboard',
+    text: 'The free dashboard will cover one agent and a basic audit log. Holders will get the full one: many agents in one view, mobile and Telegram alerts for “Needs approval” and “Block”, long audit-log history with export, and policy templates ready to apply.',
+    where: 'Hosted dashboard',
+    status: 'Planned',
+    phase: 'Roadmap phase 12',
+  },
+  {
+    title: 'Hosted API and AI classifier credits',
+    text: 'The hosted HTTP API and the AI second-opinion scanner cost money to run. Usage will be paid in $ACRD, and holders will pay a discounted rate.',
+    where: 'Hosted API',
+    status: 'Planned',
+    phase: '',
+  },
+  {
+    title: 'Verified agent registry',
+    text: 'An agent’s owner will stake $ACRD to list the agent in a public registry with a “Protected by Accuard” badge. Anyone can then check which agents run behind the firewall before trusting them.',
+    where: 'Public registry',
+    status: 'Planned',
+    phase: '',
+  },
+] as const;
+
+export const tokenPrinciples = [
+  {
+    title: 'The core firewall stays free and open source',
+    text: 'The npm packages (the SDK, the MCP server, the policy engine, the scanner, provenance and the simulator) are Apache-2.0. Nothing in them is gated by the token.',
+  },
+  {
+    title: 'Utility lives in hosted services',
+    text: 'Anyone can fork open code, so the token applies only to services Accuard runs: the threat feed, the dashboard, the hosted API and the registry.',
+  },
+  {
+    title: 'Holding the token never decides whether an agent is safe',
+    text: 'Holders get things earlier, richer and easier. Everyone else keeps the full base protection.',
+  },
+  {
+    title: 'Only what is built is called live',
+    text: 'Every utility on this page is planned. Each one stays marked “Planned” until it ships.',
+  },
+] as const;
+
+/** What the token will not be sold on. */
+export const tokenNever = [
+  'No revenue share, buybacks or yield for holders.',
+  'No claim that holding $ACRD makes an agent unhackable or 100% safe.',
+  'No talk about price.',
+] as const;
+
+/**
  * Early access. Set NEXT_PUBLIC_WAITLIST_ENDPOINT at build time to a URL that accepts a JSON
  * POST of { email, building } (Formspree, Basin, Getform and similar all do). With it set, every
  * "Get early access" button leads to the form in the closing section. Without it there is

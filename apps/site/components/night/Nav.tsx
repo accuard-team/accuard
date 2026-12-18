@@ -12,6 +12,7 @@ const main = [
   { label: 'Developers', href: '#install' },
   { label: 'Playground', href: '#playground' },
   { label: 'Python', href: '/python' },
+  { label: 'Token', href: '/token' },
 ];
 
 /** The docs, as the menu lists them. Every link is a page that exists under app/docs. */

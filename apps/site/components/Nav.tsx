@@ -17,6 +17,7 @@ const sections = [
 /** Pages of their own, marked when they are the page open. */
 const pages = [
   { href: '/python', label: 'Python' },
+  { href: '/token', label: 'Token' },
   { href: '/docs', label: 'Docs' },
 ];
 

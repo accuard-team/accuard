@@ -1,0 +1,139 @@
+import type { Metadata } from 'next';
+import { Nav } from '@/components/Nav';
+import { Ca } from '@/components/night/Ca';
+import { Pill, Reveal } from '@/components/night/motion';
+import { End } from '@/components/night/Sections';
+import { brand, ogAlt, token, tokenNever, tokenPrinciples, tokenUtilities } from '@/lib/content';
+import '@/components/night/night.css';
+import './token.css';
+
+/*
+ * The token page: what $ACRD is for. Every fact is in lib/content.ts (token, tokenUtilities,
+ * tokenPrinciples, tokenNever). Nothing here is built yet, and the page says so in its first
+ * lines and on every entry.
+ */
+
+const title = `$${token.symbol}: what the ${brand.name} token is for`;
+const description = `$${token.symbol} is the ${brand.name} token on ${token.chain}. Five utilities are planned for holders, all in services ${brand.name} runs. The firewall itself stays free and open source.`;
+
+export const metadata: Metadata = {
+  title,
+  description,
+  alternates: { canonical: '/token' },
+  openGraph: {
+    title,
+    description,
+    url: '/token',
+    images: [{ url: '/og.jpg', width: 1200, height: 630, type: 'image/jpeg', alt: ogAlt }],
+  },
+  twitter: { card: 'summary_large_image', title, description, images: ['/og.jpg'] },
+};
+
+export default function Page() {
+  return (
+    <>
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded focus:bg-chalk focus:px-4 focus:py-2 focus:text-night"
+      >
+        Skip to content
+      </a>
+      <Nav />
+      <main id="main">
+        {/* Not sections of <main> itself: those are a screen tall each, and these are not. */}
+        <div className="night tk">
+          <header className="tk-hero">
+            <div className="n-wrap tk-hero__in">
+              <Reveal>
+                <Pill>
+                  ${token.symbol} on {token.chain}
+                </Pill>
+              </Reveal>
+              <Reveal delay={0.08}>
+                <h1>What the token is for.</h1>
+              </Reveal>
+              <Reveal delay={0.16}>
+                <p className="n-sub">
+                  ${token.symbol} is the {brand.name} token. Five utilities are planned for holders,
+                  all in services {brand.name} runs. None of them is live yet: each one is marked
+                  “Planned” until it ships.
+                </p>
+              </Reveal>
+              <Reveal delay={0.24} className="tk-hero__ca">
+                <Ca />
+              </Reveal>
+            </div>
+          </header>
+
+          <section className="tk-sec" aria-labelledby="tk-use-title">
+            <div className="n-wrap">
+              <header className="n-head n-head--left">
+                <h2 id="tk-use-title">Five utilities for holders</h2>
+                <p className="n-sub">More will be added over time.</p>
+              </header>
+              <ol className="tk-list">
+                {tokenUtilities.map((u, i) => (
+                  <Reveal as="li" key={u.title} className="tk-item" delay={0.04 * i}>
+                    <span className="tk-item__n" aria-hidden="true">
+                      {i + 1}
+                    </span>
+                    <div className="tk-item__say">
+                      <h3>{u.title}</h3>
+                      <p>{u.text}</p>
+                    </div>
+                    <dl className="tk-item__meta">
+                      <div>
+                        <dt>Where</dt>
+                        <dd>{u.where}</dd>
+                      </div>
+                      <div>
+                        <dt>Status</dt>
+                        <dd>
+                          <span className="tk-tag">{u.status}</span>
+                          {u.phase && <span className="tk-item__phase">{u.phase}</span>}
+                        </dd>
+                      </div>
+                    </dl>
+                  </Reveal>
+                ))}
+              </ol>
+            </div>
+          </section>
+
+          <section className="tk-sec" aria-labelledby="tk-rule-title">
+            <div className="n-wrap">
+              <header className="n-head n-head--left">
+                <h2 id="tk-rule-title">What the token does not change</h2>
+              </header>
+              <ul className="tk-rules">
+                {tokenPrinciples.map((r, i) => (
+                  <Reveal as="li" key={r.title} delay={0.05 * (i % 2)}>
+                    <h3>{r.title}</h3>
+                    <p>{r.text}</p>
+                  </Reveal>
+                ))}
+              </ul>
+            </div>
+          </section>
+
+          <section className="tk-sec tk-sec--last" aria-labelledby="tk-no-title">
+            <div className="n-wrap">
+              <header className="n-head n-head--left">
+                <h2 id="tk-no-title">What we will not promise</h2>
+              </header>
+              <ul className="tk-never">
+                {tokenNever.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        </div>
+      </main>
+      {/* The landing page's footer; its styles live under .night. */}
+      <div className="night">
+        <End home="/" />
+      </div>
+    </>
+  );
+}

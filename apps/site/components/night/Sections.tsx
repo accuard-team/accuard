@@ -20,6 +20,7 @@ import {
   links,
   statement,
   status,
+  token,
   verdictLabel,
   type Verdict,
 } from '@/lib/content';
@@ -500,6 +501,7 @@ export function End({ home = '' }: { home?: string }) {
         ['How it works', `${home}#how`],
         ['Attack lab', `${home}#lab`],
         ['Playground', `${home}#playground`],
+        [`${token.symbol} token`, '/token'],
         ...(links.app ? [['Open the app', links.app]] : []),
       ],
     },

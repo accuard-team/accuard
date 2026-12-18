@@ -30,8 +30,8 @@ async function copy(text: string) {
 }
 
 /**
- * The token's contract address. Pressing the address copies all of it; the link opens the
- * token's page. On a phone, and with `short`, the middle of the address is left out.
+ * The token's contract address. The symbol leads to the page that says what the token is for;
+ * pressing the address copies all of it; the last link opens the token's page on Pons. On a phone, and with `short`, the middle of the address is left out.
  */
 export function Ca({ short = false }: { short?: boolean }) {
   const [copied, setCopied] = useState(false);
@@ -44,7 +44,9 @@ export function Ca({ short = false }: { short?: boolean }) {
       role="group"
       aria-label={`${token.symbol} contract address on ${token.chain}`}
     >
-      <span className="n-ca__sym">{token.symbol}</span>
+      <a className="n-ca__sym" href="/token" title={`What ${token.symbol} is for`}>
+        {token.symbol}
+      </a>
       <button
         type="button"
         className="n-ca__copy"

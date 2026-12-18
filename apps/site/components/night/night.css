@@ -542,6 +542,13 @@
 .n-ca__link:hover {
   color: var(--n-accent);
 }
+.n-ca__sym {
+  transition: background-color 300ms var(--n-ease);
+}
+.n-ca__sym:hover {
+  background: #2c2c2c;
+}
+.n-ca__sym:focus-visible,
 .n-ca__copy:focus-visible,
 .n-ca__link:focus-visible {
   outline: 2px solid var(--n-accent);
