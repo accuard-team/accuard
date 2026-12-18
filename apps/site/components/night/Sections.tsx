@@ -1,7 +1,7 @@
 'use client';
 
 import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring } from 'motion/react';
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { shots } from '@/components/Checks';
 import { Logo } from '@/components/Logo';
 import { Console, type View } from '@/components/night/Console';
@@ -400,31 +400,94 @@ export function Numbers() {
 
 /* ---------- The last word, and the footer ---------- */
 
-/** The name, set as wide as the page. A green light follows the pointer across the letters. */
+/**
+ * The name, set as wide as the page, in glass. Three copies sit on top of each other: the
+ * glass itself, which a filter lights once and which then never repaints; a green light
+ * seen through it; and a white glint on its face. Only the last two follow the pointer, so
+ * moving over the word costs almost nothing.
+ */
 function FootWord() {
   const still = useReducedMotion();
+  const box = useRef<HTMLParagraphElement>(null);
+  const lamp = useRef<SVGFEPointLightElement>(null);
+  const rect = useRef<DOMRect | null>(null);
   const x = useMotionValue(50);
   const y = useMotionValue(50);
   const on = useMotionValue(0);
-  const soft = { stiffness: 90, damping: 20, mass: 0.6 };
-  const sx = useSpring(x, soft);
-  const sy = useSpring(y, soft);
-  const son = useSpring(on, { stiffness: 60, damping: 18 });
+  // Slower than the hand and with no overshoot: the light glides after the pointer.
+  const glide = { stiffness: 46, damping: 22, mass: 1 };
+  const sx = useSpring(x, glide);
+  const sy = useSpring(y, glide);
+  const son = useSpring(on, { stiffness: 30, damping: 20, mass: 1 });
+
+  useEffect(() => {
+    const place = () => {
+      const el = box.current?.firstElementChild as HTMLElement | null;
+      if (!el || !lamp.current) return;
+      lamp.current.setAttribute('x', String(el.offsetWidth * 0.22));
+      lamp.current.setAttribute('y', String(-el.offsetHeight * 0.3));
+      rect.current = null;
+    };
+    place();
+    window.addEventListener('resize', place);
+    return () => window.removeEventListener('resize', place);
+  }, []);
+
   return (
     <motion.p
+      ref={box}
       className="n-foot__word"
       aria-hidden="true"
       style={{ '--mx': sx, '--my': sy, '--on': son } as never}
+      onPointerEnter={(e) => {
+        rect.current = (e.currentTarget.firstElementChild as HTMLElement).getBoundingClientRect();
+      }}
       onPointerMove={(e) => {
         if (still) return;
-        const r = e.currentTarget.getBoundingClientRect();
+        const r =
+          rect.current ??
+          (rect.current = (e.currentTarget.firstElementChild as HTMLElement).getBoundingClientRect());
         x.set(((e.clientX - r.left) / r.width) * 100);
         y.set(((e.clientY - r.top) / r.height) * 100);
         on.set(1);
       }}
-      onPointerLeave={() => on.set(0)}
+      onPointerLeave={() => {
+        rect.current = null;
+        on.set(0);
+      }}
     >
-      <span>{brand.name}</span>
+      <span className="n-glass">{brand.name}</span>
+      <span className="n-glass__tint">{brand.name}</span>
+      <span className="n-glass__glint">{brand.name}</span>
+      <svg width="0" height="0" focusable="false">
+        <filter id="n-glass" x="-5%" y="-25%" width="110%" height="150%" colorInterpolationFilters="sRGB">
+          {/* The fill is nearly clear, so first make a solid copy of the letters to light. */}
+          <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 60 0" result="solid" />
+          <feGaussianBlur in="solid" stdDeviation="5" result="bump" />
+          <feSpecularLighting in="bump" surfaceScale="7" specularConstant="1.25" specularExponent="30" lightingColor="#ffffff" result="s1">
+            <fePointLight ref={lamp} x="280" y="-70" z="150" />
+          </feSpecularLighting>
+          <feComposite in="s1" in2="solid" operator="in" result="shine" />
+          <feSpecularLighting in="bump" surfaceScale="6" specularConstant="0.7" specularExponent="18" lightingColor="#8dffe0" result="s2">
+            <feDistantLight azimuth="62" elevation="26" />
+          </feSpecularLighting>
+          <feComposite in="s2" in2="solid" operator="in" result="under-light" />
+          <feMorphology in="solid" operator="erode" radius="1.2" result="core" />
+          <feComposite in="solid" in2="core" operator="out" result="edge" />
+          <feColorMatrix in="edge" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.42 0" result="rim" />
+          <feGaussianBlur in="solid" stdDeviation="12" result="soft" />
+          <feOffset in="soft" dy="14" result="drop" />
+          <feComposite in="drop" in2="solid" operator="out" result="cast" />
+          <feColorMatrix in="cast" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.6 0" result="shadow" />
+          <feMerge>
+            <feMergeNode in="shadow" />
+            <feMergeNode in="SourceGraphic" />
+            <feMergeNode in="under-light" />
+            <feMergeNode in="shine" />
+            <feMergeNode in="rim" />
+          </feMerge>
+        </filter>
+      </svg>
     </motion.p>
   );
 }
@@ -479,11 +542,18 @@ export function End() {
               and its wallet.
             </p>
             <Pill>Pre-release</Pill>
-            <a href={links.org} rel="noopener" className="n-foot__gh" aria-label={`${brand.name} on GitHub`}>
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
-                <path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.46-1.16-1.11-1.47-1.11-1.47-.9-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z" />
-              </svg>
-            </a>
+            <div className="n-foot__social">
+              <a href={links.org} rel="noopener" className="n-foot__gh" aria-label={`${brand.name} on GitHub`}>
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+                  <path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.46-1.16-1.11-1.47-1.11-1.47-.9-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z" />
+                </svg>
+              </a>
+              <a href={links.x} rel="noopener" className="n-foot__gh" aria-label={`${brand.name} on X`}>
+                <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true">
+                  <path d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.78L17.75 3Zm-1.08 16.17h1.7L7.4 4.74H5.58l11.09 14.43Z" />
+                </svg>
+              </a>
+            </div>
             <small>{status.text}</small>
           </div>
           {cols.map((c) => (

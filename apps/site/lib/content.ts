@@ -15,6 +15,8 @@ export type Verdict = 'allow' | 'needs_approval' | 'block';
 
 export const links = {
   org: 'https://github.com/accuard-team',
+  /** The project's account on X. */
+  x: 'https://x.com/useAccuard',
   /** The security policy, on this site. */
   security: '/security',
   /**

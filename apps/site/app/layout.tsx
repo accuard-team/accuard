@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
-import { Chivo_Mono, Domine, Geist, Host_Grotesk, Michroma } from 'next/font/google';
+import { Chivo_Mono, Domine, Geist, Host_Grotesk, Michroma, Unbounded } from 'next/font/google';
 import { brand, ogAlt } from '@/lib/content';
 import './globals.css';
 
@@ -16,6 +16,8 @@ const michroma = Michroma({
 // The landing page's pair: a serif for its two big lines, a plain sans for everything else.
 const geist = Geist({ subsets: ['latin'], variable: '--font-geist', display: 'swap' });
 const domine = Domine({ subsets: ['latin'], variable: '--font-domine', display: 'swap' });
+// The footer's name only: a heavy, wide face.
+const unbounded = Unbounded({ subsets: ['latin'], weight: ['800'], variable: '--font-heavy', display: 'swap' });
 const chivoMono = Chivo_Mono({
   subsets: ['latin'],
   variable: '--font-chivo-mono',
@@ -55,7 +57,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" data-type="software" className={`${host.variable} ${chivoMono.variable} ${geist.variable} ${domine.variable} ${michroma.variable}`}>
+    <html lang="en" data-type="software" className={`${host.variable} ${chivoMono.variable} ${geist.variable} ${domine.variable} ${unbounded.variable} ${michroma.variable}`}>
       <body className="antialiased">{children}</body>
     </html>
   );
