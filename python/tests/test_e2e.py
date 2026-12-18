@@ -151,6 +151,11 @@ class EndToEnd(unittest.TestCase):
         self.assertEqual(code, 5, out)
         self.assertEqual(self.agent.send_approved(second.seq).status, "failed")
 
+        # A number that is not a held payment (here the approval entry) fails at once.
+        code, out = self.cli("wait", str(second.seq + 1), "--timeout", "30")
+        self.assertEqual(code, 2, out)
+        self.assertIn("not a payment held for the owner", out)
+
 
 if __name__ == "__main__":
     unittest.main()
