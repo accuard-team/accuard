@@ -146,6 +146,116 @@ export default function Page() {
 curl -s -X POST http://127.0.0.1:8787/v1/execute/42 \\
   -H "Authorization: Bearer $AGENT_API_KEY"`}</Code>
 
+      <H2 id="signed-approvals">Signed approvals and the approval app</H2>
+      <p>
+        An owner key is a bearer secret: whoever holds it approves. From server 0.3.0 you can name
+        approvers instead, and a held payment is then answered with their wallet signatures. Add{' '}
+        <C>approvals</C> to the agent in <C>config.json</C>, and <C>publicUrl</C>, the address
+        approvers will open:
+      </p>
+      <Code title="config.json">{`{
+  "publicUrl": "https://approve.example.com",
+  "agents": [{
+    "policy": "policy.json",
+    "store": "accuard.db",
+    "rpcUrl": "https://rpc.mainnet.chain.robinhood.com",
+    "approvals": {
+      "threshold": 2,
+      "approvers": [
+        { "name": "Asha", "address": "0x…" },
+        { "name": "Bo", "address": "0x…" },
+        { "name": "Cy", "address": "0x…" }
+      ]
+    }
+  }],
+  "notify": [
+    { "type": "webhook", "url": "https://hooks.example.com/accuard", "secretEnv": "HOOK_SECRET" },
+    { "type": "telegram", "botTokenEnv": "TELEGRAM_BOT_TOKEN", "chatId": "-1001234567890" }
+  ]
+}`}</Code>
+      <ul>
+        <li>
+          <strong>The app.</strong> Approvers open <C>{'<publicUrl>/app'}</C> and sign in with their
+          wallet. Each held payment is a card: what the agent says beside what will happen, the
+          warnings, why it was held, and a countdown. The server serves the page itself.
+        </li>
+        <li>
+          <strong>An answer is a signature.</strong> Approve or reject signs EIP-712 typed data that
+          names one decision. Signing in only shows the queue, so a stolen session approves nothing.
+        </li>
+        <li>
+          <strong>m of n.</strong> <C>threshold</C> approvers must approve; one rejection rejects.
+          The agent’s own address can never be an approver.
+        </li>
+        <li>
+          <strong>The owner key stops approving</strong> for that agent, unless you set{' '}
+          <C>allowOwnerKey</C>.
+        </li>
+        <li>
+          <strong>Proof in the log.</strong> The signatures are written into the audit log, and{' '}
+          <C>verifyApprovalEvidence</C> from <C>@accuard/api</C> checks them without trusting the
+          server.
+        </li>
+        <li>
+          <strong>Notifications.</strong> A webhook (signed with HMAC-SHA256) or a Telegram chat
+          hears when a payment starts waiting and when it is answered. Secrets come from environment
+          variables, never the file.
+        </li>
+      </ul>
+      <Table>
+        <thead>
+          <tr>
+            <th>Endpoint</th>
+            <th>Needs</th>
+            <th>Does</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <C>GET /app</C>
+            </td>
+            <td>nothing</td>
+            <td>The approval app</td>
+          </tr>
+          <tr>
+            <td>
+              <C>POST /v1/approver/challenge</C>
+            </td>
+            <td>nothing</td>
+            <td>The sign-in message for an approver</td>
+          </tr>
+          <tr>
+            <td>
+              <C>POST /v1/approver/session</C>
+            </td>
+            <td>signature</td>
+            <td>Opens a session, for 12 hours</td>
+          </tr>
+          <tr>
+            <td>
+              <C>GET /v1/approver/pending</C>
+            </td>
+            <td>session</td>
+            <td>Held payments, votes and recent answers</td>
+          </tr>
+          <tr>
+            <td>
+              <C>POST /v1/approver/decisions/:agentId/:seq</C>
+            </td>
+            <td>signature</td>
+            <td>One approver’s signed answer</td>
+          </tr>
+        </tbody>
+      </Table>
+      <Note kind="warn" title="Limits">
+        <p>
+          Approvers must be plain accounts: a Safe or another contract wallet cannot sign in yet.
+          Approvals below the threshold are kept in memory and lost on restart. The app needs a
+          browser wallet; on a phone, open it in the wallet’s own browser.
+        </p>
+      </Note>
+
       <Note title="Claude Code, Codex and Cursor">
         <p>
           Give an AI coding tool the agent key through the MCP server, and keep the server on

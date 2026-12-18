@@ -145,7 +145,7 @@ Will happen:  Wallet LOSES 499 USDC (to 0xbad…)`}</Code>
       <Note title="Simulation is evidence, not proof">
         <p>
           A contract can behave differently on chain than on a fork, for example by checking the
-          block number. The planned on-chain guard is the backstop for that. See{' '}
+          block number. The on-chain guard is the backstop for that. See{' '}
           <DocLink slug="security">Security and limits</DocLink>.
         </p>
       </Note>

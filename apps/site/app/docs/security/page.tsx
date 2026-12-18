@@ -11,15 +11,23 @@ const roadmap: { phase: string; what: string; state: 'Built' | 'Planned' }[] = [
   { phase: '4', what: 'Decode-first injection scanner and benchmark', state: 'Built' },
   { phase: '5', what: 'Stock-token pack for Robinhood Chain', state: 'Built' },
   { phase: '6', what: 'SDK, guards and HTTP API', state: 'Built' },
-  { phase: '7', what: 'Human approval app', state: 'Planned' },
+  {
+    phase: '7',
+    what: 'Human approval: wallet-signed answers, approval app, notifications',
+    state: 'Built',
+  },
   { phase: '8', what: 'Privilege, memory and tool guards', state: 'Planned' },
   { phase: '9', what: 'Post-quantum signatures and a transparency log', state: 'Planned' },
   {
     phase: '10',
-    what: 'On-chain guard: Safe guard, ERC-7579 module, ERC-7710 enforcers',
-    state: 'Planned',
+    what: 'On-chain guard: Safe module and ERC-7710 enforcers (deployed, not audited)',
+    state: 'Built',
   },
-  { phase: '11', what: 'Threat network and honeypot agents', state: 'Planned' },
+  {
+    phase: '11',
+    what: 'Threat network: feed server, client and honeypot tooling (no public feed hosted)',
+    state: 'Built',
+  },
   { phase: '12', what: 'Owner dashboard', state: 'Planned' },
   { phase: '13', what: 'Red team, public benchmark, bounty agent, audit', state: 'Planned' },
 ];
@@ -56,7 +64,11 @@ export default function Page() {
           recipient, value and calldata that were checked, once.
         </li>
         <li>
-          <strong>The agent cannot approve itself.</strong> Approval needs the owner’s role.
+          <strong>The agent cannot approve itself.</strong> Approval needs the owner’s role or, with{' '}
+          <DocLink slug="http-api" hash="signed-approvals">
+            signed approvals
+          </DocLink>
+          , the wallet signatures of the approvers you named.
         </li>
       </ul>
 
@@ -68,8 +80,7 @@ export default function Page() {
           chain than on a fork. The on-chain guard (phase 10) is the backstop.
         </li>
         <li>
-          <strong>An approved transaction is not simulated again</strong> before it is sent. Phase 7
-          adds a re-check against the approval card.
+          <strong>An approved transaction is not simulated again</strong> before it is sent.
         </li>
         <li>
           <strong>No dollar-value limits yet.</strong> Limits are per token, in token units.
@@ -77,6 +88,15 @@ export default function Page() {
         <li>
           <strong>The log can be rebuilt</strong> by someone with write access to the database.
           Signed entries and on-chain anchoring are planned.
+        </li>
+        <li>
+          <strong>Signed approvals take plain accounts only.</strong> A Safe or another contract
+          wallet cannot be an approver yet, approvals below the threshold are lost if the server
+          restarts, and the approval app has not been tested against every wallet.
+        </li>
+        <li>
+          <strong>The on-chain guard is not audited,</strong> and no public threat feed is hosted
+          yet: the feed software exists, but firewalls share nothing until someone runs one.
         </li>
         <li>
           <strong>Provenance needs reporting.</strong> If the agent never passes what it reads to{' '}

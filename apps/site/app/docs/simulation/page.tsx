@@ -149,7 +149,7 @@ const accuard = await Accuard.create({
       <ul>
         <li>
           <strong>Simulation is evidence, not proof.</strong> A contract can check the block or gas
-          price and behave differently on chain. The planned on-chain guard is the backstop.
+          price and behave differently on chain. The on-chain guard is the backstop.
         </li>
         <li>
           <strong>Speed.</strong> The fork takes about 3 seconds to start. Its first look at an

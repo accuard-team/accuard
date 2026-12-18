@@ -372,17 +372,25 @@ export const approvalCard = {
 
 export const status = {
   /** The footer's version: what is live and what is not, next to the status pill. */
-  foot: 'Every transaction your agent wants to send is checked against your policy and traced to where its recipient came from, before anything is signed. The SDK, MCP server and API server are on npm; there is no hosted service or on-chain guard yet, so do not protect real funds with it.',
-  text: 'Pre-release. The SDK, MCP server and API server are on npm; there is no hosted service or on-chain guard yet, so do not protect real funds with it.',
+  foot: 'Every transaction your agent wants to send is checked against your policy and traced to where its recipient came from, before anything is signed. The SDK, MCP server and API server are on npm, and the on-chain guard is deployed on Robinhood Chain but not audited. There is no hosted service, so do not protect real funds with it.',
+  text: 'Pre-release. The SDK, MCP server and API server are on npm, and the on-chain guard is deployed on Robinhood Chain but not audited. There is no hosted service, so do not protect real funds with it.',
 };
 
 export const roadmap = [
   { phase: '1–4', title: 'Policy engine, provenance, simulation and scanner', done: true },
   { phase: '5', title: 'Stock-token safety pack for Robinhood Chain', done: true },
   { phase: '6', title: 'SDK and agent integration', done: true },
-  { phase: '7', title: 'Human approval', done: false },
-  { phase: '10', title: 'Smart-contract guard: Safe, ERC-7579 and ERC-7710', done: false },
-  { phase: '11', title: 'Threat network and honeypots', done: false },
+  { phase: '7', title: 'Human approval: wallet-signed answers and the approval app', done: true },
+  {
+    phase: '10',
+    title: 'On-chain guard: Safe module and ERC-7710 enforcers (deployed, not audited)',
+    done: true,
+  },
+  {
+    phase: '11',
+    title: 'Threat network: feed server, client and honeypot tooling (no public feed yet)',
+    done: true,
+  },
 ] as const;
 
 /**
