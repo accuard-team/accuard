@@ -20,7 +20,7 @@ from .client import AccuardError
 
 MIN_NODE = 24
 #: The server version this client was tested with. Never "latest": it handles a wallet.
-SERVER_VERSION = "0.2.1"
+SERVER_VERSION = "0.3.0"
 
 
 def default_dir(network: str) -> Path:
