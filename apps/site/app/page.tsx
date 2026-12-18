@@ -12,10 +12,11 @@ import { Status } from '@/components/Status';
 import { Proof } from '@/components/Proof';
 import { Quick } from '@/components/Quick';
 import { Tested } from '@/components/Tested';
+import '@/components/aurora.css';
 
 export default function Home() {
   return (
-    <>
+    <div className="landing">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded focus:bg-chalk focus:px-4 focus:py-2 focus:text-night"
@@ -38,6 +39,6 @@ export default function Home() {
         <Status />
       </main>
       <Closing />
-    </>
+    </div>
   );
 }

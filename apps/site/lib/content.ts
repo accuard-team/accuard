@@ -51,7 +51,9 @@ export const verdictLabel: Record<Verdict, string> = {
 };
 
 export const hero = {
-  title: 'A firewall between an AI agent and its wallet',
+  /** The banner's line, set large. The sentence under it says what it is a firewall for. */
+  title: 'Firewall for agents',
+  sub: 'Between an AI agent and its wallet.',
   lead: 'Every transaction your agent wants to send is checked against your policy and traced to where its recipient came from. The answer comes before anything is signed.',
   fact: 'On 4 May 2026 one line of Morse code drained 3 billion DRB from an agent’s wallet.',
 };

@@ -1,0 +1,434 @@
+/*
+ * The landing page in the banner's look: a black ground, diagonal bands of green light, the
+ * mark's mint as the one accent, and a wide face (Michroma) for the lines that speak.
+ *
+ * Everything is scoped to .landing, so the docs and the Python page keep their own grounds.
+ * The verdict colours (allow, hold, block) stay: they mean something; mint is the brand.
+ */
+
+.landing {
+  --mint: #00dea3;
+  --mint-2: #00b386;
+  --mint-ink: #04241b;
+  --ink-0: #030605;
+  --ink-1: #070d0b;
+  --ink-2: #0c1613;
+  --ink-3: #12201b;
+  --font-wide-stack: var(--font-wide), var(--font-sans);
+
+  position: relative;
+  background: var(--ink-0);
+}
+
+/* Both grounds become dark: night is the banner's black, paper a half step lighter. */
+.landing [data-ground='night'] {
+  --bg: var(--ink-0);
+  --surface: var(--ink-1);
+  --surface-2: var(--ink-2);
+  --fg: #e9f2ee;
+  --mute: #8a9c94;
+  --rule: #15231e;
+}
+.landing [data-ground='paper'] {
+  --bg: var(--ink-1);
+  --surface: var(--ink-2);
+  --surface-2: var(--ink-3);
+  --fg: #e9f2ee;
+  --mute: #8a9c94;
+  --rule: #1a2a24;
+  --allow-c: var(--color-allow);
+  --hold-c: var(--color-hold);
+  --block-c: var(--color-block);
+  color-scheme: dark;
+}
+
+/* Film grain over the whole page, fixed so it never repaints on scroll. */
+.landing::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ---------- Type: the wide face for what the page says out loud ---------- */
+
+.landing main h2 {
+  font-family: var(--font-wide-stack);
+  font-weight: 400;
+  font-size: clamp(1.5rem, 0.95rem + 1.9vw, 2.6rem);
+  line-height: 1.16;
+  letter-spacing: 0.005em;
+}
+.landing ::selection {
+  background: var(--mint);
+  color: var(--mint-ink);
+}
+
+/* ---------- Nav ---------- */
+
+.landing .nav {
+  background: rgb(3 6 5 / 0.72);
+  border-bottom-color: rgb(0 222 163 / 0.1);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  backdrop-filter: blur(14px) saturate(1.3);
+}
+.landing .nav[data-scrolled] {
+  background: rgb(3 6 5 / 0.86);
+}
+.landing .nav__logo {
+  font-family: var(--font-wide-stack);
+  font-weight: 400;
+  font-size: 0.95rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.landing .nav__links a[aria-current] {
+  color: var(--mint);
+}
+
+/* ---------- Buttons: mint is the one filled button ---------- */
+
+.landing .btn--primary {
+  background: var(--mint);
+  color: var(--mint-ink);
+  font-weight: 600;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35);
+}
+.landing .btn--primary:hover {
+  background: #2ff0bb;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.35),
+    0 14px 30px -16px rgb(0 222 163 / 0.55);
+}
+.landing .btn--quiet {
+  border-color: rgb(0 222 163 / 0.22);
+  background: rgb(0 222 163 / 0.03);
+}
+.landing .btn--quiet:hover {
+  border-color: rgb(0 222 163 / 0.6);
+  background: rgb(0 222 163 / 0.07);
+}
+
+/* ---------- Aurora: the banner's two diagonal bands ---------- */
+
+.aurora {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.aurora__band {
+  position: absolute;
+  left: -20%;
+  width: 140%;
+  height: 46%;
+  transform-origin: 50% 50%;
+  will-change: transform;
+  /* A soft band with no blur filter: the gradient is the blur. */
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgb(0 130 96 / 0.22) 24%,
+    rgb(0 168 124 / 0.82) 50%,
+    rgb(0 130 96 / 0.22) 76%,
+    transparent 100%
+  );
+}
+/* Top band: rises from the left edge towards the top right, fading out before the corner. */
+.aurora__band--a {
+  top: -4%;
+  height: 34%;
+  transform: rotate(-9deg);
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 45%, transparent 82%);
+  mask-image: linear-gradient(90deg, #000 0%, #000 45%, transparent 82%);
+  animation: aurora-a 22s ease-in-out infinite alternate;
+}
+/* Bottom band: comes in from the lower right. */
+.aurora__band--b {
+  top: 52%;
+  height: 30%;
+  transform: rotate(-14deg);
+  -webkit-mask-image: linear-gradient(90deg, transparent 38%, #000 72%, #000 100%);
+  mask-image: linear-gradient(90deg, transparent 38%, #000 72%, #000 100%);
+  opacity: 0.85;
+  animation: aurora-b 26s ease-in-out infinite alternate;
+}
+/* A faint third band so the middle is not flat black behind the mark. */
+.aurora__band--c {
+  top: 20%;
+  height: 60%;
+  opacity: 0.16;
+  transform: rotate(-11deg);
+  -webkit-mask-image: radial-gradient(closest-side, #000, transparent);
+  mask-image: radial-gradient(closest-side, #000, transparent);
+  animation: aurora-a 30s ease-in-out infinite alternate-reverse;
+}
+/* Fade the bands into the ground before the audit log. */
+.aurora::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 22%;
+  background: linear-gradient(to bottom, transparent, var(--ink-0));
+}
+@keyframes aurora-a {
+  to {
+    transform: rotate(-7deg) translate3d(3%, 4%, 0);
+  }
+}
+@keyframes aurora-b {
+  to {
+    transform: rotate(-16deg) translate3d(-4%, -3%, 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aurora__band {
+    animation: none;
+  }
+}
+
+/* ---------- Hero ---------- */
+
+.landing .hero--aurora {
+  height: auto;
+  min-height: 0;
+  padding-top: calc(var(--nav) + clamp(32px, 7vh, 80px));
+}
+.hero__grid {
+  display: grid;
+  gap: 48px var(--col);
+  align-items: center;
+}
+@media (min-width: 960px) {
+  .hero__grid {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    min-height: calc(100svh - var(--nav) - clamp(32px, 7vh, 80px) - 150px);
+  }
+}
+.hero__copy {
+  display: grid;
+  gap: 26px;
+  justify-items: start;
+}
+.hero__kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 14px 7px 12px;
+  border: 1px solid rgb(0 222 163 / 0.2);
+  border-radius: 2px;
+  background: rgb(0 222 163 / 0.05);
+  font-family: var(--font-wide-stack);
+  font-size: 0.6875rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--mint);
+}
+.hero__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--mint);
+  animation: hero-pulse 2.4s ease-in-out infinite;
+}
+@keyframes hero-pulse {
+  50% {
+    opacity: 0.25;
+    transform: scale(0.7);
+  }
+}
+.landing .hero h1 {
+  max-width: none;
+  display: grid;
+  gap: 18px;
+}
+.hero__title {
+  font-family: var(--font-wide-stack);
+  font-weight: 400;
+  font-size: clamp(2rem, 0.9rem + 4vw, 4.4rem);
+  line-height: 1.02;
+  letter-spacing: 0.02em;
+  color: var(--mint);
+  text-transform: uppercase;
+}
+.hero__title > span {
+  display: inline;
+}
+.hero__sub {
+  display: block;
+  font-family: var(--font-sans);
+  font-size: clamp(1.375rem, 1.05rem + 1.2vw, 2.125rem);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  color: #e9f2ee;
+}
+.landing .hero .lead {
+  max-width: 31em;
+}
+.landing .hero__fact {
+  max-width: 36em;
+  border-top-color: rgb(0 222 163 / 0.14);
+}
+
+/* The mark: large, slowly turning inside two rings. */
+.hero__mark {
+  position: relative;
+  justify-self: center;
+  width: min(100%, 440px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+}
+.hero__mark::before {
+  content: '';
+  position: absolute;
+  inset: 8%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(0 222 163 / 0.16), transparent 72%);
+}
+.hero__ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: rgb(0 222 163 / 0.18);
+  stroke-width: 0.5;
+  stroke-dasharray: 2 5;
+  animation: hero-turn 90s linear infinite;
+}
+.hero__ring circle + circle {
+  stroke-dasharray: none;
+  stroke: rgb(0 222 163 / 0.08);
+}
+.hero__logo {
+  position: relative;
+  width: 62%;
+  height: 62%;
+  fill: var(--mint);
+  animation: hero-float 9s ease-in-out infinite;
+}
+@keyframes hero-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes hero-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(4deg);
+  }
+}
+@media (max-width: 959.98px) {
+  .hero__mark {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero__ring,
+  .hero__logo,
+  .hero__dot {
+    animation: none;
+  }
+}
+
+/* The audit log rises into the first screen, framed by a mint hairline. */
+.landing .hero__frame {
+  flex: none;
+  min-height: 0;
+  margin-top: clamp(24px, 5vh, 56px);
+}
+.landing .hero .frame {
+  border-color: rgb(0 222 163 / 0.16);
+  box-shadow:
+    inset 0 1px 0 rgb(0 222 163 / 0.12),
+    0 -30px 90px -40px rgb(0 222 163 / 0.25);
+}
+.landing .hero__frame::after {
+  background: linear-gradient(to bottom, transparent, var(--ink-0));
+}
+
+/* ---------- Proof: the figures in the wide face ---------- */
+
+.landing main > section.proof {
+  border-block-color: rgb(0 222 163 / 0.12);
+  background:
+    radial-gradient(60% 140% at 0% 50%, rgb(0 222 163 / 0.06), transparent 70%),
+    var(--ink-0);
+}
+.landing .proof dd {
+  font-family: var(--font-wide-stack);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  font-size: clamp(1.9rem, 1.1rem + 2.3vw, 3.1rem);
+  color: var(--mint);
+}
+.landing .proof__unit {
+  color: rgb(0 222 163 / 0.45);
+}
+
+/* ---------- Sections: a band of light where a section begins ---------- */
+
+.landing main > section:not(.hero):not(.proof)::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(0 222 163 / 0.35) 30%,
+    rgb(0 222 163 / 0.08) 70%,
+    transparent
+  );
+  pointer-events: none;
+}
+.landing main > section[data-ground='paper'] {
+  background:
+    radial-gradient(70% 50% at 100% 0%, rgb(0 222 163 / 0.05), transparent 70%),
+    var(--bg);
+}
+
+/* ---------- Closing: the name, wide, in mint, on the banner's light ---------- */
+
+.landing .closing {
+  --fx-bg: #030605;
+  --fx-surface: #070d0b;
+  --fx-ink: #0b5a45;
+  --fx-muted: #0a2a21;
+  --fx-accent: #00dea3;
+}
+.landing .closing__word {
+  font-family: var(--font-wide-stack);
+  font-weight: 400;
+  font-size: clamp(2.5rem, 12.2vw, 12rem);
+  letter-spacing: 0.01em;
+  line-height: 0.9;
+  text-transform: uppercase;
+  color: var(--mint);
+}
+
+/* Selected and central states: mint on black, not white blocks. */
+.landing .pipe__node--main,
+.landing .rp__switch button[aria-checked='true'],
+.landing .lab__chips button[aria-pressed='true'],
+.landing .bento__go:hover {
+  background: var(--mint);
+  border-color: var(--mint);
+  color: var(--mint-ink);
+}
+.landing .pipe__node--main {
+  font-family: var(--font-wide-stack);
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 0.9375rem;
+}
