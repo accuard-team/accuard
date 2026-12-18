@@ -53,6 +53,22 @@ export const approveBody = z.strictObject({
   approved: z.boolean(),
 });
 
+const wallet = z
+  .string()
+  .trim()
+  .regex(/^0x[0-9a-fA-F]{40}$/, 'address must be 0x followed by 40 hex characters');
+
+export const challengeBody = z.strictObject({ address: wallet });
+
+export const holderVerifyBody = z.strictObject({
+  address: wallet,
+  // An account's signature is 65 bytes; a contract wallet's can be longer.
+  signature: z
+    .string()
+    .trim()
+    .regex(/^0x([0-9a-fA-F]{2}){65,2048}$/, 'signature must be hex'),
+});
+
 export function issues(error: z.ZodError): string[] {
   return error.issues.map((i) => (i.path.length ? `${i.path.join('.')}: ${i.message}` : i.message));
 }

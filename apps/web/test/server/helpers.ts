@@ -2,6 +2,7 @@ import { createApp } from '../../src/server/app.ts';
 import type { App } from '../../src/server/app.ts';
 import { makeHandlers } from '../../src/server/api.ts';
 import type { Handlers } from '../../src/server/api.ts';
+import type { ChainReader } from '../../src/server/holder.ts';
 
 export interface TestClock {
   now: number;
@@ -14,8 +15,12 @@ export function testClock(start = Date.now()): TestClock {
   return clock;
 }
 
-export function testApp(env: Record<string, string> = {}, clock: () => number = Date.now) {
-  const app: App = createApp({ NODE_ENV: 'test', ...env }, clock);
+export function testApp(
+  env: Record<string, string> = {},
+  clock: () => number = Date.now,
+  chain?: ChainReader,
+) {
+  const app: App = createApp({ NODE_ENV: 'test', ...env }, clock, chain);
   return { app, h: makeHandlers(app) };
 }
 

@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useId, useState } from 'react';
 import type { FormEvent } from 'react';
 import { isAddress, maxUint256, parseUnits } from 'viem';
@@ -13,6 +14,7 @@ import type {
   ApiError,
   DecisionDTO,
   PolicyResultDTO,
+  TemplatesDTO,
   UntrustedResultDTO,
   WorkspaceDTO,
 } from '../lib/types.ts';
@@ -167,10 +169,78 @@ function PolicyEditor({
         </button>
       </div>
       {error ? <ErrorBox error={error} /> : null}
+      <Templates
+        version={workspace.policy.version}
+        onLoad={(policyText) => {
+          setText(policyText);
+          setResult(null);
+        }}
+      />
       <p className={hintClass}>
         Validated by the engine’s own <code>parsePolicy</code>: unknown keys are errors and amounts
         are strings in the token’s smallest unit. Applying a new policy keeps the log; decisions
         waiting for approval under the old policy can then no longer be approved.
+      </p>
+    </div>
+  );
+}
+
+/**
+ * Policy templates. Everyone sees what they do. A holder's workspace gets each one written out
+ * for its own policy; loading one only fills the editor, and "Apply" is still the owner's press.
+ */
+function Templates({ version, onLoad }: { version: string; onLoad: (policyText: string) => void }) {
+  const [data, setData] = useState<TemplatesDTO | null>(null);
+  const [loaded, setLoaded] = useState('');
+
+  // The templates are built from the applied policy, so they are fetched again when it changes.
+  useEffect(() => {
+    void api<TemplatesDTO>('/api/templates').then((r) => {
+      if (r.ok) setData(r.data);
+    });
+  }, [version]);
+
+  if (!data || data.templates.length === 0) return null;
+  return (
+    <div className="grid gap-3">
+      <h3 className="sub">Templates</h3>
+      <ul className="grid gap-3">
+        {data.templates.map((t) => (
+          <li key={t.id} className="flex flex-wrap items-start justify-between gap-3">
+            <p className="text-sm">
+              <strong>{t.title}.</strong> <span className="mute">{t.what}</span>
+            </p>
+            {t.policyText === undefined ? null : (
+              <button
+                type="button"
+                className={buttonClass('secondary')}
+                onClick={() => {
+                  onLoad(t.policyText!);
+                  setLoaded(t.title);
+                }}
+              >
+                Load
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+      <p role="status" className={hintClass}>
+        {data.holder ? (
+          loaded ? (
+            `“${loaded}” is in the editor. Nothing changes until you press “Apply”.`
+          ) : (
+            'Each template keeps your agent, tokens and lists, and changes only the rules it names.'
+          )
+        ) : (
+          <>
+            Loading a template is for ACRD holders.{' '}
+            <Link href="/holders" className="ulink">
+              Connect a wallet
+            </Link>
+            .
+          </>
+        )}
       </p>
     </div>
   );

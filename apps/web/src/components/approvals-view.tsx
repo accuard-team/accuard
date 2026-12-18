@@ -11,6 +11,7 @@ import type {
   PendingDTO,
   ResolveDTO,
   Verdict as V,
+  LogExportDTO,
   VerifyDTO,
 } from '../lib/types.ts';
 import { ApprovalCard, ReasonList } from './decision-view.tsx';
@@ -278,6 +279,7 @@ export function ApprovalsView() {
   const [message, setMessage] = useState('');
   const [verify, setVerify] = useState<VerifyDTO | null>(null);
   const [verifying, setVerifying] = useState(false);
+  const [exportError, setExportError] = useState<ApiError | null>(null);
 
   const load = useCallback(async () => {
     const r = await api<ApprovalsDTO>('/api/approvals');
@@ -290,6 +292,23 @@ export function ApprovalsView() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  /** A holder's copy of the whole log, as a file. Anyone else is told who it is for. */
+  async function exportLog() {
+    setExportError(null);
+    const r = await api<LogExportDTO>('/api/log/export');
+    if (!r.ok) {
+      setExportError(r.error);
+      return;
+    }
+    const file = new Blob([JSON.stringify(r.data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(file);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `accuard-audit-log-${r.data.agentId}-${r.data.exportedAt.slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
 
   async function runVerify() {
     setVerifying(true);
@@ -401,8 +420,26 @@ export function ApprovalsView() {
                 >
                   Refresh
                 </button>
+                <button
+                  type="button"
+                  className={buttonClass('secondary')}
+                  onClick={() => void exportLog()}
+                >
+                  Export log
+                </button>
               </div>
             </div>
+            {exportError ? (
+              <div className="grid gap-2">
+                <ErrorBox error={exportError} />
+                <p className="hint">
+                  <Link href="/holders" className="ulink">
+                    Connect a wallet on the Holders page
+                  </Link>
+                  .
+                </p>
+              </div>
+            ) : null}
             <AuditLog log={data.log} />
           </div>
         </div>

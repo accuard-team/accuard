@@ -19,6 +19,16 @@ product is a change to that file only.
 | Approvals and audit log | `/approvals` | Decisions waiting for a human, with approve and reject (`engine.resolveApproval`); the audit log, newest first; "Verify hash chain" (`store.verifyLog()`).                                                                                                                                                                                                                                                                             |
 | Benchmark               | `/benchmark` | Runs `runBench()` on the server: detection, false positives, the must-catch samples, and a filterable table of all 100 samples.                                                                                                                                                                                                                                                                                                        |
 
+### Holder access
+
+`/holders` lets a visitor connect a wallet. They sign a one-time line of text (no transaction,
+no approval), the server checks the signature and reads the wallet's ACRD balance from Robinhood
+Chain, and a wallet with at least `ACCUARD_WEB_HOLDER_MIN` tokens makes the workspace a holder's:
+four times the request room (240 a minute against 60), ten times the actions (20,000 against
+2,000), the audit log export and the policy templates. **Being a holder never changes a
+verdict.** The balance is read again every ten minutes; a wallet that drops below the minimum
+goes back to the free limits. Holder access lives with the workspace, in memory.
+
 Every page has "Reset workspace", which throws away your policy, inputs, decisions and log.
 
 ## Running it
@@ -47,6 +57,9 @@ Node 24 or newer. Nothing else is needed unless you turn simulation on. The scri
 | `ACCUARD_WEB_TRUST_PROXY`          | unset                                     | `1` when the app runs behind a reverse proxy you control: the last `X-Forwarded-For` entry becomes the client address for rate limits. Never set it without a proxy.      |
 | `ACCUARD_WEB_COOKIE_SECURE`        | on in production                          | `0` forces a plain cookie (only for production builds served over plain HTTP on a private network); `1` forces `Secure` in development.                                   |
 | `ACCUARD_WEB_SITE_URL`             | `http://127.0.0.1:4317/`                  | Where the "Website" link in the header goes: the marketing site's home page. Must be `http` or `https`.                                                                   |
+| `ACCUARD_WEB_TOKEN_ADDRESS`        | the ACRD contract                         | The token whose holders get holder access.                                                                                                                                |
+| `ACCUARD_WEB_TOKEN_RPC`            | `https://rpc.mainnet.chain.robinhood.com` | Where the token's balances and contract-wallet signatures are read (Robinhood Chain, chain 4663). Must be `https` in production.                                          |
+| `ACCUARD_WEB_HOLDER_MIN`           | `10000`                                   | The least a wallet must hold for holder access, in whole tokens.                                                                                                          |
 | `PORT`                             | `3000`                                    | Port for `next start` / `next dev`.                                                                                                                                       |
 
 ## How it is built
@@ -67,18 +80,24 @@ Node 24 or newer. Nothing else is needed unless you turn simulation on. The scri
 
 All JSON, same origin only. `POST` bodies must be `application/json`.
 
-| Route                       | Does                                                                    |
-| --------------------------- | ----------------------------------------------------------------------- |
-| `GET /api/workspace`        | Your workspace: policy text and summary, simulation status. Creates it. |
-| `POST /api/workspace/reset` | Start again with the default policy.                                    |
-| `POST /api/scan`            | `{ text, source?, useSession? }` → scan result.                         |
-| `POST /api/policy`          | `{ policyText, apply? }` → valid or the engine's errors (422).          |
-| `POST /api/untrusted`       | `{ text, source }` → scan, then `recordUntrustedInput`.                 |
-| `POST /api/check`           | `{ to, value, data, reason?, token?, amount?, simulate? }` → decision.  |
-| `GET /api/approvals`        | Pending approvals and the last 200 log entries.                         |
-| `POST /api/approvals`       | `{ seq, approved }` → `resolveApproval`.                                |
-| `POST /api/log/verify`      | `store.verifyLog()`.                                                    |
-| `GET /api/bench`            | `runBench()`, computed once per process.                                |
+| Route                        | Does                                                                    |
+| ---------------------------- | ----------------------------------------------------------------------- |
+| `GET /api/workspace`         | Your workspace: policy text and summary, simulation status. Creates it. |
+| `POST /api/workspace/reset`  | Start again with the default policy.                                    |
+| `POST /api/scan`             | `{ text, source?, useSession? }` → scan result.                         |
+| `POST /api/policy`           | `{ policyText, apply? }` → valid or the engine's errors (422).          |
+| `POST /api/untrusted`        | `{ text, source }` → scan, then `recordUntrustedInput`.                 |
+| `POST /api/check`            | `{ to, value, data, reason?, token?, amount?, simulate? }` → decision.  |
+| `GET /api/approvals`         | Pending approvals and the last 200 log entries.                         |
+| `POST /api/approvals`        | `{ seq, approved }` → `resolveApproval`.                                |
+| `POST /api/log/verify`       | `store.verifyLog()`.                                                    |
+| `GET /api/bench`             | `runBench()`, computed once per process.                                |
+| `GET /api/holder`            | The token, the limits, and this workspace's holder if it proved one.    |
+| `POST /api/holder/challenge` | `{ address }` → a one-time message for the wallet to sign.              |
+| `POST /api/holder`           | `{ address, signature }` → holder, or why not (403 below the minimum).  |
+| `POST /api/holder/leave`     | Forget the wallet.                                                      |
+| `GET /api/log/export`        | Holders: the whole audit log, oldest first, with `verifyLog()`.         |
+| `GET /api/templates`         | Policy templates; a holder gets each written for its own policy.        |
 
 The transaction is always sent from the policy's `agentAddress` on its first chain ID.
 

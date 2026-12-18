@@ -172,3 +172,51 @@ export interface BenchDTO {
   durationMs: number;
   results: BenchRowDTO[];
 }
+
+/** Holder access: the token, what a holder gets, and this workspace's wallet if it proved one. */
+export interface HolderDTO {
+  token: {
+    symbol: string;
+    address: string;
+    chainId: number;
+    chainName: string;
+    /** The least a wallet must hold, in words: "10,000 ACRD". */
+    min: string;
+  };
+  holder: {
+    address: string;
+    /** In words: "12,500 ACRD". */
+    balance: string;
+    since: number;
+    checkedAt: number;
+  } | null;
+  limits: {
+    free: { perMinute: number; burst: number; actions: number };
+    holder: { perMinute: number; burst: number; actions: number };
+  };
+}
+
+export interface ChallengeDTO {
+  message: string;
+  expires: number;
+}
+
+export interface PolicyTemplateDTO {
+  id: string;
+  title: string;
+  what: string;
+  /** Only sent to a holder's workspace. */
+  policyText?: string;
+}
+
+export interface TemplatesDTO {
+  holder: boolean;
+  templates: PolicyTemplateDTO[];
+}
+
+export interface LogExportDTO {
+  agentId: string;
+  exportedAt: string;
+  chain: VerifyDTO;
+  entries: LogEntryDTO[];
+}

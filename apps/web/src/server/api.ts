@@ -5,14 +5,20 @@ import { ApprovalError, PolicyError } from '@accuard/policy';
 import type { Decision } from '@accuard/policy';
 import { scan } from '@accuard/scanner';
 import { Firewall } from '@accuard/simulator';
+import { getAddress } from 'viem';
+import type { Hex } from 'viem';
 import type { z } from 'zod';
 import { LIMITS } from '../lib/limits.ts';
 import type {
   ApprovalsDTO,
+  ChallengeDTO,
+  HolderDTO,
+  LogExportDTO,
   PendingDTO,
   PolicyResultDTO,
   ReasonDTO,
   ResolveDTO,
+  TemplatesDTO,
   UntrustedResultDTO,
   VerifyDTO,
   WorkspaceDTO,
@@ -29,10 +35,21 @@ import {
   readJson,
   sessionCookie,
 } from './http.ts';
+import { HolderError } from './holder.ts';
 import type { TakeResult } from './rateLimit.ts';
-import { approveBody, checkBody, issues, policyBody, scanBody, untrustedBody } from './schemas.ts';
+import {
+  approveBody,
+  challengeBody,
+  checkBody,
+  holderVerifyBody,
+  issues,
+  policyBody,
+  scanBody,
+  untrustedBody,
+} from './schemas.ts';
 import { benchToDto, cardToDto, decisionToDto, logEntryToDto, scanToDto } from './serialize.ts';
 import { SimulationBusy, SimulationUnavailable } from './simulation.ts';
+import { templateList, templatesFor } from './templates.ts';
 import type { Workspace } from './workspace.ts';
 import { isSessionId, loadPolicyText } from './workspace.ts';
 
@@ -40,6 +57,8 @@ const APPROVER = 'workspace-owner';
 /** The engine's default: a needs_approval decision can be approved for 10 minutes. */
 const APPROVAL_WINDOW_MS = 10 * 60 * 1000;
 const LOG_LIMIT = 200;
+/** An export carries the whole log, up to this many entries. */
+const EXPORT_LIMIT = 50_000;
 
 type Handler = (request: Request) => Promise<Response>;
 
@@ -66,7 +85,13 @@ function parse<S extends z.ZodType>(schema: S, raw: unknown): z.infer<S> {
 }
 
 export function makeHandlers(app: App) {
-  const { registry, limits, config } = app;
+  const { registry, limits, config, holders } = app;
+
+  /** A holder's workspace has its own, larger bucket and a higher cap on actions. */
+  const bucketFor = (ws: Workspace) =>
+    holders.current(ws.access) ? limits.perHolder : limits.perSession;
+  const maxOpsFor = (ws: Workspace) =>
+    holders.current(ws.access) ? config.maxOpsPerHolder : config.maxOpsPerWorkspace;
 
   /** Shared wrapper: same-origin check, rate limits, error handling that never leaks internals. */
   function endpoint(
@@ -127,12 +152,13 @@ export function makeHandlers(app: App) {
   ): Handler {
     return endpoint(cost, async (request) => {
       const { ws, cookie } = workspaceFor(request);
-      limited(limits.perSession.take(ws.id, cost), 'this workspace');
+      limited(bucketFor(ws).take(ws.id, cost), 'this workspace');
       if (countsAsOp) {
-        if (ws.ops >= config.maxOpsPerWorkspace) {
+        const maxOps = maxOpsFor(ws);
+        if (ws.ops >= maxOps) {
           throw new HttpError(
             409,
-            `This workspace has reached its limit of ${config.maxOpsPerWorkspace} actions. Reset it to continue.`,
+            `This workspace has reached its limit of ${maxOps} actions. Reset it to continue.`,
           );
         }
         ws.ops++;
@@ -162,7 +188,7 @@ export function makeHandlers(app: App) {
       simulation: app.simulation.status(),
       idleMinutes: Math.round(config.idleMs / 60_000),
       ops: ws.ops,
-      maxOps: config.maxOpsPerWorkspace,
+      maxOps: maxOpsFor(ws),
     };
   }
 
@@ -225,7 +251,7 @@ export function makeHandlers(app: App) {
     const input = parse(checkBody, await readJson(request, LIMITS.bodyBytes));
     if (input.simulate) {
       // Simulating costs far more than judging calldata, so it draws more from the buckets.
-      limited(limits.perSession.take(ws.id, 4), 'this workspace');
+      limited(bucketFor(ws).take(ws.id, 4), 'this workspace');
       limited(limits.global.take('all', 4), 'server');
     }
     const policy = ws.engine.policy;
@@ -321,6 +347,126 @@ export function makeHandlers(app: App) {
     return { body };
   });
 
+  /* ---------- Holder access ---------- */
+
+  function holderDto(ws: Workspace): HolderDTO {
+    const { token } = holders;
+    const holder = holders.current(ws.access);
+    return {
+      token: {
+        symbol: token.symbol,
+        address: token.address,
+        chainId: token.chainId,
+        chainName: token.chainName,
+        min: holders.amount(token.minBalance),
+      },
+      holder: holder
+        ? {
+            address: holder.address,
+            balance: holders.amount(holder.balance),
+            since: holder.since,
+            checkedAt: holder.checkedAt,
+          }
+        : null,
+      // Kept beside the buckets in app.ts: 1 and 4 tokens a second.
+      limits: {
+        free: { perMinute: 60, burst: 60, actions: config.maxOpsPerWorkspace },
+        holder: { perMinute: 240, burst: 240, actions: config.maxOpsPerHolder },
+      },
+    };
+  }
+
+  /** The name the visitor sees in the address bar, for the message their wallet shows. */
+  function hostOf(request: Request): string {
+    const forwarded =
+      app.env['ACCUARD_WEB_TRUST_PROXY'] === '1' ? request.headers.get('x-forwarded-host') : null;
+    const host = forwarded ?? request.headers.get('host') ?? '';
+    return /^[a-zA-Z0-9.:-]{1,255}$/.test(host) ? host : 'This app';
+  }
+
+  const holderStatus = withWorkspace(1, ({ ws }) => ({ body: holderDto(ws) }), false);
+
+  const holderChallenge = withWorkspace(
+    1,
+    async ({ request, ws }) => {
+      const input = parse(challengeBody, await readJson(request, LIMITS.bodyBytes));
+      const challenge = holders.challenge(ws.access, getAddress(input.address), hostOf(request));
+      const body: ChallengeDTO = { message: challenge.message, expires: challenge.expires };
+      return { body };
+    },
+    false,
+  );
+
+  // Reads the chain twice, so it draws more from the buckets than a page load does.
+  const holderVerify = withWorkspace(
+    5,
+    async ({ request, ws }) => {
+      const input = parse(holderVerifyBody, await readJson(request, LIMITS.bodyBytes));
+      try {
+        await holders.verify(ws.access, getAddress(input.address), input.signature as Hex);
+      } catch (error) {
+        if (error instanceof HolderError) {
+          const status = error.code === 'CHAIN' ? 503 : error.code === 'TOO_LITTLE' ? 403 : 400;
+          throw new HttpError(status, error.message, [error.code]);
+        }
+        throw error;
+      }
+      return { body: holderDto(ws) };
+    },
+    false,
+  );
+
+  const holderLeave = withWorkspace(
+    1,
+    ({ ws }) => {
+      holders.leave(ws.access);
+      return { body: holderDto(ws) };
+    },
+    false,
+  );
+
+  function requireHolder(ws: Workspace, what: string): void {
+    if (!holders.current(ws.access)) {
+      throw new HttpError(
+        403,
+        `${what} is for ${holders.token.symbol} holders. Connect a wallet that holds ${holders.amount(holders.token.minBalance)} or more.`,
+        ['HOLDERS_ONLY'],
+      );
+    }
+  }
+
+  /** The whole audit log with the result of checking its hash chain, for a holder to keep. */
+  const exportLog = withWorkspace(
+    5,
+    ({ ws }) => {
+      requireHolder(ws, 'Exporting the audit log');
+      const agentId = ws.engine.policy.agentId;
+      const body: LogExportDTO = {
+        agentId,
+        exportedAt: new Date().toISOString(),
+        chain: ws.store.verifyLog(),
+        // Newest first from the store; an export reads better oldest first.
+        entries: ws.store.listLog(agentId, EXPORT_LIMIT).map(logEntryToDto).reverse(),
+      };
+      return { body };
+    },
+    false,
+  );
+
+  /** Policy templates. Everyone sees what they are; a holder gets them written for their policy. */
+  const templates = withWorkspace(
+    1,
+    ({ ws }) => {
+      const holder = holders.current(ws.access) !== null;
+      const body: TemplatesDTO = {
+        holder,
+        templates: holder ? templatesFor(ws.policyText) : templateList(),
+      };
+      return { body };
+    },
+    false,
+  );
+
   const bench = endpoint(5, async () => {
     // The benchmark is deterministic, so one run per process is enough.
     if (!app.benchCache) {
@@ -342,6 +488,12 @@ export function makeHandlers(app: App) {
     resolve,
     verifyLog,
     bench,
+    holderStatus,
+    holderChallenge,
+    holderVerify,
+    holderLeave,
+    exportLog,
+    templates,
   };
 }
 

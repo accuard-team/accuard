@@ -3,6 +3,8 @@ import { randomBytes } from 'node:crypto';
 import { PolicyEngine, SqliteStore, parsePolicy } from '@accuard/policy';
 import type { ApprovalCard, LoadedPolicy } from '@accuard/policy';
 import { ScanSession } from '@accuard/scanner';
+import { emptySlot } from './holder.ts';
+import type { HolderSlot } from './holder.ts';
 
 /**
  * One browser's private, temporary workspace: its own engine, in-memory database, policy and
@@ -21,6 +23,8 @@ export interface Workspace {
   cards: Map<number, ApprovalCard>;
   /** Engine operations so far; a workspace that reaches the cap must be reset. */
   ops: number;
+  /** Holder access: the wallet this browser proved it controls, if any. Survives a reset. */
+  access: HolderSlot;
 }
 
 export interface RegistryOptions {
@@ -94,6 +98,8 @@ export class WorkspaceRegistry {
     const old = this.#workspaces.get(id);
     if (old) old.store.close();
     const ws = this.#fresh(id, this.#options.clock());
+    // Resetting throws away the engine's data, not who the visitor is.
+    if (old) ws.access = old.access;
     this.#workspaces.delete(id);
     this.#workspaces.set(id, ws);
     return ws;
@@ -146,6 +152,7 @@ export class WorkspaceRegistry {
       scanSession: new ScanSession(),
       cards: new Map(),
       ops: 0,
+      access: emptySlot(),
     };
   }
 }
