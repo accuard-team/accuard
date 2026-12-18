@@ -479,7 +479,6 @@ export function End() {
   return (
     <footer className="n-end">
       <section className="n-cta" aria-labelledby="cta-title">
-        <div className="n-cta__glow" aria-hidden="true" />
         <div className="n-wrap">
           <h2 id="cta-title">
             <Words text={'Test it on\nyour agent.'} />
