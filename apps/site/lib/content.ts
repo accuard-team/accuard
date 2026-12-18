@@ -49,43 +49,49 @@ export const token = {
 } as const;
 
 /**
- * What the token is for (app/token/page.tsx). None of it is built yet, so every entry says
- * "Planned" and the page says "will", never "is live". When one ships, change it here.
+ * What the token is for (app/token/page.tsx). An entry says "Upcoming" until there is something
+ * to show. "Built" means the code exists and nothing is hosted for holders yet; "Partly live"
+ * means a holder can use part of it today. `live` says which part. When one ships, change it here.
  */
 export const tokenUtilities = [
   {
     title: 'Real-time threat network',
     text: 'New attack patterns, malicious addresses and injection signatures are shared across a network of protected agents. Holders’ agents will get each update in real time. The public feed will get it after a delay.',
     where: 'Hosted threat feed',
-    status: 'Planned',
+    status: 'Built',
+    live: 'The network and the firewall rule that reads it are built. No feed is hosted yet.',
     phase: 'Roadmap phase 11',
   },
   {
     title: 'Early access to protection packs',
     text: 'New packs, such as stock-token rules, tool and memory guards, post-quantum signatures, and new chains and tokens, will come first as a hosted beta for holders. The open-source code follows in a later public release.',
     where: 'Hosted API',
-    status: 'Planned',
+    status: 'Upcoming',
+    live: '',
     phase: '',
   },
   {
     title: 'Premium owner dashboard',
-    text: 'The free dashboard will cover one agent and a basic audit log. Holders will get the full one: many agents in one view, mobile and Telegram alerts for “Needs approval” and “Block”, long audit-log history with export, and policy templates ready to apply.',
+    text: 'The free dashboard will cover one agent and a basic audit log. Holders will get the full one: many agents in one view, mobile and Telegram alerts for “Needs approval” and “Block”, long audit-log history with export, and policy templates ready to apply. The export and the templates are live for holders today.',
     where: 'Hosted dashboard',
-    status: 'Planned',
+    status: 'Partly live',
+    live: 'Live in the app: the audit-log export and the policy templates.',
     phase: 'Roadmap phase 12',
   },
   {
     title: 'Hosted API and AI classifier credits',
     text: 'The hosted HTTP API and the AI second-opinion scanner cost money to run. Usage will be paid in $ACRD, and holders will pay a discounted rate.',
     where: 'Hosted API',
-    status: 'Planned',
+    status: 'Upcoming',
+    live: '',
     phase: '',
   },
   {
     title: 'Verified agent registry',
     text: 'An agent’s owner will stake $ACRD to list the agent in a public registry with a “Protected by Accuard” badge. Anyone can then check which agents run behind the firewall before trusting them.',
     where: 'Public registry',
-    status: 'Planned',
+    status: 'Upcoming',
+    live: '',
     phase: '',
   },
 ] as const;
@@ -122,7 +128,7 @@ export const tokenPrinciples = [
   },
   {
     title: 'Only what is built is called live',
-    text: 'One thing on this page is live: holder access in the app. Each of the five utilities stays marked “Planned” until it ships.',
+    text: 'Holder access in the app is live, and with it two parts of the owner dashboard: the audit-log export and the policy templates. The threat network is built, with no feed hosted yet. Nothing else is called live until it ships.',
   },
 ] as const;
 

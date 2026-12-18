@@ -1,7 +1,7 @@
 /*
  * The token page. It is built from the landing page's parts (the night ground, its section
  * heads, the pill, the contract-address pill) and adds only its own lists. Nothing is coloured:
- * colour means a verdict, and "Planned" is not one.
+ * colour means a verdict, and "Upcoming" is not one.
  */
 
 .tk {
@@ -120,6 +120,13 @@
 .tk-item__phase {
   font-size: 13px;
   color: var(--n-dim);
+}
+/* What a holder can already use of a utility that is only partly live. */
+.tk-item__live {
+  flex-basis: 100%;
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--n-accent);
 }
 @media (min-width: 900px) {
   .tk-item {

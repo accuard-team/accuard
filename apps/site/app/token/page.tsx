@@ -18,12 +18,12 @@ import './token.css';
 
 /*
  * The token page: what $ACRD is for. Every fact is in lib/content.ts (token, tokenUtilities,
- * tokenPrinciples, tokenNever). Nothing here is built yet, and the page says so in its first
- * lines and on every entry.
+ * tokenLive, tokenPrinciples, tokenNever). Each entry carries its own status ("Upcoming", "Built"
+ * or "Partly live") and, when something exists, a line saying what exists today.
  */
 
 const title = `$${token.symbol}: what the ${brand.name} token is for`;
-const description = `$${token.symbol} is the ${brand.name} token on ${token.chain}. Five utilities are planned for holders, all in services ${brand.name} runs. The firewall itself stays free and open source.`;
+const description = `$${token.symbol} is the ${brand.name} token on ${token.chain}. Holder access is live in the app. Five utilities for holders follow, all in services ${brand.name} runs. The firewall itself stays free and open source.`;
 
 export const metadata: Metadata = {
   title,
@@ -63,9 +63,9 @@ export default function Page() {
               </Reveal>
               <Reveal delay={0.16}>
                 <p className="n-sub">
-                  ${token.symbol} is the {brand.name} token. Five utilities are planned for holders,
-                  all in services {brand.name} runs. They are marked “Planned” until they ship. The
-                  first step is live: holder access in the app.
+                  ${token.symbol} is the {brand.name} token. Holder access is live in the app today.
+                  Five utilities for holders follow, all in services {brand.name} runs, and each one
+                  says how far it has come.
                 </p>
               </Reveal>
               <Reveal delay={0.24} className="tk-hero__ca">
@@ -104,7 +104,10 @@ export default function Page() {
             <div className="n-wrap">
               <header className="n-head n-head--left">
                 <h2 id="tk-use-title">Five utilities for holders</h2>
-                <p className="n-sub">All planned. More will be added over time.</p>
+                <p className="n-sub">
+                  One is partly live, one is built and three are upcoming. More will be added over
+                  time.
+                </p>
               </header>
               <ol className="tk-list">
                 {tokenUtilities.map((u, i) => (
@@ -124,8 +127,13 @@ export default function Page() {
                       <div>
                         <dt>Status</dt>
                         <dd>
-                          <span className="tk-tag">{u.status}</span>
+                          <span
+                            className={u.status === 'Upcoming' ? 'tk-tag' : 'tk-tag tk-tag--live'}
+                          >
+                            {u.status}
+                          </span>
                           {u.phase && <span className="tk-item__phase">{u.phase}</span>}
+                          {u.live && <span className="tk-item__live">{u.live}</span>}
                         </dd>
                       </div>
                     </dl>
