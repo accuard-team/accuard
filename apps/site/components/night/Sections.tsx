@@ -529,6 +529,7 @@ export function End() {
               <br />
               and its wallet.
             </p>
+            <Pill>Fully operational</Pill>
             <div className="n-foot__social">
               <a href={links.org} rel="noopener" className="n-foot__gh" aria-label={`${brand.name} on GitHub`}>
                 <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
