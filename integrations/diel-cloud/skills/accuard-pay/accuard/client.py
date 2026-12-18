@@ -349,7 +349,16 @@ class Accuard:
         return self.send(self.transfer_intent(to=to, amount=amount, token=token, reason=reason))
 
     def pending(self, limit: int = 200) -> List[Dict[str, Any]]:
-        """Decisions still waiting for the owner, newest first, read from the audit log."""
+        """Payments still waiting for the owner, newest first. Checks are never listed.
+
+        Each entry has ``seq``, ``ts``, ``intent``, ``reasons`` and, from server 0.2.1 on,
+        ``card``, ``expiresAt`` and ``expired``.
+        """
+        try:
+            return list(self._call("GET", "/v1/pending").get("entries") or [])
+        except AccuardApiError as error:
+            if error.status != 404:  # an older server: read the log instead
+                raise
         entries = self.logs(limit)
         resolved = set()
         for entry in entries:
@@ -361,9 +370,11 @@ class Accuard:
             body = entry.get("body")
             if (entry.get("kind") == "decision" and isinstance(body, dict)
                     and body.get("verdict") == "needs_approval"
-                    and body.get("mode") == "enforce"
+                    and body.get("mode") == "enforce" and body.get("purpose") != "check"
                     and entry.get("seq") not in resolved):
-                waiting.append(entry)
+                waiting.append({"seq": entry.get("seq"), "ts": entry.get("ts"),
+                                "intent": body.get("intent") or {},
+                                "reasons": body.get("reasons") or []})
         return waiting
 
     def sent_tx(self, seq: int, limit: int = 500) -> Optional[str]:
@@ -380,7 +391,7 @@ class Accuard:
         for entry in self.logs(limit):
             body = entry.get("body")
             if entry.get("kind") == "decision" and entry.get("seq") == seq and isinstance(body, dict):
-                return body.get("verdict")
+                return "check" if body.get("purpose") == "check" else body.get("verdict")
         return None
 
     def approval_status(self, seq: int, limit: int = 500) -> Optional[str]:
@@ -410,6 +421,9 @@ class Accuard:
         if verdict is None:
             raise AccuardError(f"There is no decision {seq}. Use the number `send` printed; "
                                "`accuard pending` lists what is waiting.")
+        if verdict == "check":
+            raise AccuardError(f"Decision {seq} was only a check: nothing will be sent. "
+                               "Use `send` to pay.")
         if verdict != "needs_approval":
             raise AccuardError(f"Decision {seq} was {verdict.replace('_', ' ')}, not held for "
                                "the owner, so there is nothing to wait for.")

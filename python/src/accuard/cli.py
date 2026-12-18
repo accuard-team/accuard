@@ -235,6 +235,15 @@ def _where(args: argparse.Namespace) -> str:
     return " --network mainnet" if args.network == "mainnet" else ""
 
 
+def _balance_lines(raw: Dict[str, Any]) -> List[str]:
+    if not str(raw.get("balance", "")).isdigit():
+        return []
+    native = raw.get("native") or {}
+    amount = intents.format_units(int(raw["balance"]), int(native.get("decimals", 18)))
+    empty = "  (send some before the agent can pay)" if int(raw["balance"]) == 0 else ""
+    return [f"balance  {amount} {native.get('symbol', 'ETH')}{empty}"]
+
+
 def cmd_status(args: argparse.Namespace) -> int:
     acc = _either_client(args)
     acc.health()
@@ -244,8 +253,7 @@ def cmd_status(args: argparse.Namespace) -> int:
         f"agent    {wallet.agent_id}",
         f"wallet   {intents.checksum_address(wallet.address)}",
         f"chain    {wallet.chain_id}",
-    ] + ([f"balance  {intents.format_units(int(wallet.raw['balance']), 18)} ETH"]
-         if str(wallet.raw.get("balance", "")).isdigit() else []))
+    ] + _balance_lines(wallet.raw))
     return EXIT_OK
 
 
@@ -324,25 +332,27 @@ def cmd_wait(args: argparse.Namespace) -> int:
     return _send_exit(result)
 
 
+def _ago(seconds: int) -> str:
+    return f"{seconds}s ago" if seconds < 120 else f"{seconds // 60} min ago"
+
+
 def cmd_pending(args: argparse.Namespace) -> int:
     waiting = _either_client(args).pending()
     lines = []
     now = time.time() * 1000
     for entry in waiting:
-        body = entry.get("body") or {}
-        intent = body.get("intent") or {}
+        intent = entry.get("intent") or {}
         age = max(0, int((now - (entry.get("ts") or now)) / 1000))
-        value = intent.get("value")
-        what = (f"{intents.format_units(int(value), 18)} ETH"
-                if str(value or "").isdigit() and int(value) and intent.get("data") in (None, "0x")
-                else "a contract call" if intent.get("data") not in (None, "0x")
-                else "0 ETH")
-        kind = "check " if body.get("checkOnly") else ""
-        lines.append(f"{kind}decision {entry.get('seq')}  ({age}s ago)  to {intent.get('to')}  "
-                     f"{what}")
+        value, data = intent.get("value"), intent.get("data")
+        expected = (entry.get("card") or {}).get("expected") or []
+        what = ("; ".join(expected) if expected
+                else f"to {intent.get('to')}: a contract call" if data not in (None, "0x")
+                else f"send {intents.format_units(int(value or 0), 18)} ETH to {intent.get('to')}")
+        late = "  EXPIRED: approving it no longer works" if entry.get("expired") else ""
+        lines.append(f"decision {entry.get('seq')}  ({_ago(age)})  {what}{late}")
         if intent.get("reason"):
             lines.append(f"  Agent says: {intent['reason']}")
-        lines += [f"  - {r.get('message')}  [{r.get('code')}]" for r in body.get("reasons") or []]
+        lines += [f"  - {r.get('message')}  [{r.get('code')}]" for r in entry.get("reasons") or []]
     _emit(args, waiting, lines or ["Nothing is waiting for approval."])
     return EXIT_OK
 
