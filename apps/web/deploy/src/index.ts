@@ -1,0 +1,158 @@
+import { Container } from '@cloudflare/containers';
+
+/** The app's state endpoints (see apps/web/README.md). Never served to the outside. */
+const INTERNAL = /^\/api\/internal(\/|$)/;
+const STATE_URL = 'http://app/api/internal/state';
+/** Requests that change what must outlive a restart: after one, the state is saved again. */
+const KEPT = /^\/api\/registry(\/|$)/;
+const EMPTY_STATE = JSON.stringify({ version: 1, registry: [] });
+/** How long a stopped container is given before it is started again. */
+const RESTART_WAIT_MS = 5000;
+
+const hex = (bytes: Uint8Array) => [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('');
+
+/**
+ * The Accuard web app (apps/web), running in one container: the Next.js server and anvil.
+ * Workspaces live in that server's memory, so every request goes to the same instance.
+ *
+ * The container forgets everything when it sleeps. What must not be forgotten (the agent
+ * registry) is kept here, in this object's storage: the app hands over its state after every
+ * change, and gets it back when it starts.
+ */
+export class AccuardApp extends Container {
+  defaultPort = 8080;
+  // Sleep after 20 idle minutes. A sleeping app starts again on the next request; workspaces
+  // reset when it does, which the app already treats as normal (they expire after 30 minutes).
+  sleepAfter = '20m';
+  envVars: Record<string, string> = {
+    // The Worker in front sets X-Forwarded-Host and X-Forwarded-For itself (below).
+    ACCUARD_WEB_TRUST_PROXY: '1',
+    ACCUARD_WEB_SITE_URL: 'https://accuard.sh/',
+  };
+
+  #token = '';
+  /** Whether the running container has been given the kept state. */
+  #loaded = false;
+  /** Saves run one after another, so the last one stored is the newest. */
+  #saving: Promise<void> = Promise.resolve();
+
+  constructor(ctx: DurableObjectState, env: unknown) {
+    super(ctx as never, env as never);
+    // The state endpoints answer only to this secret. It is made here, kept in this object's
+    // storage and given to the container when it starts; nothing else ever sees it.
+    void ctx.blockConcurrencyWhile(async () => {
+      let token = await ctx.storage.get<string>('internal-token');
+      if (!token) {
+        token = hex(crypto.getRandomValues(new Uint8Array(32)));
+        await ctx.storage.put('internal-token', token);
+      }
+      this.#token = token;
+      this.envVars = { ...this.envVars, ACCUARD_WEB_INTERNAL_TOKEN: token };
+    });
+  }
+
+  // A container that has just started, or stopped, holds nothing yet.
+  override onStart(): void {
+    this.#loaded = false;
+  }
+
+  override onStop(): void {
+    this.#loaded = false;
+  }
+
+  override async fetch(request: Request): Promise<Response> {
+    if (!this.#loaded) await this.#load();
+    const response = await super.fetch(request);
+    if (request.method === 'POST' && response.ok && KEPT.test(new URL(request.url).pathname)) {
+      this.ctx.waitUntil(this.#save());
+    }
+    return response;
+  }
+
+  #state(init: RequestInit): Request {
+    const headers = new Headers(init.headers);
+    headers.set('x-accuard-internal-token', this.#token);
+    return new Request(STATE_URL, { ...init, headers });
+  }
+
+  /**
+   * Give the container the kept state. The app takes it only once per start and holds its
+   * registry back until it has, so asking again is harmless and a late load loses nothing.
+   */
+  async #load(): Promise<void> {
+    try {
+      const kept = (await this.ctx.storage.get<string>('state')) ?? EMPTY_STATE;
+      const send = () =>
+        this.containerFetch(
+          this.#state({
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: kept,
+          }),
+          this.defaultPort,
+        );
+      let response = await send();
+      if (response.status === 404) {
+        // A container started without this object's secret (by a deploy from before the secret
+        // existed) has no state endpoints: it would keep its registry in memory and lose it.
+        // Start it again; this time it gets the secret.
+        console.warn('state: the container does not know the secret; restarting it');
+        await this.stop();
+        await new Promise((resolve) => setTimeout(resolve, RESTART_WAIT_MS));
+        response = await send();
+      }
+      if (response.ok) this.#loaded = true;
+      else console.error('state: load refused', response.status, await response.text());
+    } catch (error) {
+      // The next request tries again. Until one succeeds the app's registry answers 503.
+      console.error('state: load failed', error);
+    }
+  }
+
+  #save(): Promise<void> {
+    this.#saving = this.#saving.then(async () => {
+      try {
+        const response = await this.containerFetch(
+          this.#state({ method: 'GET' }),
+          this.defaultPort,
+        );
+        // 409: the app has not loaded the kept state yet, so it has nothing newer than it.
+        if (!response.ok) {
+          if (response.status !== 409) console.error('state: save refused', response.status);
+          return;
+        }
+        await this.ctx.storage.put('state', await response.text());
+      } catch (error) {
+        console.error('state: save failed', error);
+      }
+    });
+    return this.#saving;
+  }
+}
+
+interface AppExports {
+  AccuardApp: DurableObjectNamespace<AccuardApp>;
+}
+
+export default {
+  async fetch(request: Request, _env: unknown, ctx: ExecutionContext & { exports: AppExports }) {
+    const url = new URL(request.url);
+    if (url.protocol === 'http:') {
+      url.protocol = 'https:';
+      return Response.redirect(url.toString(), 301);
+    }
+    // The state endpoints are for the object above, which talks to the container directly.
+    if (INTERNAL.test(url.pathname)) {
+      return Response.json({ error: 'Not found.' }, { status: 404 });
+    }
+    // Overwrite, never append: the app trusts these headers, so a visitor must not set them.
+    const headers = new Headers(request.headers);
+    headers.set('x-forwarded-host', url.host);
+    headers.set('x-forwarded-proto', 'https');
+    headers.delete('x-accuard-internal-token');
+    const ip = request.headers.get('cf-connecting-ip');
+    if (ip) headers.set('x-forwarded-for', ip);
+    else headers.delete('x-forwarded-for');
+    return ctx.exports.AccuardApp.getByName('main').fetch(new Request(request, { headers }));
+  },
+};

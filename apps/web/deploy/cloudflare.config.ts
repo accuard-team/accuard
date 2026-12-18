@@ -1,0 +1,31 @@
+import { defineConfig, defineContainer, exports } from 'cf/config';
+import * as entrypoint from './src/index.ts' with { type: 'cf-worker' };
+
+// The Accuard web app at app.accuard.sh: a Worker in front of one container.
+// The image is built from the repository's own Dockerfile, with the repository as its context.
+// Deploy from a clean copy of the repository: `npm ci && cf deploy` in this folder.
+const name = 'accuard-app';
+
+const app = defineContainer({
+  name,
+  image: { dockerfile: '../../../Dockerfile', buildContext: '../../..' },
+  instanceType: 'basic',
+  maxInstances: 1,
+  observability: { enabled: true },
+});
+
+export default defineConfig({
+  worker: {
+    name,
+    compatibilityDate: '2026-12-16',
+    entrypoint,
+    domains: ['app.accuard.sh'],
+    workersDev: false,
+    observability: { enabled: true },
+    exports: {
+      default: exports.worker(),
+      AccuardApp: exports.durableObject({ storage: 'sqlite', container: app }),
+    },
+  },
+  containers: [app],
+});

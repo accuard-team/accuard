@@ -73,6 +73,10 @@ jobs:
       - name: Test
         run: pnpm test
 
+      # Production build of the web app (it also type-checks the app against Next's types).
+      - name: Build the web app
+        run: pnpm web:build
+
       - name: Python client
         working-directory: python
         env:

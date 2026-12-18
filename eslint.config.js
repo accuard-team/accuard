@@ -9,6 +9,8 @@ export default tseslint.config(
       'contracts/cache/**',
       'contracts/out/**',
       '.claude/**',
+      'apps/web/.next/**',
+      'apps/web/next-env.d.ts',
     ],
   },
   ...tseslint.configs.recommended,

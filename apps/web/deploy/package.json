@@ -1,0 +1,12 @@
+{
+  "name": "accuard-app",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@cloudflare/containers": "0.3.7"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.1.0",
+    "vite": "^8.4.4"
+  }
+}

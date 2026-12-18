@@ -13,6 +13,11 @@ policy.json
 # Claude Code local state (worktrees, settings)
 .claude/
 
+# Build output
+.next/
+apps/*/out/
+*.tsbuildinfo
+
 # Python
 __pycache__/
 *.pyc
