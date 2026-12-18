@@ -1400,12 +1400,12 @@
 }
 .n-foot__fx i:first-child {
   left: 2%;
-  background: rgb(0 222 163 / 0.2);
+  background: rgb(0 222 163 / 0.08);
   animation: n-waft 19s ease-in-out infinite alternate;
 }
 .n-foot__fx i:last-child {
   right: 0;
-  background: rgb(0 150 120 / 0.24);
+  background: rgb(0 150 120 / 0.1);
   animation: n-waft 25s ease-in-out infinite alternate-reverse;
 }
 @keyframes n-waft {
@@ -1513,15 +1513,17 @@
     220px 220px,
     auto,
     100% 100%;
+  /* Barely there: the name is part of the floor, not a headline. */
+  opacity: 0.36;
   transform: translateZ(0);
 }
 /* The green light on the face, and the glint that crosses it. */
 .n-grit__tint {
   background: radial-gradient(
     38vw circle at calc(var(--mx) * 1%) calc(var(--my) * 1%),
-    rgb(0 222 163 / calc(var(--on) * 0.6)) 0%,
-    rgb(0 222 163 / calc(var(--on) * 0.34)) 28%,
-    rgb(0 222 163 / calc(var(--on) * 0.12)) 54%,
+    rgb(0 222 163 / calc(var(--on) * 0.2)) 0%,
+    rgb(0 222 163 / calc(var(--on) * 0.11)) 28%,
+    rgb(0 222 163 / calc(var(--on) * 0.04)) 54%,
     transparent 80%
   );
   mix-blend-mode: screen;
@@ -1530,9 +1532,9 @@
   background: linear-gradient(
     104deg,
     transparent calc(var(--mx) * 1% - 16%),
-    rgb(255 255 255 / calc(var(--on) * 0.1)) calc(var(--mx) * 1% - 7%),
-    rgb(255 255 255 / calc(var(--on) * 0.42)) calc(var(--mx) * 1%),
-    rgb(255 255 255 / calc(var(--on) * 0.1)) calc(var(--mx) * 1% + 7%),
+    rgb(255 255 255 / calc(var(--on) * 0.03)) calc(var(--mx) * 1% - 7%),
+    rgb(255 255 255 / calc(var(--on) * 0.12)) calc(var(--mx) * 1%),
+    rgb(255 255 255 / calc(var(--on) * 0.03)) calc(var(--mx) * 1% + 7%),
     transparent calc(var(--mx) * 1% + 16%)
   );
   mix-blend-mode: screen;
