@@ -401,36 +401,27 @@ export function Numbers() {
 /* ---------- The last word, and the footer ---------- */
 
 /**
- * The name, set as wide as the page, in glass. Three copies sit on top of each other: the
- * glass itself, which a filter lights once and which then never repaints; a green light
- * seen through it; and a white glint on its face. Only the last two follow the pointer, so
- * moving over the word costs almost nothing.
+ * The name, set as wide as the page, heavy and textured. Three copies sit on top of each
+ * other: the textured face, which never repaints; a green light on it; and a white glint.
+ * Only the last two follow the pointer, so moving over the word costs almost nothing.
  */
 function FootWord() {
   const still = useReducedMotion();
   const box = useRef<HTMLParagraphElement>(null);
-  const lamp = useRef<SVGFEPointLightElement>(null);
   const rect = useRef<DOMRect | null>(null);
   const x = useMotionValue(50);
   const y = useMotionValue(50);
   const on = useMotionValue(0);
-  // Slower than the hand and with no overshoot: the light glides after the pointer.
-  const glide = { stiffness: 46, damping: 22, mass: 1 };
+  // Stays under the pointer: quick enough to feel attached, damped enough not to jitter.
+  const glide = { stiffness: 900, damping: 38, mass: 0.4 };
   const sx = useSpring(x, glide);
   const sy = useSpring(y, glide);
-  const son = useSpring(on, { stiffness: 30, damping: 20, mass: 1 });
+  const son = useSpring(on, { stiffness: 320, damping: 28, mass: 0.5 });
 
   useEffect(() => {
-    const place = () => {
-      const el = box.current?.firstElementChild as HTMLElement | null;
-      if (!el || !lamp.current) return;
-      lamp.current.setAttribute('x', String(el.offsetWidth * 0.22));
-      lamp.current.setAttribute('y', String(-el.offsetHeight * 0.3));
-      rect.current = null;
-    };
-    place();
-    window.addEventListener('resize', place);
-    return () => window.removeEventListener('resize', place);
+    const forget = () => (rect.current = null);
+    window.addEventListener('resize', forget);
+    return () => window.removeEventListener('resize', forget);
   }, []);
 
   return (
@@ -440,7 +431,12 @@ function FootWord() {
       aria-hidden="true"
       style={{ '--mx': sx, '--my': sy, '--on': son } as never}
       onPointerEnter={(e) => {
-        rect.current = (e.currentTarget.firstElementChild as HTMLElement).getBoundingClientRect();
+        const r = (rect.current = (e.currentTarget.firstElementChild as HTMLElement).getBoundingClientRect());
+        // Start the light where the pointer came in, not where it was last time.
+        if (on.get() < 0.05) {
+          sx.jump(((e.clientX - r.left) / r.width) * 100);
+          sy.jump(((e.clientY - r.top) / r.height) * 100);
+        }
       }}
       onPointerMove={(e) => {
         if (still) return;
@@ -456,38 +452,9 @@ function FootWord() {
         on.set(0);
       }}
     >
-      <span className="n-glass">{brand.name}</span>
-      <span className="n-glass__tint">{brand.name}</span>
-      <span className="n-glass__glint">{brand.name}</span>
-      <svg width="0" height="0" focusable="false">
-        <filter id="n-glass" x="-5%" y="-25%" width="110%" height="150%" colorInterpolationFilters="sRGB">
-          {/* The fill is nearly clear, so first make a solid copy of the letters to light. */}
-          <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 60 0" result="solid" />
-          <feGaussianBlur in="solid" stdDeviation="5" result="bump" />
-          <feSpecularLighting in="bump" surfaceScale="7" specularConstant="1.25" specularExponent="30" lightingColor="#ffffff" result="s1">
-            <fePointLight ref={lamp} x="280" y="-70" z="150" />
-          </feSpecularLighting>
-          <feComposite in="s1" in2="solid" operator="in" result="shine" />
-          <feSpecularLighting in="bump" surfaceScale="6" specularConstant="0.7" specularExponent="18" lightingColor="#8dffe0" result="s2">
-            <feDistantLight azimuth="62" elevation="26" />
-          </feSpecularLighting>
-          <feComposite in="s2" in2="solid" operator="in" result="under-light" />
-          <feMorphology in="solid" operator="erode" radius="1.2" result="core" />
-          <feComposite in="solid" in2="core" operator="out" result="edge" />
-          <feColorMatrix in="edge" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.42 0" result="rim" />
-          <feGaussianBlur in="solid" stdDeviation="12" result="soft" />
-          <feOffset in="soft" dy="14" result="drop" />
-          <feComposite in="drop" in2="solid" operator="out" result="cast" />
-          <feColorMatrix in="cast" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.6 0" result="shadow" />
-          <feMerge>
-            <feMergeNode in="shadow" />
-            <feMergeNode in="SourceGraphic" />
-            <feMergeNode in="under-light" />
-            <feMergeNode in="shine" />
-            <feMergeNode in="rim" />
-          </feMerge>
-        </filter>
-      </svg>
+      <span className="n-grit">{brand.name}</span>
+      <span className="n-grit__tint">{brand.name}</span>
+      <span className="n-grit__glint">{brand.name}</span>
     </motion.p>
   );
 }
@@ -533,6 +500,10 @@ export function End() {
       </section>
 
       <div className="n-foot">
+        <div className="n-foot__fx" aria-hidden="true">
+          <i />
+          <i />
+        </div>
         <div className="n-wrap n-foot__in">
           <div className="n-foot__about">
             <Logo size={36} />
