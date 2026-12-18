@@ -15,6 +15,7 @@ import { addressAllowlist } from './rules/addressAllowlist.ts';
 import { contractAllowlist } from './rules/contractAllowlist.ts';
 import { dailyCap } from './rules/dailyCap.ts';
 import { effectMismatch } from './rules/effectMismatch.ts';
+import { insufficientFunds } from './rules/insufficientFunds.ts';
 import { intentIntegrity } from './rules/intentIntegrity.ts';
 import { maxPerTx } from './rules/maxPerTx.ts';
 import { newAddressDelay } from './rules/newAddressDelay.ts';
@@ -66,13 +67,22 @@ export interface Decision {
   entryHash: Hex | null;
   /** Plain-language summary for a human approver. `null` if the intent could not be parsed. */
   card: ApprovalCard | null;
+  /**
+   * `check`: the agent only asked what would happen. A check is never sent, so a held check is
+   * not something the owner can approve. `send`: the agent wants it sent.
+   */
+  purpose: Purpose;
 }
+
+export type Purpose = 'check' | 'send';
 
 export interface EvaluateOptions {
   /** Result of running this exact intent on a fork. See @accuard/simulator. */
   simulation?: Simulation;
   /** Chain readings for the tokens this intent touches. See @accuard/market. Needed by the stock rules. */
   market?: MarketData;
+  /** `check` when the caller will not send the intent (see `Decision.purpose`). Default `send`. */
+  purpose?: Purpose;
 }
 
 export interface EngineOptions {
@@ -98,12 +108,17 @@ export class ApprovalError extends Error {
     | 'EXPIRED'
     | 'BAD_APPROVER'
     | 'NOT_EXECUTABLE'
-    | 'ALREADY_EXECUTED';
+    | 'ALREADY_EXECUTED'
+    | 'CHECK_ONLY';
   constructor(code: ApprovalError['code'], message: string) {
     super(message);
     this.name = 'ApprovalError';
     this.code = code;
   }
+}
+
+function checkOnly(seq: number): ApprovalError {
+  return new ApprovalError('CHECK_ONLY', `Decision ${seq} was only a check. Send it with send.`);
 }
 
 /** The order only affects how reasons are listed. Every rule always runs. */
@@ -123,6 +138,7 @@ const RULES: readonly Rule[] = [
   untrustedAmount,
   simulationStatus,
   effectMismatch,
+  insufficientFunds,
   walletLoss,
   unknownCallee,
   recentInjection,
@@ -278,6 +294,11 @@ export class PolicyEngine {
     return this.#version;
   }
 
+  /** How long a held decision can still be approved, in ms. */
+  get approvalTtlMs(): number {
+    return this.#approvalTtlMs;
+  }
+
   /**
    * What @accuard/market must read from the chain before `evaluate` can apply the stock rules to
    * this intent. `null` when the stock rules are off or the intent does not parse (it will be
@@ -304,7 +325,9 @@ export class PolicyEngine {
     try {
       // One transaction around read-limits, decide, record-spend. Without it, two intents
       // arriving together could each see room under the daily cap and both go through.
-      return this.#store.transaction(() => this.#evaluate(raw, options.simulation, options.market));
+      return this.#store.transaction(() =>
+        this.#evaluate(raw, options.simulation, options.market, options.purpose ?? 'send'),
+      );
     } catch (error) {
       const verdict: Verdict = 'block';
       return {
@@ -327,6 +350,7 @@ export class PolicyEngine {
         seq: null,
         entryHash: null,
         card: null,
+        purpose: options.purpose ?? 'send',
       };
     }
   }
@@ -376,6 +400,7 @@ export class PolicyEngine {
     raw: unknown,
     simulation: Simulation | undefined,
     market: MarketData | undefined,
+    purpose: Purpose,
   ): Decision {
     const now = this.#clock();
     const agentId = this.#policy.agentId;
@@ -416,6 +441,12 @@ export class PolicyEngine {
 
     const verdict = combine(reasons);
     const decision: Verdict = mode === 'shadow' ? 'allow' : verdict;
+    const card: ApprovalCard | null = ctx
+      ? {
+          ...buildCard(ctx.intent, ctx.expected, simulation, ctx.tokenConfig),
+          warnings: reasons.filter((r) => r.rule === 'recentInjection').map((r) => r.message),
+        }
+      : null;
 
     const entry = this.#store.appendLog({
       ts: now,
@@ -426,7 +457,9 @@ export class PolicyEngine {
         verdict,
         decision,
         mode,
+        purpose,
         reasons,
+        card,
         policyVersion: this.#version,
         intent: intent ?? { invalid: describeRaw(raw) },
         action,
@@ -457,12 +490,8 @@ export class PolicyEngine {
       timestamp: now,
       seq: entry.seq,
       entryHash: entry.entryHash,
-      card: ctx
-        ? {
-            ...buildCard(ctx.intent, ctx.expected, simulation, ctx.tokenConfig),
-            warnings: reasons.filter((r) => r.rule === 'recentInjection').map((r) => r.message),
-          }
-        : null,
+      card,
+      purpose,
     };
   }
 
@@ -488,7 +517,9 @@ export class PolicyEngine {
         decision: Verdict;
         policyVersion: Hex;
         intent: unknown;
+        purpose?: Purpose;
       };
+      if (body.purpose === 'check') throw checkOnly(seq);
       let since: number;
       if (body.decision === 'allow') {
         since = entry.ts;
@@ -570,7 +601,9 @@ export class PolicyEngine {
         policyVersion: Hex;
         intent: unknown;
         counterparties?: Address[];
+        purpose?: Purpose;
       };
+      if (body.purpose === 'check') throw checkOnly(seq);
       if (body.verdict !== 'needs_approval' || body.mode !== 'enforce') {
         throw new ApprovalError('NOT_PENDING', `Decision ${seq} is not waiting for approval.`);
       }

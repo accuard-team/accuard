@@ -1,3 +1,4 @@
+import { formatAmount } from '../format.ts';
 import type { Finding, Rule } from './types.ts';
 import { block } from './types.ts';
 
@@ -7,7 +8,7 @@ import { block } from './types.ts';
  */
 export const intentIntegrity: Rule = {
   name: 'intentIntegrity',
-  evaluate({ intent, policy, analysis }) {
+  evaluate({ intent, policy, analysis, tokenConfig }) {
     const findings: Finding[] = [];
 
     if (!policy.chainIds.includes(intent.chainId)) {
@@ -36,7 +37,7 @@ export const intentIntegrity: Rule = {
       findings.push(
         block(
           'DECLARED_AMOUNT_MISMATCH',
-          `The agent says the amount is ${intent.amount}, but the calldata says ${primary?.amount ?? 'something that cannot be read'}.`,
+          `The agent says the amount is ${primary ? formatAmount(intent.amount, primary.token, tokenConfig(primary.token)) : intent.amount}, but the calldata says ${primary ? formatAmount(primary.amount, primary.token, tokenConfig(primary.token)) : 'something that cannot be read'}.`,
         ),
       );
     }
