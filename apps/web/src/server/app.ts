@@ -55,6 +55,8 @@ export function createApp(
         ? false
         : env['ACCUARD_WEB_COOKIE_SECURE'] === '1' || env['NODE_ENV'] === 'production',
   };
+  const token = tokenConfig(env);
+  const holders = new Holders(token, chain ?? rpcReader(token), clock);
   return {
     config,
     env,
@@ -63,13 +65,11 @@ export function createApp(
       idleMs: config.idleMs,
       // Decided when each workspace is made, so a fork that failed to start is reflected.
       initialPolicyText: () => defaultPolicyText(simulation.status().available),
+      packsActive: (ws) => holders.current(ws.access) !== null,
       clock,
     }),
     simulation,
-    holders: (() => {
-      const token = tokenConfig(env);
-      return new Holders(token, chain ?? rpcReader(token), clock);
-    })(),
+    holders,
     limits: {
       perClient: new RateLimiter({ capacity: 120, refillPerSecond: 2, clock }),
       global: new RateLimiter({ capacity: 600, refillPerSecond: 20, clock }),

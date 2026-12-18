@@ -14,6 +14,7 @@ import type {
   ChallengeDTO,
   HolderDTO,
   LogExportDTO,
+  PacksDTO,
   PendingDTO,
   PolicyResultDTO,
   ReasonDTO,
@@ -38,11 +39,13 @@ import {
 import { HolderError } from './holder.ts';
 import type { TakeResult } from './rateLimit.ts';
 import {
+  THREAT_LIST_MAX,
   approveBody,
   challengeBody,
   checkBody,
   holderVerifyBody,
   issues,
+  packBody,
   policyBody,
   scanBody,
   untrustedBody,
@@ -467,6 +470,45 @@ export function makeHandlers(app: App) {
     false,
   );
 
+  /* ---------- Beta packs ---------- */
+
+  function packsDto(ws: Workspace): PacksDTO {
+    const holder = holders.current(ws.access) !== null;
+    const list = ws.packs.threatList;
+    return {
+      holder,
+      packs: [
+        {
+          id: 'threat-list',
+          title: 'Threat list',
+          what: 'The threat-feed rule, fed with your own list. A transaction that pays, calls or moves tokens to a listed address is blocked, whatever the rest of the policy says.',
+          stage: 'Beta. The rule is not in a released package yet.',
+          // A workspace that stopped being a holder's keeps its list, switched off.
+          on: holder && list.on,
+          addresses: holder ? list.addresses : [],
+          max: THREAT_LIST_MAX,
+        },
+      ],
+    };
+  }
+
+  /** Everyone sees which packs exist; only a holder's workspace can turn one on. */
+  const packs = withWorkspace(1, ({ ws }) => ({ body: packsDto(ws) }), false);
+
+  const setPack = withWorkspace(
+    1,
+    async ({ request, ws }) => {
+      const input = parse(packBody, await readJson(request, LIMITS.bodyBytes));
+      requireHolder(ws, 'Beta packs');
+      ws.packs.threatList = {
+        on: input.on,
+        addresses: [...new Set(input.addresses.map((a) => a.toLowerCase()))],
+      };
+      return { body: packsDto(ws) };
+    },
+    false,
+  );
+
   const bench = endpoint(5, async () => {
     // The benchmark is deterministic, so one run per process is enough.
     if (!app.benchCache) {
@@ -494,6 +536,8 @@ export function makeHandlers(app: App) {
     holderLeave,
     exportLog,
     templates,
+    packs,
+    setPack,
   };
 }
 

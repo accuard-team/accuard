@@ -201,6 +201,23 @@ export interface ChallengeDTO {
   expires: number;
 }
 
+/** A rule a holder's workspace can turn on before it is released. */
+export interface PackDTO {
+  id: 'threat-list';
+  title: string;
+  what: string;
+  /** Where the rule's code is today. */
+  stage: string;
+  on: boolean;
+  addresses: string[];
+  max: number;
+}
+
+export interface PacksDTO {
+  holder: boolean;
+  packs: PackDTO[];
+}
+
 export interface PolicyTemplateDTO {
   id: string;
   title: string;

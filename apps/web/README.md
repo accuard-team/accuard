@@ -29,6 +29,13 @@ four times the request room (240 a minute against 60), ten times the actions (20
 verdict.** The balance is read again every ten minutes; a wallet that drops below the minimum
 goes back to the free limits. Holder access lives with the workspace, in memory.
 
+**Beta packs.** A holder's workspace can turn on rules that are not in a released package yet.
+The first is the threat list: the engine's `threatFeed` rule, fed with up to 200 addresses the
+owner lists. A transaction that pays, calls or moves tokens to one of them is blocked
+(`THREAT_FLAGGED`). The list stays in the workspace, is cleared by a reset, and stops applying
+when the wallet leaves or drops below the minimum. A pack can stop or hold a transaction, never
+let one through.
+
 Every page has "Reset workspace", which throws away your policy, inputs, decisions and log.
 
 ## Running it
@@ -98,6 +105,8 @@ All JSON, same origin only. `POST` bodies must be `application/json`.
 | `POST /api/holder/leave`     | Forget the wallet.                                                      |
 | `GET /api/log/export`        | Holders: the whole audit log, oldest first, with `verifyLog()`.         |
 | `GET /api/templates`         | Policy templates; a holder gets each written for its own policy.        |
+| `GET /api/packs`             | Beta packs: which exist, and this workspace's settings if a holder's.   |
+| `POST /api/packs`            | Holders: `{ id, on, addresses }` turns the threat list on or off.       |
 
 The transaction is always sent from the policy's `agentAddress` on its first chain ID.
 

@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { toHex } from 'viem';
 import { api } from '../lib/api.ts';
 import type { ApiError, ChallengeDTO, HolderDTO } from '../lib/types.ts';
+import { BetaPacks } from './beta-packs.tsx';
 import { ErrorBox, Hash, Notice, Verdict, buttonClass, hintClass } from './ui.tsx';
 
 /** The part of a browser wallet this page uses: ask for the account, and sign plain text. */
@@ -91,6 +92,7 @@ export function HolderAccess() {
     ['Actions in a workspace', number(limits.free.actions), number(limits.holder.actions)],
     ['Audit log export, with its hash chain checked', 'No', 'Yes'],
     ['Policy templates, written for your policy', 'Listed', 'Ready to load'],
+    ['Beta packs: new rules before their release', 'Listed', 'Can be turned on'],
   ];
 
   return (
@@ -176,7 +178,7 @@ export function HolderAccess() {
         </h2>
         <p className="panel__desc">
           Holding {token.symbol} never changes a verdict. Every check, the scanner and the audit log
-          work the same for everyone; a holder gets more room and two extras.
+          work the same for everyone; a holder gets more room, two extras and the beta packs.
         </p>
         <div className="panel__content grid gap-5">
           <div className="table-scroll">
@@ -212,6 +214,8 @@ export function HolderAccess() {
           </p>
         </div>
       </section>
+
+      <BetaPacks holder={holder?.address ?? null} />
     </div>
   );
 }

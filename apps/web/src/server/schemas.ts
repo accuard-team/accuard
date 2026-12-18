@@ -69,6 +69,17 @@ export const holderVerifyBody = z.strictObject({
     .regex(/^0x([0-9a-fA-F]{2}){65,2048}$/, 'signature must be hex'),
 });
 
+/** The most addresses a workspace's threat list holds. */
+export const THREAT_LIST_MAX = 200;
+
+export const packBody = z.strictObject({
+  id: z.literal('threat-list'),
+  on: z.boolean(),
+  addresses: z
+    .array(wallet)
+    .max(THREAT_LIST_MAX, `the list holds at most ${THREAT_LIST_MAX} addresses`),
+});
+
 export function issues(error: z.ZodError): string[] {
   return error.issues.map((i) => (i.path.length ? `${i.path.join('.')}: ${i.message}` : i.message));
 }

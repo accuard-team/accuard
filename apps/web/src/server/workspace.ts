@@ -1,7 +1,7 @@
 import 'server-only';
 import { randomBytes } from 'node:crypto';
 import { PolicyEngine, SqliteStore, parsePolicy } from '@accuard/policy';
-import type { ApprovalCard, LoadedPolicy } from '@accuard/policy';
+import type { ApprovalCard, LoadedPolicy, ThreatFeed } from '@accuard/policy';
 import { ScanSession } from '@accuard/scanner';
 import { emptySlot } from './holder.ts';
 import type { HolderSlot } from './holder.ts';
@@ -25,7 +25,22 @@ export interface Workspace {
   ops: number;
   /** Holder access: the wallet this browser proved it controls, if any. Survives a reset. */
   access: HolderSlot;
+  /** Beta packs: rules a holder's workspace can turn on before they are released. */
+  packs: BetaPacks;
 }
+
+export interface BetaPacks {
+  /** The threat-feed rule, fed with the owner's own list. Addresses are lower case. */
+  threatList: { on: boolean; addresses: string[] };
+}
+
+export const emptyPacks = (): BetaPacks => ({ threatList: { on: false, addresses: [] } });
+
+const NO_HIT = { flagged: false, hits: [] };
+const LISTED = {
+  flagged: true,
+  hits: [{ type: 'bad-address', severity: 'high', disputed: false, certainty: 'exact' as const }],
+};
 
 export interface RegistryOptions {
   /** Most workspaces in memory; the least recently used is dropped first. */
@@ -34,6 +49,8 @@ export interface RegistryOptions {
   idleMs: number;
   /** The policy a new workspace starts with, as pretty-printed JSON text. */
   initialPolicyText: () => string;
+  /** Whether this workspace's beta packs apply right now: only while it is a holder's. */
+  packsActive?: (ws: Workspace) => boolean;
   clock?: () => number;
 }
 
@@ -56,7 +73,7 @@ export class WorkspaceRegistry {
   readonly #workspaces = new Map<string, Workspace>();
 
   constructor(options: RegistryOptions) {
-    this.#options = { clock: Date.now, ...options };
+    this.#options = { clock: Date.now, packsActive: () => false, ...options };
   }
 
   get size(): number {
@@ -107,7 +124,7 @@ export class WorkspaceRegistry {
 
   /** Replace the policy. The log and history stay; approvals made under the old policy lapse. */
   setPolicy(ws: Workspace, text: string, loaded: LoadedPolicy): void {
-    ws.engine = new PolicyEngine({ policy: loaded, store: ws.store });
+    ws.engine = new PolicyEngine({ policy: loaded, store: ws.store, threatFeed: this.#feed(ws) });
     ws.policyText = text;
   }
 
@@ -139,20 +156,40 @@ export class WorkspaceRegistry {
     }
   }
 
+  /**
+   * The workspace's threat feed: its own list, looked up in memory. It reads the list each time,
+   * so turning the pack off, or no longer being a holder, takes effect on the next check.
+   */
+  #feed(ws: Pick<Workspace, 'packs'>): ThreatFeed {
+    return {
+      checkAddress: (address) => {
+        const list = ws.packs.threatList;
+        if (!list.on || !this.#options.packsActive(ws as Workspace)) return NO_HIT;
+        return list.addresses.includes(address.toLowerCase()) ? LISTED : NO_HIT;
+      },
+    };
+  }
+
   #fresh(id: string, now: number): Workspace {
     const policyText = this.#options.initialPolicyText();
     const store = new SqliteStore(':memory:');
-    return {
+    const ws = {
       id,
       createdAt: now,
       lastSeen: now,
       store,
-      engine: new PolicyEngine({ policy: loadPolicyText(policyText), store }),
       policyText,
       scanSession: new ScanSession(),
       cards: new Map(),
       ops: 0,
       access: emptySlot(),
-    };
+      packs: emptyPacks(),
+    } as Workspace;
+    ws.engine = new PolicyEngine({
+      policy: loadPolicyText(policyText),
+      store,
+      threatFeed: this.#feed(ws),
+    });
+    return ws;
   }
 }
