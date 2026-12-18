@@ -41,6 +41,7 @@ export type { Simulation, SimulationFailed, SimulationOk } from './simulation.ts
 export { PolicyError, loadPolicyFile, parsePolicy } from './policy.ts';
 export type { LoadedPolicy } from './policy.ts';
 export { isUnlimitedAmount } from './rules/noUnlimitedApprove.ts';
+export type { ThreatFeed, ThreatHit } from './rules/threatFeed.ts';
 export type { Finding, Rule, RuleContext } from './rules/types.ts';
 export { intentSchema, policySchema, scanReportSchema } from './schema.ts';
 export type { Intent, IntentInput, Policy, ScanReport, TokenPolicy } from './schema.ts';

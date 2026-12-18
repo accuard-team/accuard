@@ -20,6 +20,8 @@ import { intentIntegrity } from './rules/intentIntegrity.ts';
 import { maxPerTx } from './rules/maxPerTx.ts';
 import { newAddressDelay } from './rules/newAddressDelay.ts';
 import { noUnlimitedApprove } from './rules/noUnlimitedApprove.ts';
+import { threatFeed } from './rules/threatFeed.ts';
+import type { ThreatFeed } from './rules/threatFeed.ts';
 import { rateLimit } from './rules/rateLimit.ts';
 import { recentInjection } from './rules/recentInjection.ts';
 import { simulationStatus } from './rules/simulationStatus.ts';
@@ -92,6 +94,8 @@ export interface EngineOptions {
   clock?: () => number;
   /** How long a `needs_approval` decision can still be approved. Default 10 minutes. */
   approvalTtlMs?: number;
+  /** Known-bad addresses from a threat feed, looked up locally. See the `threatFeed` rule. */
+  threatFeed?: ThreatFeed;
   /**
    * The signed stock-token registry, as loaded JSON. Verified against `policy.stocks.registryKeys`
    * when the engine is built; a bad signature throws. Required when `policy.stocks.enabled`.
@@ -107,6 +111,7 @@ export class ApprovalError extends Error {
     | 'POLICY_CHANGED'
     | 'EXPIRED'
     | 'BAD_APPROVER'
+    | 'BAD_EVIDENCE'
     | 'NOT_EXECUTABLE'
     | 'ALREADY_EXECUTED'
     | 'CHECK_ONLY';
@@ -142,6 +147,7 @@ const RULES: readonly Rule[] = [
   walletLoss,
   unknownCallee,
   recentInjection,
+  threatFeed,
   ...STOCK_RULES,
 ];
 
@@ -176,6 +182,7 @@ export class PolicyEngine {
   #store: PolicyStore;
   #clock: () => number;
   #approvalTtlMs: number;
+  #threatFeed: ThreatFeed | undefined;
   #tokens: Map<TokenId, TokenPolicy>;
   #addresses: Set<Address>;
   #contracts: Map<Address, Set<Hex> | null>;
@@ -187,6 +194,7 @@ export class PolicyEngine {
     this.#store = options.store;
     this.#clock = options.clock ?? Date.now;
     this.#approvalTtlMs = options.approvalTtlMs ?? 10 * 60 * 1000;
+    this.#threatFeed = options.threatFeed;
     this.#tokens = new Map(this.#policy.tokens.map((t) => [t.address, t]));
     this.#addresses = new Set(this.#policy.addressAllowlist.addresses.map((a) => a.address));
     const { stocks } = this.#policy;
@@ -393,6 +401,7 @@ export class PolicyEngine {
       tokenConfig: (token) => this.#tokens.get(token),
       allowedAddresses: this.#addresses,
       allowedContracts: this.#contracts,
+      threatFeed: this.#threatFeed,
     };
   }
 
@@ -580,13 +589,26 @@ export class PolicyEngine {
    *
    * Approving makes the recipients known addresses. Rejecting gives back the reserved spend.
    * The caller is responsible for proving who `approver` is (Telegram, dashboard login, …).
+   * `evidence` is that proof, such as the approvers' signatures: it is written into the log
+   * entry, so anyone holding the log can check it later. JSON only, at most 16 KiB.
    */
   resolveApproval(
     seq: number,
-    resolution: { approved: boolean; approver: string },
+    resolution: { approved: boolean; approver: string; evidence?: unknown },
   ): { status: 'approved' | 'rejected'; intentHash: Hex; newlyKnown: Address[] } {
     if (!/^[\w@.:+-]{1,100}$/.test(resolution.approver)) {
       throw new ApprovalError('BAD_APPROVER', 'Approver id is empty or has unexpected characters.');
+    }
+    if (resolution.evidence !== undefined) {
+      let size: number;
+      try {
+        size = canonicalize(resolution.evidence).length;
+      } catch {
+        throw new ApprovalError('BAD_EVIDENCE', 'Approval evidence is not plain JSON.');
+      }
+      if (size > 16 * 1024) {
+        throw new ApprovalError('BAD_EVIDENCE', 'Approval evidence is larger than 16 KiB.');
+      }
     }
     return this.#store.transaction(() => {
       const now = this.#clock();
@@ -641,7 +663,14 @@ export class PolicyEngine {
         agentId,
         kind: 'approval',
         intentHash: entry.intentHash,
-        body: canonicalize({ decisionSeq: seq, status, approver: resolution.approver, newlyKnown }),
+        body: canonicalize({
+          decisionSeq: seq,
+          status,
+          approver: resolution.approver,
+          newlyKnown,
+          // Left out when absent, so entries without evidence keep the form they always had.
+          ...(resolution.evidence !== undefined ? { evidence: resolution.evidence } : {}),
+        }),
       });
       return { status, intentHash: entry.intentHash, newlyKnown };
     });

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="robots" content="noindex" />
+    <title>Approvals · Accuard</title>
+    <link rel="stylesheet" href="/app/app.css" />
+  </head>
+  <body>
+    <header class="bar">
+      <div class="brand">Accuard <span>Approvals</span></div>
+      <div class="who" id="who" hidden>
+        <span id="who-name"></span>
+        <button type="button" class="link" id="sign-out">Sign out</button>
+      </div>
+    </header>
+
+    <main>
+      <section id="signin" class="panel" hidden>
+        <h1>Payments waiting for you</h1>
+        <p>
+          Sign in with the wallet your owner listed as an approver. Signing in only shows you the
+          queue. Each answer you give is a separate signature that names one payment.
+        </p>
+        <button type="button" class="primary" id="connect">Sign in with wallet</button>
+        <p class="note" id="no-wallet" hidden>
+          No wallet was found in this browser. Open this page in a browser with a wallet extension,
+          or in your wallet app's browser.
+        </p>
+      </section>
+
+      <section id="queue" hidden>
+        <div class="row">
+          <h1>Waiting for approval</h1>
+          <span class="muted" id="updated"></span>
+        </div>
+        <div id="entries"></div>
+        <h2>Recent answers</h2>
+        <div id="recent"></div>
+      </section>
+
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+    </main>
+
+    <noscript><p class="panel">This page needs JavaScript to talk to your wallet.</p></noscript>
+    <script src="/app/app.js"></script>
+  </body>
+</html>

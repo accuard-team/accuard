@@ -158,21 +158,21 @@ Will happen:  Wallet LOSES 499 USDC (to 0xbad…)
 
 ## Roadmap
 
-| Phase | What                                                                        | State   |
-| ----- | --------------------------------------------------------------------------- | ------- |
-| 1     | Policy engine                                                               | Built   |
-| 2     | Provenance                                                                  | Built   |
-| 3     | Simulation and intent-versus-effect                                         | Built   |
-| 4     | Decode-first injection scanner and benchmark                                | Built   |
-| 5     | Stock-token pack: oracle pause, multiplier changes, fake tickers, Pons      | Built   |
-| 6     | SDK, HTTP API, MCP server (Claude Code, Codex, Cursor), Vercel AI SDK, x402 | Built   |
-| 7     | Human approval                                                              | Planned |
-| 8     | Privilege, memory and tool guards                                           | Planned |
-| 9     | Post-quantum: hybrid ML-DSA signatures, transparency log                    | Planned |
-| 10    | On-chain guard: Safe guard, ERC-7579 module, ERC-7710 enforcers             | Planned |
-| 11    | Threat network and honeypot agents                                          | Planned |
-| 12    | Owner dashboard                                                             | Planned |
-| 13    | Red team, public benchmark, bounty agent, audit                             | Planned |
+| Phase | What                                                                                                                                     | State                        |
+| ----- | ---------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| 1     | Policy engine                                                                                                                            | Built                        |
+| 2     | Provenance                                                                                                                               | Built                        |
+| 3     | Simulation and intent-versus-effect                                                                                                      | Built                        |
+| 4     | Decode-first injection scanner and benchmark                                                                                             | Built                        |
+| 5     | Stock-token pack: oracle pause, multiplier changes, fake tickers, Pons                                                                   | Built                        |
+| 6     | SDK, HTTP API, MCP server (Claude Code, Codex, Cursor), Vercel AI SDK, x402                                                              | Built                        |
+| 7     | Human approval: wallet-signed answers, approval app, notifications                                                                       | Built                        |
+| 8     | Privilege, memory and tool guards                                                                                                        | Planned                      |
+| 9     | Post-quantum: hybrid ML-DSA signatures, transparency log                                                                                 | Planned                      |
+| 10    | On-chain guard: Safe module and ERC-7710 enforcers, in [accuard-contracts](https://github.com/accuard-team/accuard-contracts)            | Deployed, not audited        |
+| 11    | Threat network, in [accuard-threat-network](https://github.com/accuard-team/accuard-threat-network); the `threatFeed` rule here reads it | Built, no public feed hosted |
+| 12    | Owner dashboard                                                                                                                          | Planned                      |
+| 13    | Red team, public benchmark, bounty agent, audit                                                                                          | Planned                      |
 
 Details, competitors and the reasoning behind each phase: [`docs/build-plan.md`](docs/build-plan.md).
 Every third-party repo the later phases need, checked for licence and maintenance:
@@ -643,6 +643,98 @@ Make keys with `pnpm --filter @accuard/api key <agentId> <agent|owner>` (agent k
 goes in the config. The agent's key cannot approve. The server listens on 127.0.0.1 by default;
 put TLS in front of it before exposing it. `AccuardClient` in the SDK talks to it.
 
+### Signed approvals and the approval app (Phase 7)
+
+An owner key is a bearer secret: whoever holds it approves, and the log records whatever name
+they typed. Give an agent `approvals` in the server config and held payments are answered with
+wallet signatures instead:
+
+```json
+{
+  "publicUrl": "https://approve.example.com",
+  "agents": [
+    {
+      "policy": "policy.json",
+      "store": "accuard.db",
+      "rpcUrl": "https://rpc.mainnet.chain.robinhood.com",
+      "approvals": {
+        "threshold": 2,
+        "approvers": [
+          { "name": "Asha", "address": "0x…" },
+          { "name": "Bo", "address": "0x…" },
+          { "name": "Cy", "address": "0x…" }
+        ]
+      }
+    }
+  ],
+  "notify": [
+    { "type": "webhook", "url": "https://hooks.example.com/accuard", "secretEnv": "HOOK_SECRET" },
+    { "type": "telegram", "botTokenEnv": "TELEGRAM_BOT_TOKEN", "chatId": "-1001234567890" }
+  ]
+}
+```
+
+- **The app.** Approvers open `<publicUrl>/app`, sign in with their wallet (Sign-In with
+  Ethereum), and see each held payment as a card: what the agent says next to what will happen,
+  the warnings, why it was held, and a countdown. The page is three static files served by the
+  API itself; nothing is hosted elsewhere.
+- **An answer is a signature.** Approve or reject signs EIP-712 typed data naming the decision
+  (its log entry hash), the intent hash and the summary shown in the wallet. A session only
+  reads the queue, so a stolen session token approves nothing.
+- **m of n.** `threshold` approvers must approve; one rejection rejects. The agent's own
+  address can never be an approver.
+- **The owner key stops approving** for that agent, unless you set `"allowOwnerKey": true`.
+- **Proof in the log.** The signatures are written into the `approval` log entry.
+  `verifyApprovalEvidence` (from `@accuard/api`) recovers the signers from an entry without
+  trusting the server that wrote it.
+- **Notifications.** A webhook (signed: `x-accuard-signature` is HMAC-SHA256 over
+  `<x-accuard-timestamp>.<body>`) and Telegram get a message when a payment starts waiting and
+  when it is answered. Secrets are read from environment variables, never the file.
+
+| Endpoint                                    | Needs     | Does                                 |
+| ------------------------------------------- | --------- | ------------------------------------ |
+| `GET /app`                                  | nothing   | the approval app                     |
+| `POST /v1/approver/challenge`               | nothing   | sign-in message for an approver      |
+| `POST /v1/approver/session`                 | signature | opens a session (12 hours)           |
+| `GET /v1/approver/pending`                  | session   | held payments, votes, recent answers |
+| `POST /v1/approver/decisions/:agentId/:seq` | signature | one approver's signed answer         |
+
+Known limits:
+
+- Approvers are plain accounts (an EOA or a hardware wallet behind one). A Safe or another
+  contract wallet cannot sign in yet: ERC-1271 signatures are not checked.
+- Approvals collected below the threshold are kept in memory. After a restart the approvers
+  sign again.
+- Sessions are in memory too, and the server is the one checking signatures: a compromised
+  server can still do what it likes off-chain. The on-chain guard is the backstop for that.
+- The app needs a browser wallet (`window.ethereum`). There is no WalletConnect and no native
+  mobile app; on a phone, open the page in the wallet's own browser.
+- The app has been tested with a stub wallet, not yet against each real wallet.
+- An approved transaction is still sent as the human saw it; it is not simulated again first.
+
+### Threat feed
+
+`Accuard.create({ threatFeed })` (or `new PolicyEngine({ threatFeed })`) takes a list of known-bad
+addresses and adds the `threatFeed` rule: a certain match on the recipient, the contract called or
+any counterparty blocks (`THREAT_FLAGGED`); a Bloom filter match or a disputed flag asks a human
+(`THREAT_SUSPECTED`). Lookups are local; the engine sends no address anywhere. `LocalFilter` from
+[accuard-threat-network](https://github.com/accuard-team/accuard-threat-network) fits as it is:
+
+```ts
+const feed = new FeedClient({ urls, publisher, snapshotPath, statePath });
+await feed.start(); // pulls the signed snapshot, verifies it, keeps it fresh
+const accuard = await Accuard.create({
+  ...options,
+  threatFeed: {
+    checkAddress: (a, chain) => feed.filter?.checkAddress(a, chain) ?? { flagged: false, hits: [] },
+  },
+});
+```
+
+An address the feed does not know is not thereby safe, and a feed that is missing or stale adds
+nothing: every other rule still runs. The server config has no `threatFeed` setting yet, because
+the threat network's packages are not on npm; wire it through the SDK.
+
 ### MCP server: Claude Code, Codex, Cursor
 
 `@accuard/mcp` puts Accuard in any MCP client. The agent gets six tools, and none that approve,
@@ -716,7 +808,6 @@ under [`@accuard`](https://www.npmjs.com/org/accuard).
 ### Known limits of Phase 6
 
 - An approved transaction is sent as the human saw it; it is not simulated again first.
-  Phase 7 adds a re-check against the approval card.
 - `waitForReceipt` waits up to two minutes for each transaction.
 - The x402 guard checks the payment's fields, not its signature: put it where the client
   builds the authorization, before signing.

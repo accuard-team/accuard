@@ -16,6 +16,7 @@ import type {
   LoadedPolicy,
   LogEntry,
   PolicyStore,
+  ThreatFeed,
 } from '@accuard/policy';
 import { ScanSession, withClassifier } from '@accuard/scanner';
 import type { Classifier, ScanResult } from '@accuard/scanner';
@@ -69,6 +70,11 @@ export interface AccuardOptions {
   receiptTimeoutMs?: number;
   /** Injectable clock for tests (ms). */
   clock?: () => number;
+  /**
+   * Known-bad addresses from a threat feed, looked up locally: a certain match blocks, an
+   * uncertain or disputed one asks a human. The threat network's `LocalFilter` fits as is.
+   */
+  threatFeed?: ThreatFeed;
 }
 
 export interface ReadResult {
@@ -119,6 +125,10 @@ export interface PendingApproval {
   /** After this moment (ms) it can no longer be approved; the agent has to ask again. */
   expiresAt: number;
   expired: boolean;
+  /** Hash of the intent that was judged. */
+  intentHash: Hex;
+  /** Hash of the decision's log entry: it names this decision in this log and no other. */
+  decisionHash: Hex;
   /** The intent as judged; amounts are base-unit strings. */
   intent: unknown;
   reasons: Decision['reasons'];
@@ -160,6 +170,7 @@ export class Accuard {
       policy,
       store,
       ...(options.clock ? { clock: options.clock } : {}),
+      ...(options.threatFeed ? { threatFeed: options.threatFeed } : {}),
       ...(options.stockRegistry !== undefined
         ? { stockRegistry: readJsonOrValue(options.stockRegistry) }
         : {}),
@@ -280,12 +291,20 @@ export class Accuard {
   }
 
   /** A human's answer to a `needs_approval` decision. Prove who `approver` is before calling. */
-  approve(seq: number, approver: string) {
-    return this.engine.resolveApproval(seq, { approved: true, approver });
+  approve(seq: number, approver: string, evidence?: unknown) {
+    return this.engine.resolveApproval(seq, {
+      approved: true,
+      approver,
+      ...(evidence !== undefined ? { evidence } : {}),
+    });
   }
 
-  reject(seq: number, approver: string) {
-    return this.engine.resolveApproval(seq, { approved: false, approver });
+  reject(seq: number, approver: string, evidence?: unknown) {
+    return this.engine.resolveApproval(seq, {
+      approved: false,
+      approver,
+      ...(evidence !== undefined ? { evidence } : {}),
+    });
   }
 
   /** Send a decision a human approved. Works once per decision. */
@@ -327,6 +346,8 @@ export class Accuard {
         ts: e.ts,
         expiresAt: e.ts + ttl,
         expired: now - e.ts > ttl,
+        intentHash: e.intentHash,
+        decisionHash: e.entryHash,
         intent: body['intent'],
         reasons: (body['reasons'] as Decision['reasons']) ?? [],
         card: (body['card'] as Decision['card']) ?? null,

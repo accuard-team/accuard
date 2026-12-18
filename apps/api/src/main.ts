@@ -64,7 +64,7 @@ try {
 }
 if (config.listen.port !== 0) await checkPort(config.listen.port, config.listen.host);
 
-const { listen, agents, keys } = await loadConfig(path, process.env, {
+const { listen, agents, keys, desk, notifier } = await loadConfig(path, process.env, {
   log: (line) => console.log(line),
 }).catch((error: unknown) => {
   if (error instanceof ForkError) {
@@ -91,7 +91,12 @@ const stop = () => {
   server.close();
   for (const d of agents.values()) d.close();
 };
-const server = createApi({ agents, keys });
+const server = createApi({
+  agents,
+  keys,
+  ...(desk ? { desk } : {}),
+  ...(notifier ? { notifier } : {}),
+});
 server.once('error', (error: NodeJS.ErrnoException) => {
   // Someone took the port while the chain was being copied.
   console.error(
@@ -107,6 +112,10 @@ server.listen(listen.port, listen.host, () => {
   console.log(
     `Ready on http://${listen.host}:${port} (agent${agents.size === 1 ? '' : 's'} ${names}).`,
   );
+  if (desk) console.log(`Approvers sign in at ${desk.origin}/app`);
+  else if (notifier) {
+    console.warn('accuard-api: notify is set but no agent has approvers; nothing will be sent.');
+  }
 });
 process.on('SIGINT', stop);
 process.on('SIGTERM', stop);

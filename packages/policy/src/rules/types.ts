@@ -7,6 +7,7 @@ import type { StockRegistry } from '../registry.ts';
 import type { Simulation } from '../simulation.ts';
 import type { PolicyStore } from '../store.ts';
 import type { Address, Hex, TokenId } from '../util.ts';
+import type { ThreatFeed } from './threatFeed.ts';
 
 /** A problem a rule found. A rule that finds nothing returns an empty list, which means "pass". */
 export interface Finding {
@@ -40,6 +41,8 @@ export interface RuleContext {
   allowedAddresses: ReadonlySet<Address>;
   /** Contracts the owner listed, with their permitted selectors (`null` = any selector). */
   allowedContracts: ReadonlyMap<Address, ReadonlySet<Hex> | null>;
+  /** Known-bad addresses, looked up locally. `undefined` when the engine was given no feed. */
+  threatFeed: ThreatFeed | undefined;
 }
 
 export interface Rule {
