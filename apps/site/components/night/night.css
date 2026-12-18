@@ -1483,8 +1483,9 @@
   display: grid;
   justify-content: center;
   margin-top: clamp(40px, 7vh, 80px);
-  /* Edge to edge at any width, and sunk into the floor: the footer cuts the lower half off. */
-  margin-bottom: -0.27em;
+  /* Edge to edge at any width, and sunk into the floor: the footer cuts off the bottom fifth
+     of the capitals (they run from 0.176em to 1.042em once stretched). */
+  margin-bottom: -0.131em;
   font: 700 25vw / 1 var(--n-sans);
   letter-spacing: -0.055em;
   white-space: nowrap;
