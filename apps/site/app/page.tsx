@@ -1,17 +1,14 @@
-import { Approval } from '@/components/Approval';
 import { Checks } from '@/components/Checks';
 import { Closing } from '@/components/Closing';
 import { Hero } from '@/components/Hero';
 import { Nav } from '@/components/Nav';
-import { Guides } from '@/components/Guides';
 import { Lab } from '@/components/Lab';
 import { Playground } from '@/components/Playground';
-import { Replay } from '@/components/Replay';
 import { Statement } from '@/components/Statement';
+import { Ticker } from '@/components/Ticker';
 import { Status } from '@/components/Status';
 import { Proof } from '@/components/Proof';
 import { Quick } from '@/components/Quick';
-import { Tested } from '@/components/Tested';
 import '@/components/aurora.css';
 
 export default function Home() {
@@ -26,16 +23,13 @@ export default function Home() {
       <Nav />
       <main id="main">
         <Hero />
+        <Ticker />
         <Proof />
-        <Quick />
-        <Guides />
-        <Replay />
-        <Lab />
-        <Playground />
-        <Statement />
         <Checks />
-        <Approval />
-        <Tested />
+        <Statement />
+        <Lab />
+        <Quick />
+        <Playground />
         <Status />
       </main>
       <Closing />

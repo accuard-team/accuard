@@ -8,10 +8,9 @@ import { brand, links } from '@/lib/content';
 
 /** Sections of the home page, marked while they are read. */
 const sections = [
-  { id: 'install', label: 'Install' },
-  { id: 'guides', label: 'Guides' },
-  { id: 'replay', label: 'Replay' },
+  { id: 'checks', label: 'How it works' },
   { id: 'lab', label: 'Attack lab' },
+  { id: 'install', label: 'Developers' },
   { id: 'playground', label: 'Playground' },
 ];
 
