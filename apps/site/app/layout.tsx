@@ -1,11 +1,18 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
-import { Chivo_Mono, Host_Grotesk } from 'next/font/google';
+import { Chivo_Mono, Host_Grotesk, Michroma } from 'next/font/google';
 import { brand, ogAlt } from '@/lib/content';
 import './globals.css';
 
 // One family does the talking; the mono is only for real data (addresses, calldata, Morse).
 const host = Host_Grotesk({ subsets: ['latin'], variable: '--font-host', display: 'swap' });
+// The banner's wide face: the hero line, section titles, figures and the wordmark.
+const michroma = Michroma({
+  subsets: ['latin'],
+  weight: '400',
+  variable: '--font-wide',
+  display: 'swap',
+});
 const chivoMono = Chivo_Mono({
   subsets: ['latin'],
   variable: '--font-chivo-mono',
@@ -45,7 +52,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" data-type="software" className={`${host.variable} ${chivoMono.variable}`}>
+    <html lang="en" data-type="software" className={`${host.variable} ${chivoMono.variable} ${michroma.variable}`}>
       <body className="antialiased">{children}</body>
     </html>
   );
