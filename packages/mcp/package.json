@@ -1,6 +1,6 @@
 {
   "name": "@accuard/mcp",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "Accuard as an MCP server: lets Claude Code, Codex, Cursor and other MCP clients pay only through the Accuard firewall.",
   "license": "Apache-2.0",
   "homepage": "https://accuard.sh/docs/mcp",

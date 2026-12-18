@@ -1,6 +1,6 @@
 {
   "name": "@accuard/api",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "The Accuard server: holds an agent's wallet, checks every payment against the owner's policy, and signs only what passes.",
   "license": "Apache-2.0",
   "homepage": "https://accuard.sh/docs",

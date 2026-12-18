@@ -1,6 +1,6 @@
 {
   "name": "@accuard/policy",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "The Accuard policy engine: intents, calldata decoding, rules, limits and a hash-chained audit log.",
   "license": "Apache-2.0",
   "homepage": "https://accuard.sh/docs",
