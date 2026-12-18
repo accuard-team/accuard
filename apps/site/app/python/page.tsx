@@ -1,11 +1,12 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
-import { Closing } from '@/components/Closing';
 import { Nav } from '@/components/Nav';
+import { End } from '@/components/night/Sections';
 import { Verdict } from '@/components/Verdict';
 import { CodeFrame, InstallCommand } from '@/components/python/CodeFrame';
 import { docHref, docPage } from '@/lib/docs/nav';
 import { brand, ogAlt } from '@/lib/content';
+import '@/components/night/night.css';
 import './python.css';
 
 /*
@@ -56,7 +57,10 @@ export default function Page() {
         <Diel />
         <More />
       </main>
-      <Closing />
+      {/* The landing page's footer; its styles live under .night. */}
+      <div className="night">
+        <End home="/" />
+      </div>
     </>
   );
 }

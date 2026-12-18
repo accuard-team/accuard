@@ -477,14 +477,15 @@ function FootWord() {
   );
 }
 
-export function End() {
+/** `home` is the path of the landing page, for a page that is not it: its sections are there. */
+export function End({ home = '' }: { home?: string }) {
   const cols = [
     {
       title: 'Product',
       items: [
-        ['How it works', '#how'],
-        ['Attack lab', '#lab'],
-        ['Playground', '#playground'],
+        ['How it works', `${home}#how`],
+        ['Attack lab', `${home}#lab`],
+        ['Playground', `${home}#playground`],
         ...(links.app ? [['Open the app', links.app]] : []),
       ],
     },
