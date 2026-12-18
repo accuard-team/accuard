@@ -344,13 +344,75 @@
   overflow: hidden;
   text-align: center;
 }
+/* The banner's ground: two soft green bands rising to the right across black, with the words
+   in the dark channel between them. Each band is a blurred ellipse, so it has no edge; a
+   fine grain over the top stops the fade from stepping; the mask lets it die into the page. */
+.n-hero__aura {
+  position: absolute;
+  inset: 0 0 auto;
+  height: min(980px, 100%);
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(#000 48%, transparent 98%);
+  mask-image: linear-gradient(#000 48%, transparent 98%);
+}
+.n-hero__aura i {
+  position: absolute;
+  width: 140%;
+  height: 360px;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgb(0 172 130 / 0.95),
+    rgb(0 162 123 / 0.6) 45%,
+    rgb(0 150 115 / 0.2) 78%,
+    transparent
+  );
+  filter: blur(64px);
+  will-change: transform;
+}
+.n-hero__aura i:first-child {
+  left: -22%;
+  top: -215px;
+  transform: rotate(-17deg);
+  animation: n-aura-a 22s ease-in-out infinite alternate;
+}
+.n-hero__aura i:last-child {
+  right: -46%;
+  top: 400px;
+  transform: rotate(-17deg);
+  animation: n-aura-b 27s ease-in-out infinite alternate;
+}
+.n-hero__aura::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+}
+@keyframes n-aura-a {
+  from {
+    transform: translate3d(-2%, -8px, 0) rotate(-17deg);
+  }
+  to {
+    transform: translate3d(4%, 18px, 0) rotate(-15deg);
+  }
+}
+@keyframes n-aura-b {
+  from {
+    transform: translate3d(3%, 14px, 0) rotate(-17deg);
+  }
+  to {
+    transform: translate3d(-4%, -16px, 0) rotate(-19deg);
+  }
+}
 .n-hero__glow {
   position: absolute;
   inset: 0 0 auto;
   height: 720px;
   background:
-    radial-gradient(52% 62% at 50% 0%, rgb(255 255 255 / 0.1), transparent 70%),
-    radial-gradient(30% 36% at 50% 58%, rgb(0 222 163 / 0.07), transparent 70%);
+    radial-gradient(40% 50% at 50% 0%, rgb(255 255 255 / 0.05), transparent 70%);
   pointer-events: none;
 }
 .n-hero__in {
@@ -1542,6 +1604,7 @@
   .n-gate__tile,
   .n-gate__line::after,
   .n-foot__fx i,
+  .n-hero__aura i,
   .n-bar i {
     animation: none;
   }

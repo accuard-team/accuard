@@ -32,6 +32,10 @@ export function Hero() {
 
   return (
     <section id="top" ref={root} className="n-hero" aria-labelledby="hero-title">
+      <div className="n-hero__aura" aria-hidden="true">
+        <i />
+        <i />
+      </div>
       <div className="n-hero__glow" aria-hidden="true" />
 
       <div className="n-wrap n-hero__in">
