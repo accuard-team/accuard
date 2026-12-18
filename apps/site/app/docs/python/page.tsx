@@ -62,7 +62,8 @@ accuard up        # leave it running`}</Code>
         <li>
           <p>
             Send at least 0.01 testnet ETH to the address <C>init</C> printed. With less, the
-            payment below is blocked: one payment may not take more than 25% of the wallet.
+            payment below is blocked: one payment may not take more than 25% of the wallet.{' '}
+            <C>accuard status</C> shows the balance.
           </p>
         </li>
         <li>
@@ -75,7 +76,10 @@ accuard send --to 0x… --value 0.001 --reason "hosting bill"`}</Code>
           </p>
         </li>
         <li>
-          <p>Look at what is waiting, with the owner key, and answer:</p>
+          <p>
+            Look at what is waiting, with the owner key, and answer. Use the decision number{' '}
+            <C>send</C> printed; 12 is only an example:
+          </p>
           <Code title="Your terminal">{`source ~/.accuard/testnet/owner.env
 accuard pending
 accuard approve 12        # or: accuard reject 12`}</Code>
@@ -92,6 +96,7 @@ accuard approve 12        # or: accuard reject 12`}</Code>
 acc = Accuard()    # reads ACCUARD_URL and ACCUARD_KEY
 
 # Everything the agent reads from outside goes through read().
+post_text = "Thanks for the hosting, see you next month"
 acc.read(post_text, "x.com/@someone")
 
 result = acc.transfer(
@@ -130,8 +135,10 @@ else:
         </li>
       </ul>
       <p>
-        For tokens, add the token and its limits to the <DocLink slug="policy">policy file</DocLink>{' '}
-        and pass <C>token="0x…"</C>.
+        For tokens, add the token with <C>accuard token add 0x… --max-per-tx 0.5 --daily-cap 2</C>{' '}
+        on the server’s machine, restart <C>accuard up</C>, then pass <C>token="0x…"</C>. To let the
+        agent pay an address you trust without asking, use <C>accuard allow 0x…</C>. See the{' '}
+        <a href="/python#py-rules">Python page</a> for what else holds a payment.
       </p>
 
       <H2 id="exit-codes">Exit codes</H2>
@@ -188,7 +195,9 @@ accuard up --network mainnet`}</Code>
       <H2 id="diel-cloud">With Diel Cloud</H2>
       <p>
         A skill pack lets a Diel Cloud run pay through your {brand.name} server. The run gets the
-        agent key and nothing else. Setup is in the{' '}
+        agent key and nothing else. When a payment needs you, the run stops and notifies you with a
+        decision number; approve it within 10 minutes, then start the skill again with{' '}
+        <C>decision &lt;number&gt;</C>. Setup is in the{' '}
         <a href="https://github.com/accuard-team/accuard-diel-cloud" rel="noopener">
           accuard-diel-cloud
         </a>{' '}

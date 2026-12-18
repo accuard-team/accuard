@@ -245,8 +245,8 @@ accuard up        # leave it running`}
               Send at least 0.01 testnet ETH to the address <span className="mono">init</span>{' '}
               printed, for example from a testnet faucet. With less, the payment below is blocked:
               one payment may not take more than 25% of the wallet.{' '}
-              <span className="mono">accuard status</span> shows the balance. The testnet limits
-              are 0.01 ETH a payment and 0.05 ETH a day.
+              <span className="mono">accuard status</span> shows the balance. The testnet limits are
+              0.01 ETH a payment and 0.05 ETH a day.
             </p>
           </Step>
           <Step
@@ -309,10 +309,19 @@ accuard allow 0x…                      # pay it within the limits, no question
 accuard token add 0xaf3d…93f9 --max-per-tx 0.5 --daily-cap 2   # e.g. AAPL`;
 
 const holds: [string, string][] = [
-  ['A new address', 'After you approve one, payments to it still wait for an hour, unless you allow it.'],
-  ['Something suspicious was read', 'After the agent reads text that looks like an attack, every payment waits for 10 minutes.'],
+  [
+    'A new address',
+    'After you approve one, payments to it still wait for an hour, unless you allow it.',
+  ],
+  [
+    'Something suspicious was read',
+    'After the agent reads text that looks like an attack, every payment waits for 10 minutes.',
+  ],
   ['Too many tries', 'The sixth try in a minute waits; checks and blocked tries count too.'],
-  ['Code the policy does not name', 'Such as a token proxy’s implementation. token add lists it for you.'],
+  [
+    'Code the policy does not name',
+    'Such as a token proxy’s implementation. token add lists it for you.',
+  ],
 ];
 
 function Rules() {
@@ -423,8 +432,8 @@ function Script() {
               <h3>Tokens and other calls</h3>
               <p>
                 Add the token with <span className="mono">accuard token add</span> (below), then
-                pass <span className="mono">token="0x…"</span>. For other calls, build an intent with{' '}
-                <span className="mono">contract_call</span> and send it with{' '}
+                pass <span className="mono">token="0x…"</span>. For other calls, build an intent
+                with <span className="mono">contract_call</span> and send it with{' '}
                 <span className="mono">acc.send</span>; the contract must be in the policy.
               </p>
             </li>
