@@ -380,8 +380,16 @@ class Accuard:
 
         Returns a ``SendResult`` whose status is ``sent``/``failed`` (approved and executed) or
         ``rejected``. Raises ``TimeoutError`` if the owner has not answered in ``timeout``
-        seconds; the decision stays unsent.
+        seconds; the decision stays unsent. Raises ``AccuardError`` at once if ``seq`` is not a
+        payment that was held for the owner, rather than waiting for an answer that cannot come.
         """
+        held = any(entry.get("kind") == "decision" and entry.get("seq") == seq
+                   and isinstance(entry.get("body"), dict)
+                   and entry["body"].get("verdict") == "needs_approval"
+                   for entry in self.logs(500))
+        if not held:
+            raise AccuardError(f"Decision {seq} is not a payment held for the owner. "
+                               "`accuard pending` lists the ones that are.")
         deadline = time.monotonic() + timeout
         while True:
             status = self.approval_status(seq)
