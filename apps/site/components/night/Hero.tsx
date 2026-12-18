@@ -4,7 +4,6 @@ import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } fr
 import { useEffect, useRef, useState } from 'react';
 import { Console } from '@/components/night/Console';
 import { Btn, EASE } from '@/components/night/motion';
-import { Outcrop } from '@/components/night/Rocks';
 import { hero, links } from '@/lib/content';
 
 /** What the firewall stands in front of. The last word of the headline turns through these. */
@@ -16,7 +15,6 @@ export function Hero() {
   const root = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: root, offset: ['start start', 'end start'] });
   const lift = useTransform(scrollYProgress, [0, 1], [0, -90]);
-  const drift = useTransform(scrollYProgress, [0, 1], [0, 140]);
   const tilt = useTransform(scrollYProgress, [0, 0.45], [7, 0]);
   const grow = useTransform(scrollYProgress, [0, 0.45], [0.955, 1]);
 
@@ -35,16 +33,6 @@ export function Hero() {
   return (
     <section id="top" ref={root} className="n-hero" aria-labelledby="hero-title">
       <div className="n-hero__glow" aria-hidden="true" />
-      <motion.div className="n-hero__rock n-hero__rock--l" style={still ? undefined : { y: drift }} aria-hidden="true">
-        <motion.div initial={still ? false : { opacity: 0, x: -60 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 1.6, delay: 0.3, ease: EASE }}>
-          <Outcrop />
-        </motion.div>
-      </motion.div>
-      <motion.div className="n-hero__rock n-hero__rock--r" style={still ? undefined : { y: drift }} aria-hidden="true">
-        <motion.div initial={still ? false : { opacity: 0, x: 60 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 1.6, delay: 0.3, ease: EASE }}>
-          <Outcrop flip />
-        </motion.div>
-      </motion.div>
 
       <div className="n-wrap n-hero__in">
         <motion.h1 id="hero-title" className="n-hero__title" {...rise(0.1)}>

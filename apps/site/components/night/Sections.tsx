@@ -7,7 +7,6 @@ import { Logo } from '@/components/Logo';
 import { Console, type View } from '@/components/night/Console';
 import { docs } from '@/components/night/Nav';
 import { Btn, Count, EASE, Pill, Reveal, Words } from '@/components/night/motion';
-import { Range } from '@/components/night/Rocks';
 import { figures } from '@/components/Proof';
 import {
   auditLog,
@@ -501,7 +500,6 @@ export function End() {
             </Btn>
           </Reveal>
         </div>
-        <Range className="n-cta__range" />
       </section>
 
       <div className="n-foot">
