@@ -454,6 +454,99 @@
   gap: 6px;
   margin-top: 34px;
 }
+.n-hero__ca {
+  max-width: 100%;
+  margin-top: 22px;
+}
+
+/* The token's contract address: the symbol, the address (press it to copy) and its page. */
+.n-ca {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  height: 44px;
+  padding: 0 6px;
+  border: 1px solid var(--n-line-2);
+  border-radius: 999px;
+  background: rgb(17 17 17 / 0.82);
+  font: 400 13px/1 var(--n-sans);
+  color: var(--n-mute);
+  text-align: left;
+}
+.n-ca__sym {
+  flex: none;
+  padding: 6px 9px;
+  border-radius: 999px;
+  background: var(--n-2);
+  font: 600 12px/1 var(--n-sans);
+  letter-spacing: 0.04em;
+  color: #fff;
+}
+.n-ca__copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: 100%;
+  padding: 0 10px;
+  border-radius: 999px;
+  color: var(--n-mute);
+  cursor: pointer;
+  transition: color 300ms var(--n-ease);
+}
+.n-ca__copy:hover {
+  color: #fff;
+}
+.n-ca__label {
+  flex: none;
+  color: var(--n-dim);
+}
+.n-ca__addr {
+  min-width: 0;
+  font: 400 13px/1 var(--font-mono);
+  color: #fff;
+  white-space: nowrap;
+}
+.n-ca__short,
+.n-ca--short .n-ca__full,
+.n-ca--short .n-ca__label,
+.n-ca--short .n-ca__view {
+  display: none;
+}
+.n-ca--short .n-ca__short {
+  display: inline;
+}
+.n-ca__ico {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+}
+.n-ca__copy[data-copied='true'] .n-ca__ico {
+  color: var(--n-accent);
+}
+.n-ca__link {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 100%;
+  padding: 0 10px 0 12px;
+  border-left: 1px solid var(--n-line-2);
+  font: 600 13px/1 var(--n-sans);
+  color: #fff;
+  white-space: nowrap;
+  transition: color 300ms var(--n-ease);
+}
+.n-ca__link:hover {
+  color: var(--n-accent);
+}
+.n-ca__copy:focus-visible,
+.n-ca__link:focus-visible {
+  outline: 2px solid var(--n-accent);
+  outline-offset: -2px;
+}
 .n-hero__stage {
   position: relative;
   z-index: 2;
@@ -1641,6 +1734,16 @@
   .n-wrap,
   .night.landing main > section .wrap {
     width: calc(100% - 40px);
+  }
+
+  /* The contract address: the middle of it is left out, and the copy still takes all of it. */
+  .n-ca__full,
+  .n-ca__label,
+  .n-ca__view {
+    display: none;
+  }
+  .n-ca__short {
+    display: inline;
   }
 
   /* Nav: the app stays one tap away. */

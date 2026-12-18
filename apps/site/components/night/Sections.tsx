@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring } 
 import { useEffect, useId, useRef, useState } from 'react';
 import { shots } from '@/components/Checks';
 import { Logo } from '@/components/Logo';
+import { Ca } from '@/components/night/Ca';
 import { Console, type View } from '@/components/night/Console';
 import { bandMarks } from '@/components/night/marks';
 import { docs } from '@/components/night/Nav';
@@ -561,6 +562,7 @@ export function End({ home = '' }: { home?: string }) {
                 </svg>
               </a>
             </div>
+            <Ca short />
             <small>{status.foot}</small>
           </div>
           {cols.map((c) => (

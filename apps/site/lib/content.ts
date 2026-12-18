@@ -37,6 +37,18 @@ export const links = {
 };
 
 /**
+ * The ACRD token: its contract address on Robinhood Chain and its page on Pons, where it was
+ * launched. The address is shown in the hero and the footer (components/night/Ca.tsx).
+ */
+export const token = {
+  symbol: 'ACRD',
+  chain: 'Robinhood Chain',
+  address: '0x11a467d7e1a7d101ad25e42ca92239dc1878d01a',
+  url: 'https://ponsfamily.com/launchpad/0x11a467d7e1a7d101ad25e42ca92239dc1878d01a',
+  venue: 'Pons',
+} as const;
+
+/**
  * Early access. Set NEXT_PUBLIC_WAITLIST_ENDPOINT at build time to a URL that accepts a JSON
  * POST of { email, building } (Formspree, Basin, Getform and similar all do). With it set, every
  * "Get early access" button leads to the form in the closing section. Without it there is

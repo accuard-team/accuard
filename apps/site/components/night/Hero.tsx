@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
+import { Ca } from '@/components/night/Ca';
 import { Console } from '@/components/night/Console';
 import { Btn, EASE } from '@/components/night/motion';
 import { hero, links } from '@/lib/content';
@@ -74,6 +75,9 @@ export function Hero() {
           <Btn href="#how" kind="ghost" size="lg">
             See how it works
           </Btn>
+        </motion.div>
+        <motion.div className="n-hero__ca" {...rise(0.42)}>
+          <Ca />
         </motion.div>
       </div>
 
