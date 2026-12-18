@@ -72,7 +72,9 @@ def _decision_lines(decision: Decision) -> List[str]:
     out = [title[decision.decision] + (f"  (decision {decision.seq})"
                                        if decision.seq is not None else "")]
     out += [f"  - {r.message}  [{r.code}]" for r in decision.reasons]
-    out += _card_lines(decision.card)
+    said = {r.message for r in decision.reasons}
+    out += [line for line in _card_lines(decision.card)
+            if not line.startswith("  Warning:") or line[len("  Warning:      "):] not in said]
     return out
 
 
@@ -82,7 +84,9 @@ def _decision_exit(decision: Decision) -> int:
 
 def _send_lines(result: SendResult) -> List[str]:
     if result.status == "sent":
-        out = [f"SENT  {result.tx_hash}"]
+        again = " (already sent earlier; do not send it again)" if result.raw.get(
+            "alreadySent") else ""
+        out = [f"SENT  {result.tx_hash}{again}"]
         if result.receipt:
             out.append(f"  receipt: {result.receipt.get('status')} "
                        f"in block {result.receipt.get('blockNumber')}")
@@ -233,7 +237,8 @@ def cmd_status(args: argparse.Namespace) -> int:
         f"agent    {wallet.agent_id}",
         f"wallet   {intents.checksum_address(wallet.address)}",
         f"chain    {wallet.chain_id}",
-    ])
+    ] + ([f"balance  {intents.format_units(int(wallet.raw['balance']), 18)} ETH"]
+         if str(wallet.raw.get("balance", "")).isdigit() else []))
     return EXIT_OK
 
 
@@ -275,7 +280,28 @@ def cmd_send(args: argparse.Namespace) -> int:
 
 
 def cmd_execute(args: argparse.Namespace) -> int:
-    result = _client(args).send_approved(args.seq)
+    acc = _client(args)
+    sent = acc.sent_tx(args.seq)
+    if sent:
+        result = SendResult({"status": "sent", "seq": args.seq, "txHash": sent,
+                             "alreadySent": True})
+        _emit(args, result.raw, _send_lines(result))
+        return EXIT_OK
+    verdict = acc.verdict_of(args.seq)
+    if verdict is None:
+        raise AccuardError(f"There is no decision {args.seq}. Use the number `send` printed.")
+    if verdict == "needs_approval":
+        answer = acc.approval_status(args.seq)
+        if answer == "rejected":
+            result = SendResult({"status": "rejected", "seq": args.seq})
+            _emit(args, result.raw, _send_lines(result))
+            return EXIT_FAILED
+        if answer is None:
+            _emit(args, {"status": "needs_approval", "seq": args.seq},
+                  [f"Decision {args.seq} is still waiting for the owner. Nothing was sent.",
+                   f"  Or wait for the answer:  accuard wait {args.seq}"])
+            return EXIT_HELD
+    result = acc.send_approved(args.seq)
     _emit(args, result.raw, _send_lines(result))
     return _send_exit(result)
 
@@ -299,8 +325,14 @@ def cmd_pending(args: argparse.Namespace) -> int:
         body = entry.get("body") or {}
         intent = body.get("intent") or {}
         age = max(0, int((now - (entry.get("ts") or now)) / 1000))
-        lines.append(f"decision {entry.get('seq')}  ({age}s ago)  to {intent.get('to')}  "
-                     f"value {intent.get('value')}")
+        value = intent.get("value")
+        what = (f"{intents.format_units(int(value), 18)} ETH"
+                if str(value or "").isdigit() and int(value) and intent.get("data") in (None, "0x")
+                else "a contract call" if intent.get("data") not in (None, "0x")
+                else "0 ETH")
+        kind = "check " if body.get("checkOnly") else ""
+        lines.append(f"{kind}decision {entry.get('seq')}  ({age}s ago)  to {intent.get('to')}  "
+                     f"{what}")
         if intent.get("reason"):
             lines.append(f"  Agent says: {intent['reason']}")
         lines += [f"  - {r.get('message')}  [{r.get('code')}]" for r in body.get("reasons") or []]
@@ -317,7 +349,8 @@ def cmd_resolve(args: argparse.Namespace) -> int:
     if result.get("newlyKnown"):
         lines.append(f"  now known addresses: {', '.join(result['newlyKnown'])}")
     if approved:
-        lines.append(f"  The agent sends it with:  accuard execute {args.seq}")
+        lines.append(f"  If the agent is not already waiting for it, it sends it with:  "
+                     f"accuard execute {args.seq}  (within 10 minutes)")
     _emit(args, result, lines)
     return EXIT_OK
 

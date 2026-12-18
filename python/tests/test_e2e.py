@@ -145,16 +145,31 @@ class EndToEnd(unittest.TestCase):
         self.assertNotIn(f"decision {held.seq} ", out)
         code, out = self.cli("wait", str(second.seq), "--timeout", "0.2")
         self.assertEqual(code, 3, out)
+        code, out = self.cli("execute", str(second.seq))  # not answered yet: held, not failed
+        self.assertEqual(code, 3, out)
+        self.assertIn("still waiting for the owner", out)
         code, out = self.cli("reject", str(second.seq))
         self.assertEqual(code, 0, out)
         code, out = self.cli("wait", str(second.seq))
         self.assertEqual(code, 5, out)
+        code, out = self.cli("execute", str(second.seq))
+        self.assertEqual(code, 5, out)
+        self.assertIn("REJECTED", out)
         self.assertEqual(self.agent.send_approved(second.seq).status, "failed")
+
+        # Already sent: wait and execute report the transaction instead of a failure.
+        for command in ("wait", "execute"):
+            code, out = self.cli(command, str(held.seq))
+            self.assertEqual(code, 0, out)
+            self.assertIn(done.tx_hash, out)
+            self.assertIn("already sent", out)
 
         # A number that is not a held payment (here the approval entry) fails at once.
         code, out = self.cli("wait", str(second.seq + 1), "--timeout", "30")
         self.assertEqual(code, 2, out)
-        self.assertIn("not a payment held for the owner", out)
+        self.assertIn(f"no decision {second.seq + 1}", out)
+        code, out = self.cli("execute", str(10**6))
+        self.assertEqual(code, 2, out)
 
 
 if __name__ == "__main__":
