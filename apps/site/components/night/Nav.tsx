@@ -59,9 +59,49 @@ export function Nav() {
   const [menu, setMenu] = useState(false);
   const [open, setOpen] = useState(false);
 
+  // This page's address never carries a fragment. A link to one of its sections scrolls
+  // there and leaves the address alone; arriving with a fragment (from another page, or an
+  // old link) goes to the section and then drops it.
   useEffect(() => {
-    // An old link to the top of the page: the address is the page itself.
-    if (location.hash === '#top') history.replaceState(null, '', location.pathname + location.search);
+    const clean = () => history.replaceState(null, '', location.pathname + location.search);
+    const go = (id: string) => {
+      const el = id ? document.getElementById(id) : null;
+      if (el) {
+        el.scrollIntoView();
+        // The skip link is for the keyboard: focus has to follow it.
+        if (id === 'main') {
+          el.setAttribute('tabindex', '-1');
+          el.focus({ preventScroll: true });
+        }
+      } else if (!id || id === 'top') {
+        window.scrollTo({ top: 0 });
+      }
+      return Boolean(el) || !id || id === 'top';
+    };
+    if (location.hash) {
+      let id = location.hash.slice(1);
+      try {
+        id = decodeURIComponent(id);
+      } catch {
+        /* Not a valid fragment: keep it as written. */
+      }
+      go(id);
+      clean();
+    }
+    const click = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = (e.target as Element | null)?.closest?.('a[href]') as HTMLAnchorElement | null;
+      if (!a || a.target === '_blank' || !a.hash) return;
+      if (a.origin !== location.origin || a.pathname !== location.pathname) return;
+      if (!go(decodeURIComponent(a.hash.slice(1)))) return;
+      e.preventDefault();
+      if (location.hash) clean();
+    };
+    document.addEventListener('click', click);
+    return () => document.removeEventListener('click', click);
+  }, []);
+
+  useEffect(() => {
     const on = () => setScrolled(window.scrollY > 12);
     on();
     window.addEventListener('scroll', on, { passive: true });
@@ -93,11 +133,10 @@ export function Nav() {
           href="/"
           className="n-nav__logo"
           onClick={(e) => {
-            // Already on this page: go to the top without reloading, and leave no fragment.
+            // Already on this page: go to the top without reloading.
             if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
             e.preventDefault();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-            history.replaceState(null, '', location.pathname + location.search);
+            window.scrollTo({ top: 0 });
           }}
         >
           <Logo size={22} />
