@@ -50,7 +50,7 @@ function GateFallback() {
     >
       <defs>
         <pattern id={`${id}r`} width="1440" height="28" patternUnits="userSpaceOnUse">
-          <path d="M0 27.5H1440" stroke="#16241f" strokeWidth="1" />
+          <path d="M0 27.5H1440" stroke="#161616" strokeWidth="1" />
         </pattern>
         <radialGradient id={`${id}b`}>
           <stop offset="0" stopColor="#f0584c" stopOpacity="0.85" />
@@ -61,13 +61,13 @@ function GateFallback() {
           <stop offset="1" stopColor="#e8a33a" stopOpacity="0" />
         </radialGradient>
       </defs>
-      <rect width="1440" height="900" fill="#0b1411" />
+      <rect width="1440" height="900" fill="#0a0a0a" />
       <rect width="1440" height="900" fill={`url(#${id}r)`} />
-      <path d={`M${gx} 120V780`} stroke="#edf2ee" strokeOpacity="0.16" strokeWidth="1.2" />
+      <path d={`M${gx} 120V780`} stroke="#f5f5f5" strokeOpacity="0.16" strokeWidth="1.2" />
       {streaks.map((s, i) => {
         // Gradients on a flat line have no box to fill, so each streak is a dim tail and a head.
         const after = s.x > gx;
-        const colour = after ? '#3fbf86' : '#cbdbd3';
+        const colour = after ? '#00dea3' : '#d4d4d4';
         const o = after ? s.o * 1.5 : s.o;
         return (
           <g key={i} stroke={colour} strokeWidth="1.6" strokeLinecap="round">

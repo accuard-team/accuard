@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { BRAND } from '../brand.ts';
 import { GateField } from '../components/gate-field.tsx';
 import { Verdict } from '../components/ui.tsx';
-import { ROADMAP } from '../lib/roadmap.ts';
+import { BUILT } from '../lib/roadmap.ts';
 import type { Verdict as V } from '../lib/types.ts';
 
 const FLOW = [
@@ -148,16 +148,16 @@ export default function Home() {
           <h2 id="status">What is built</h2>
           <div className="road">
             <p className="lead">
-              Pre-release. Phases 1 to 4 are built and tested; there is no SDK, approval app or
-              on-chain guard yet. Do not protect real funds with it.
+              Pre-release. The SDK, MCP server and API server are on npm; there is no hosted
+              service or on-chain guard yet, so do not protect real funds with it.
             </p>
             <ol className="road__rows">
-              {ROADMAP.map((r) => (
-                <li key={r.phase}>
-                  <span className="mono mute">{r.phase}</span>
-                  <span>{r.what}</span>
-                  <span className="road__state" data-done={r.built ? '' : undefined}>
-                    {r.built ? 'Built and tested' : 'Planned'}
+              {BUILT.map((what, i) => (
+                <li key={what}>
+                  <span className="mono mute">{i + 1}</span>
+                  <span>{what}</span>
+                  <span className="road__state" data-done="">
+                    Built and tested
                   </span>
                 </li>
               ))}

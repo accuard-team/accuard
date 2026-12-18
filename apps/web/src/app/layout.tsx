@@ -8,7 +8,7 @@ import { WorkspaceBar } from '../components/workspace-bar.tsx';
 import { idleMinutes, siteUrl } from '../server/config.ts';
 import './globals.css';
 
-// The site's two families, as files in this repository: nothing is fetched from another origin.
+// The site's families, as files in this repository: nothing is fetched from another origin.
 // One family does the talking; the mono is only for real data (addresses, calldata, hashes).
 const host = localFont({
   src: '../fonts/host-grotesk-latin.woff2',
@@ -20,6 +20,20 @@ const chivoMono = localFont({
   src: '../fonts/chivo-mono-latin.woff2',
   weight: '100 900',
   variable: '--font-chivo-mono',
+  display: 'swap',
+});
+
+// The marketing site's two reading faces: Geist for text, Domine for the headline.
+const geist = localFont({
+  src: '../fonts/geist-latin.woff2',
+  weight: '100 900',
+  variable: '--font-geist',
+  display: 'swap',
+});
+const domine = localFont({
+  src: '../fonts/domine-latin.woff2',
+  weight: '400 700',
+  variable: '--font-domine',
   display: 'swap',
 });
 
@@ -53,7 +67,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   // Every page is rendered per request, so each gets its own CSP nonce (see proxy.ts).
   await connection();
   return (
-    <html lang="en" className={`${host.variable} ${chivoMono.variable}`}>
+    <html lang="en" className={`${host.variable} ${chivoMono.variable} ${geist.variable} ${domine.variable}`}>
       <body className="flex min-h-screen flex-col antialiased">
         <a href="#main" className="skip sr-only focus:not-sr-only">
           Skip to content
