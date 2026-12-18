@@ -23,9 +23,22 @@ const chivoMono = localFont({
   display: 'swap',
 });
 
+const description = `${BRAND.tagline}, for ${BRAND.chain}. Scan untrusted text, check transactions against a policy, and review the audit log.`;
+
 export const metadata: Metadata = {
   title: { default: pageTitle(), template: `%s · ${BRAND.name}` },
-  description: `${BRAND.tagline}, for ${BRAND.chain}. Scan untrusted text, check transactions against a policy, and review the audit log.`,
+  description,
+  // A shared link shows a card: the image is opengraph-image.png beside this file, and its
+  // absolute URL needs a base. The app lives at app.accuard.sh.
+  metadataBase: new URL('https://app.accuard.sh'),
+  openGraph: {
+    type: 'website',
+    url: '/',
+    siteName: BRAND.name,
+    title: pageTitle(),
+    description,
+  },
+  twitter: { card: 'summary_large_image', title: pageTitle(), description },
   referrer: 'no-referrer',
   robots: { index: false, follow: false },
 };
