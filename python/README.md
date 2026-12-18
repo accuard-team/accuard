@@ -75,9 +75,58 @@ else:
   `check` before every `send`: `send` checks too.
 - `sent` without a receipt means it was broadcast but not yet confirmed. Do not send it again.
 
-For tokens pass `token="0x..."`, after adding the token and its limits to `tokens` in
-`policy.json`. For other calls build an intent with `contract_call` and use `acc.send(intent)`;
-the contract must be listed in the policy.
+For other calls build an intent with `contract_call` and use `acc.send(intent)`; the contract
+must be listed in the policy.
+
+## Tokens
+
+A new wallet's policy knows only ETH. To pay in an ERC-20, such as a Robinhood stock token:
+
+1. Add the token to `tokens` in `policy.json`. Limits are in base units (18 decimals here, so
+   `500000000000000000` is 0.5 AAPL). Without `untrustedMaxPerTx` it is 0, and a payment to a
+   new address is blocked instead of waiting for you.
+
+   ```json
+   {
+     "address": "0xaf3d76f1834a1d425780943c99ea8a608f8a93f9",
+     "symbol": "AAPL",
+     "decimals": 18,
+     "maxPerTx": "500000000000000000",
+     "dailyCap": "2000000000000000000",
+     "untrustedMaxPerTx": "500000000000000000"
+   }
+   ```
+
+2. If the token is a proxy, list the code it runs. Every Robinhood stock token is a beacon
+   proxy, and the firewall holds any payment that runs code the policy does not name
+   (`UNKNOWN_CALLEE`, with the address). Look the implementation up yourself and add it to
+   `simulation.allowedCallees`:
+
+   ```bash
+   beacon=$(cast implementation --beacon 0xaf3d76f1834a1d425780943c99ea8a608f8a93f9 \
+            --rpc-url https://rpc.mainnet.chain.robinhood.com)
+   cast call $beacon "implementation()(address)" --rpc-url https://rpc.mainnet.chain.robinhood.com
+   ```
+
+   When the token is upgraded, the new code is not listed, and payments wait for you again
+   until you check it and list it.
+
+3. Restart `accuard up`.
+
+Then send amounts in base units, or let the client convert:
+
+```bash
+accuard send --to 0x... --token 0xaf3d76f1834a1d425780943c99ea8a608f8a93f9 --amount 0.1 --decimals 18
+```
+
+```python
+acc.transfer(to="0x...", token="0xaf3d76f1834a1d425780943c99ea8a608f8a93f9",
+             amount=parse_units("0.1", 18), reason="rent share")
+```
+
+The amount and token in the intent are only what the agent says. The firewall reads the
+calldata, and blocks an intent whose stated amount or token differs from it
+(`DECLARED_AMOUNT_MISMATCH`, `DECLARED_TOKEN_MISMATCH`).
 
 ## Exit codes
 

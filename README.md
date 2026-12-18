@@ -394,6 +394,9 @@ approving: what the agent says, what the calldata asks for, and what the simulat
   unexpected recipient. Allowlist the fee address or the token's design will block payments.
 - Swaps through pools call contracts the policy does not list. Add them to `allowedCallees`,
   or set `unknownCallees` to `needs_approval` or `ignore`.
+- A token behind a proxy runs its code in an implementation contract, which counts as a callee.
+  Every Robinhood stock token is a beacon proxy, so list the implementation in `allowedCallees`
+  or each payment in it waits for approval (`UNKNOWN_CALLEE`). After an upgrade it waits again.
 - A fork's first look at an address goes to the upstream RPC: on Robinhood testnet that took
   300–700 ms, against 4–6 ms once cached, and the fork itself takes about 3 s to start. Start
   it and call `warmUp()` before the agent needs it.
