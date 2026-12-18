@@ -1322,11 +1322,16 @@ details > summary::marker {
   }
 }
 
-/* The hero: the gate field behind the opening words. */
+/* The hero: the site's green bands behind the opening words. */
 .hero {
   position: relative;
   isolation: isolate;
-  overflow: hidden;
+}
+/* The bands start behind the bar and the workspace strip, so they have no top edge; the strip
+   stays readable above them. */
+.ws {
+  position: relative;
+  z-index: 1;
 }
 @media (min-width: 900px) {
   .hero.band--head {
@@ -1338,44 +1343,60 @@ details > summary::marker {
   position: relative;
   z-index: 1;
 }
-.gf {
+/* The site's ground: two soft green bands rising to the right across black, with the words in
+   the dark channel between them. Each band is a blurred ellipse, so it has no edge, and the
+   mask lets it die into the page below. */
+.hero__aura {
   position: absolute;
-  inset: 0;
+  inset: calc(-1 * (var(--nav) + 72px)) 0 0;
   z-index: 0;
-  pointer-events: none;
   overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(#000 52%, transparent 98%);
+  mask-image: linear-gradient(#000 52%, transparent 98%);
 }
-.gf__fallback,
-.gf__canvas {
+.hero__aura i {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
+  width: 140%;
+  height: 340px;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgb(0 172 130 / 0.95),
+    rgb(0 162 123 / 0.6) 45%,
+    rgb(0 150 115 / 0.2) 78%,
+    transparent
+  );
+  filter: blur(64px);
+  will-change: transform;
 }
-.gf__canvas {
-  opacity: 0;
-  transition: opacity 900ms linear;
+.hero__aura i:first-child {
+  left: -22%;
+  top: -215px;
+  transform: rotate(-17deg);
+  animation: aura-a 22s ease-in-out infinite alternate;
 }
-.gf[data-gl='on'] .gf__canvas {
-  opacity: 1;
+.hero__aura i:last-child {
+  right: -46%;
+  top: 410px;
+  transform: rotate(-17deg);
+  animation: aura-b 27s ease-in-out infinite alternate;
 }
-.gf[data-gl='on'] .gf__fallback {
-  visibility: hidden;
-  transition: visibility 0s linear 900ms;
-}
-@media (prefers-reduced-motion: reduce) {
-  .gf[data-gl='on'] .gf__fallback {
-    transition: none;
+@keyframes aura-a {
+  from {
+    transform: translate3d(-2%, -8px, 0) rotate(-17deg);
+  }
+  to {
+    transform: translate3d(4%, 18px, 0) rotate(-15deg);
   }
 }
-/* The field melts into the band below it. */
-.gf::after {
-  content: '';
-  position: absolute;
-  inset: auto 0 0 0;
-  height: 96px;
-  background: linear-gradient(to bottom, transparent, var(--bg));
+@keyframes aura-b {
+  from {
+    transform: translate3d(3%, 14px, 0) rotate(-17deg);
+  }
+  to {
+    transform: translate3d(-4%, -16px, 0) rotate(-19deg);
+  }
 }
 @media (prefers-reduced-motion: no-preference) {
   .hero h1 {
@@ -1657,16 +1678,7 @@ body[data-menu-open] .nav {
   min-height: 44px;
 }
 
-/* The hero: the words in the middle, the gate behind them, a green light under the floor. */
-.hero::before {
-  content: '';
-  position: absolute;
-  z-index: 0;
-  inset: auto -10% -46% -10%;
-  height: 80%;
-  background: radial-gradient(50% 50% at 50% 50%, rgb(0 222 163 / 0.16), transparent 70%);
-  pointer-events: none;
-}
+/* The hero's headline. */
 .hero .section-head h1 {
   font-size: clamp(2.5rem, 1rem + 5vw, 4.75rem);
 }
