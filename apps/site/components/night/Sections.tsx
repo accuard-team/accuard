@@ -55,6 +55,15 @@ const head: Record<(typeof checks)[number]['name'], string> = {
 };
 
 export function Stack() {
+  // On a phone the cards sit in a row and are swiped; the dots say which one is in view.
+  const [at, setAt] = useState(0);
+  const seen = (e: React.UIEvent<HTMLOListElement>) => {
+    const el = e.currentTarget;
+    const first = el.firstElementChild as HTMLElement | null;
+    if (!first) return;
+    const step = first.offsetWidth + parseFloat(getComputedStyle(el).columnGap || '0');
+    setAt(Math.max(0, Math.min(checks.length - 1, Math.round(el.scrollLeft / step))));
+  };
   return (
     <section id="checks" className="n-sec" aria-labelledby="checks-title">
       <div className="n-wrap">
@@ -70,7 +79,7 @@ export function Stack() {
           </Reveal>
         </header>
 
-        <ol className="n-stack">
+        <ol className="n-stack" onScroll={seen}>
           {checks.map((c, i) => {
             const cut = c.body.indexOf('. ');
             const first = cut > 0 ? c.body.slice(0, cut + 1) : c.body;
@@ -106,6 +115,11 @@ export function Stack() {
             );
           })}
         </ol>
+        <div className="n-dots" aria-hidden="true">
+          {checks.map((c, i) => (
+            <i key={c.name} data-on={i === at || undefined} />
+          ))}
+        </div>
       </div>
     </section>
   );

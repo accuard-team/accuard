@@ -323,11 +323,6 @@
   font: 400 20px/28px var(--n-sans);
   color: #fff;
 }
-@media (max-width: 480px) {
-  .n-nav .n-btn--dark {
-    display: none;
-  }
-}
 @media (min-width: 1040px) {
   .n-nav__links {
     display: flex;
@@ -879,6 +874,10 @@
   .n-stack__art {
     margin-right: -20px;
   }
+}
+
+.n-dots {
+  display: none;
 }
 
 /* ---------- With and without ---------- */
@@ -1552,5 +1551,466 @@
 @media (max-width: 919px) {
   .n-stack li {
     position: static;
+  }
+}
+
+/* ==========================================================================
+   The phone. Not the desktop page squeezed: the four checks are swiped, the
+   ways in are a list, the numbers a grid of four, and everything is spaced
+   and sized for a thumb.
+   ========================================================================== */
+@media (max-width: 699px) {
+  .night {
+    --n-nav: 60px;
+  }
+  .n-wrap,
+  .night.landing main > section .wrap {
+    width: calc(100% - 40px);
+  }
+
+  /* Nav: the app stays one tap away. */
+  .n-nav__end {
+    gap: 10px;
+  }
+  .n-nav .n-btn--dark {
+    height: 38px;
+    padding: 0 13px;
+    font-size: 13px;
+  }
+  .n-nav .n-btn--dark .n-btn__ico {
+    display: none;
+  }
+  .n-nav__burger {
+    width: 38px;
+    height: 38px;
+  }
+  .n-nav__burger i {
+    left: 10px;
+  }
+  .n-nav__burger i:first-child {
+    top: 14px;
+  }
+  .n-nav__burger i:last-child {
+    top: 21px;
+  }
+  .n-sheet {
+    max-height: calc(100dvh - var(--n-nav));
+    overflow-y: auto;
+  }
+  .n-sheet a {
+    padding: 15px 0;
+    font-size: 18px;
+    line-height: 26px;
+  }
+
+  /* Hero: the words first, then the console cut to its top. */
+  .n-hero {
+    padding-top: calc(var(--n-nav) + 44px);
+  }
+  .n-hero__glow {
+    height: 520px;
+  }
+  .night .n-hero__title {
+    font-size: clamp(2.25rem, 10.4vw, 2.75rem);
+    line-height: 1.16;
+  }
+  .n-hero__lead {
+    margin-top: 18px;
+    font-size: 16px;
+    line-height: 24px;
+  }
+  .n-hero__actions,
+  .n-cta__actions {
+    display: grid;
+    justify-items: stretch;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+    width: min(100%, 340px);
+    margin-top: 28px;
+  }
+  .n-hero__stage {
+    margin-top: 40px;
+  }
+  .n-bezel {
+    padding: 6px;
+    border-radius: 18px;
+  }
+  .n-console {
+    border-radius: 13px;
+  }
+  .n-console__main {
+    gap: 14px;
+    padding: 14px 14px 16px;
+  }
+  .n-console h4 {
+    font-size: 18px;
+    line-height: 24px;
+  }
+  .n-tiles {
+    gap: 10px;
+  }
+  .n-tile {
+    padding: 14px 14px 13px;
+  }
+  .n-tile__value {
+    margin-top: 8px;
+    font-size: 22px;
+  }
+  /* A note is a sentence: on a phone it wraps under its number, it is not cut short. */
+  .n-tile__note {
+    margin-top: 6px;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+    font-size: 11.5px;
+    line-height: 15px;
+  }
+  .n-card {
+    padding: 16px 16px 12px;
+  }
+  .n-bars {
+    height: 132px;
+  }
+  .n-hero .n-tile__note,
+  .n-hero .n-two > .n-card:last-child,
+  .n-hero .n-console__main > .n-card {
+    display: none;
+  }
+
+  /* Sections. */
+  .n-band {
+    padding-top: 48px;
+  }
+  .n-band ul {
+    gap: 36px;
+    padding-right: 36px;
+  }
+  .n-band li {
+    font-size: 18px;
+  }
+  .n-sec,
+  .night.landing main > section,
+  .night.landing main > section[data-ground] {
+    padding-top: 76px;
+  }
+  .n-part > .n-sec:last-child {
+    padding-bottom: 76px;
+  }
+  .n-head {
+    gap: 14px;
+    margin-bottom: 32px;
+  }
+  .night .n-head h2,
+  .night.landing main > section h2 {
+    font-size: 1.75rem;
+    line-height: 1.18;
+    letter-spacing: -0.02em;
+  }
+  .n-sub,
+  .night.landing main > section .lead {
+    font-size: 16px;
+    line-height: 24px;
+  }
+  .n-pill__in {
+    padding: 6px 14px;
+    font-size: 13px;
+    line-height: 20px;
+  }
+
+  /* The four checks: one card at a time, swiped sideways. */
+  .n-stack {
+    display: flex;
+    gap: 12px;
+    margin-inline: -20px;
+    padding-inline: 20px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 20px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .n-stack::-webkit-scrollbar {
+    display: none;
+  }
+  .n-stack li {
+    display: grid;
+    flex: 0 0 calc(100% - 26px);
+    margin-bottom: 0;
+    scroll-snap-align: start;
+  }
+  .n-stack__card {
+    grid-template-rows: auto 1fr;
+    gap: 20px;
+    padding: 22px 18px 18px;
+    box-shadow: none;
+  }
+  .n-stack__say {
+    gap: 12px;
+  }
+  .night .n-stack__say h3 {
+    font-size: 1.4rem;
+    line-height: 1.22;
+  }
+  .n-stack__say > p {
+    font-size: 15px;
+    line-height: 22px;
+  }
+  .n-stack__art {
+    min-height: 0;
+    padding: 10px;
+  }
+  .n-stack__shot {
+    padding: 16px;
+    overflow-wrap: anywhere;
+  }
+  .n-dots {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 18px;
+  }
+  .n-dots i {
+    width: 6px;
+    height: 6px;
+    border-radius: 6px;
+    background: rgb(255 255 255 / 0.18);
+    transition:
+      width 400ms var(--n-ease),
+      background-color 400ms var(--n-ease);
+  }
+  .n-dots i[data-on] {
+    width: 20px;
+    background: var(--n-accent);
+  }
+
+  /* With and without. */
+  .n-compare figure {
+    gap: 8px;
+    padding: 30px 16px 36px;
+  }
+  .n-compare figcaption {
+    font-size: 16px;
+    line-height: 22px;
+  }
+  .n-gate {
+    margin-top: 18px;
+  }
+  .n-gate__tile {
+    width: 132px;
+    height: 132px;
+    border-radius: 28px;
+  }
+  .n-gate__tile svg {
+    width: 68px;
+    height: 68px;
+  }
+  .n-gate__line {
+    height: 68px;
+  }
+
+  /* Every way in: a list to tap, one row each. */
+  .n-ways {
+    gap: 0;
+    border: 1px solid var(--n-line);
+    border-radius: 16px;
+    background: linear-gradient(#0c0c0c, #111);
+    overflow: hidden;
+  }
+  .n-way {
+    grid-template-columns: 40px minmax(0, 1fr) 14px;
+    align-items: center;
+    gap: 2px 14px;
+    min-height: 0;
+    padding: 15px 14px 15px 16px;
+    border-bottom: 1px solid var(--n-line);
+    border-radius: 0;
+    background: none;
+  }
+  .n-ways > li:last-child .n-way {
+    border-bottom: 0;
+  }
+  .n-way:hover {
+    transform: none;
+  }
+  .n-way:active {
+    background: rgb(255 255 255 / 0.04);
+  }
+  .n-way::before {
+    content: none;
+  }
+  .n-way::after {
+    content: '';
+    grid-area: 1 / 3 / 3 / 4;
+    width: 8px;
+    height: 8px;
+    border-top: 1.5px solid #6a6a6a;
+    border-right: 1.5px solid #6a6a6a;
+    transform: rotate(45deg);
+  }
+  .n-way > svg {
+    grid-area: 1 / 1 / 3 / 2;
+    width: 40px;
+    height: 40px;
+    margin: 0;
+    padding: 9px;
+    border: 1px solid var(--n-line-2);
+    border-radius: 10px;
+    background: var(--n-1);
+    color: var(--n-accent);
+  }
+  .night .n-way h3 {
+    grid-column: 2;
+    font: 500 16px/22px var(--n-sans);
+  }
+  .n-way p {
+    grid-column: 2;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font-size: 13.5px;
+    line-height: 19px;
+    overflow: hidden;
+  }
+  .n-way code,
+  .n-way .n-beam {
+    display: none;
+  }
+
+  /* The console's three views: one control with three parts. */
+  .n-tabs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0;
+    margin-bottom: 16px;
+    padding: 4px;
+    border: 1px solid var(--n-line);
+    border-radius: 12px;
+    background: var(--n-1);
+  }
+  .n-tab {
+    justify-content: center;
+    height: 40px;
+    padding: 0 4px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    font-size: 13px;
+    line-height: 18px;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .n-tab__ico {
+    display: none;
+  }
+  .n-tab__on {
+    inset: 0;
+    border-radius: 8px;
+    background: #262626;
+    border: 0;
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.08) inset;
+  }
+  .n-board {
+    border-radius: 14px;
+    -webkit-mask-image: linear-gradient(#000 88%, transparent);
+    mask-image: linear-gradient(#000 88%, transparent);
+  }
+
+  /* Why it exists. */
+  .night .n-voice {
+    font-size: 1.6rem;
+    line-height: 1.18;
+    letter-spacing: -0.02em;
+  }
+  .n-pass ul {
+    gap: 12px;
+    padding-right: 12px;
+  }
+  .n-pass li {
+    gap: 24px;
+    width: 76vw;
+    min-height: 188px;
+    padding: 22px 20px;
+  }
+  .n-pass li > p {
+    font-size: 16px;
+    line-height: 23px;
+  }
+
+  /* The numbers: two by two. */
+  .n-nums {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .n-nums > li {
+    min-height: 0;
+    padding: 20px 16px 18px;
+  }
+  .n-nums svg {
+    width: 26px;
+    height: 26px;
+  }
+  .n-nums__v {
+    margin-top: 26px;
+    font-size: 30px;
+  }
+  .n-nums__l {
+    min-height: 0;
+    font-size: 13px;
+    line-height: 18px;
+  }
+
+  /* The code: the install line and the three tabs fit without a cut. */
+  .night.landing .quick__cmd {
+    padding-left: 14px;
+  }
+  .night.landing .quick__cmd code {
+    font-size: 13px;
+  }
+  .night.landing .code__bar {
+    gap: 4px;
+    padding: 0 6px;
+  }
+  .night.landing .code__tabs button,
+  .night.landing .code__bar .quick__copy {
+    padding: 0 9px;
+    font-size: 13px;
+  }
+  .night.landing .code pre {
+    font-size: 12.5px;
+  }
+
+  /* The last word and the footer. */
+  .n-cta {
+    padding: 76px 0 72px;
+  }
+  .n-cta .n-wrap {
+    gap: 18px;
+  }
+  .night .n-cta h2 {
+    font-size: 2.1rem;
+  }
+  .n-foot {
+    padding-top: 52px;
+  }
+  .n-foot__in {
+    gap: 36px 20px;
+  }
+  .n-foot__col a {
+    padding: 9px 0;
+  }
+  .n-foot__col > p {
+    margin-bottom: 4px;
+  }
+}
+
+/* The narrowest phones: the three tab names still sit side by side. */
+@media (max-width: 359px) {
+  .n-tabs {
+    padding: 3px;
+  }
+  .n-tab {
+    font-size: 11.5px;
+    letter-spacing: -0.01em;
   }
 }
