@@ -46,7 +46,7 @@ export class Browser {
   async call(
     name: HandlerName,
     body?: unknown,
-    options: { headers?: Record<string, string>; rawBody?: string } = {},
+    options: { headers?: Record<string, string>; rawBody?: string; query?: string } = {},
   ): Promise<Call> {
     const method = body === undefined && options.rawBody === undefined ? 'GET' : 'POST';
     const headers: Record<string, string> = {
@@ -56,7 +56,7 @@ export class Browser {
       ...this.#headers,
       ...options.headers,
     };
-    const request = new Request(`http://localhost:3000/api/${name}`, {
+    const request = new Request(`http://localhost:3000/api/${name}${options.query ?? ''}`, {
       method,
       headers,
       ...(method === 'POST' ? { body: options.rawBody ?? JSON.stringify(body) } : {}),

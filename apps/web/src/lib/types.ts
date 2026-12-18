@@ -201,6 +201,30 @@ export interface ChallengeDTO {
   expires: number;
 }
 
+export type ListingStatus = 'listed' | 'lapsed' | 'checking';
+
+export interface ListingDTO {
+  agent: string;
+  name: string;
+  owner: string;
+  listedAt: number;
+  /** `lapsed`: the owner's wallet no longer holds the minimum. `checking`: not read yet. */
+  status: ListingStatus;
+  /** What the owner signed. Only sent when one agent is looked up. */
+  proof?: { message: string; signature: string };
+}
+
+export interface RegistryDTO {
+  token: { symbol: string; min: string; chainName: string };
+  /** All listings, not only the ones sent. */
+  total: number;
+  maxPerOwner: number;
+  /** This workspace's holder wallet, which may list and remove. */
+  owner: string | null;
+  /** Newest first; or the one agent that was looked up, if it is listed. */
+  listings: ListingDTO[];
+}
+
 /** A rule a holder's workspace can turn on before it is released. */
 export interface PackDTO {
   id: 'threat-list';

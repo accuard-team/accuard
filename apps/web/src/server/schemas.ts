@@ -1,6 +1,7 @@
 import 'server-only';
 import { z } from 'zod';
 import { LIMITS, utf8Bytes } from '../lib/limits.ts';
+import { LISTING_NAME } from './registry.ts';
 
 const boundedText = (maxBytes: number, what: string) =>
   z
@@ -67,6 +68,43 @@ export const holderVerifyBody = z.strictObject({
     .string()
     .trim()
     .regex(/^0x([0-9a-fA-F]{2}){65,2048}$/, 'signature must be hex'),
+});
+
+const signature = z
+  .string()
+  .trim()
+  .regex(/^0x([0-9a-fA-F]{2}){65,2048}$/, 'signature must be hex');
+
+export const listingBody = z.strictObject({
+  agent: wallet,
+  name: z
+    .string()
+    .trim()
+    .regex(
+      LISTING_NAME,
+      'name must be 1 to 60 letters, digits, spaces or plain punctuation, starting with a letter or digit',
+    ),
+});
+
+export const listingSignBody = z.strictObject({ signature });
+
+export const listingRemoveBody = z.strictObject({ agent: wallet });
+
+/** What the state endpoints carry: everything this server keeps that must outlive a restart. */
+export const stateBody = z.strictObject({
+  version: z.literal(1),
+  registry: z
+    .array(
+      z.strictObject({
+        agent: wallet,
+        name: z.string().regex(LISTING_NAME),
+        owner: wallet,
+        listedAt: z.number().int().nonnegative(),
+        message: z.string().max(2000),
+        signature,
+      }),
+    )
+    .max(5000),
 });
 
 /** The most addresses a workspace's threat list holds. */

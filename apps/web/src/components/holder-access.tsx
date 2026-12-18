@@ -5,24 +5,9 @@ import { useEffect, useState } from 'react';
 import { toHex } from 'viem';
 import { api } from '../lib/api.ts';
 import type { ApiError, ChallengeDTO, HolderDTO } from '../lib/types.ts';
+import { walletError, walletOf } from '../lib/wallet.ts';
 import { BetaPacks } from './beta-packs.tsx';
 import { ErrorBox, Hash, Notice, Verdict, buttonClass, hintClass } from './ui.tsx';
-
-/** The part of a browser wallet this page uses: ask for the account, and sign plain text. */
-interface Wallet {
-  request(args: { method: string; params?: unknown[] }): Promise<unknown>;
-}
-
-const walletOf = (): Wallet | null =>
-  (globalThis as unknown as { ethereum?: Wallet }).ethereum ?? null;
-
-/** A wallet's own refusal ("User rejected the request") in words for the page. */
-function walletError(error: unknown): ApiError {
-  const code = (error as { code?: number } | null)?.code;
-  if (code === 4001) return { error: 'You declined in the wallet. Nothing was signed.' };
-  if (code === -32002) return { error: 'The wallet already has a request open. Answer it there.' };
-  return { error: 'The wallet did not answer. Open it and try again.' };
-}
 
 const number = (n: number) => n.toLocaleString('en-US');
 
@@ -209,6 +194,10 @@ export function HolderAccess() {
             page, and the templates are in the policy editor on{' '}
             <Link href="/check" className="ulink">
               Check a transaction
+            </Link>
+            . A holder can also list an agent in the{' '}
+            <Link href="/registry" className="ulink">
+              registry
             </Link>
             .
           </p>

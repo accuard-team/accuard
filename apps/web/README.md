@@ -36,6 +36,28 @@ owner lists. A transaction that pays, calls or moves tokens to one of them is bl
 when the wallet leaves or drops below the minimum. A pack can stop or hold a transaction, never
 let one through.
 
+### Agent registry
+
+`/registry` is a public list of agents. A holder lists an agent's address under a name by signing
+a message that names both, with the wallet that holds the token. It is free: no transaction, no
+approval, and no tokens are locked. One wallet can list five agents; an agent belongs to the
+wallet that listed it first, and only that wallet can rename or remove it. A listing shows as
+lapsed while its owner holds less than the minimum. Looking up one agent returns the signed
+message and the signature, so anyone can check a listing without trusting this server.
+
+A listing is the owner's statement. The registry does not inspect the agent, its policy or its
+keys, and the page says so.
+
+**Keeping the registry.** Workspaces are temporary, the registry is not. The server keeps it in
+memory and hands it to whatever runs the server: with `ACCUARD_WEB_INTERNAL_TOKEN` set (32
+characters or more), `GET /api/internal/state` returns it and `POST /api/internal/state` loads
+it, both only with that token in `x-accuard-internal-token`. Until the kept copy has been loaded
+the registry answers 503, so a restart can never replace it with an empty list. Without the
+variable those endpoints do not exist and the registry lasts as long as the process.
+[`deploy/`](deploy) is how app.accuard.sh does this on Cloudflare: a Worker refuses the state
+path from outside, and a Durable Object in front of the container stores the state after every
+change and gives it back when the container starts.
+
 Every page has "Reset workspace", which throws away your policy, inputs, decisions and log.
 
 ## Running it
@@ -67,6 +89,7 @@ Node 24 or newer. Nothing else is needed unless you turn simulation on. The scri
 | `ACCUARD_WEB_TOKEN_ADDRESS`        | the ACRD contract                         | The token whose holders get holder access.                                                                                                                                |
 | `ACCUARD_WEB_TOKEN_RPC`            | `https://rpc.mainnet.chain.robinhood.com` | Where the token's balances and contract-wallet signatures are read (Robinhood Chain, chain 4663). Must be `https` in production.                                          |
 | `ACCUARD_WEB_HOLDER_MIN`           | `10000`                                   | The least a wallet must hold for holder access, in whole tokens.                                                                                                          |
+| `ACCUARD_WEB_INTERNAL_TOKEN`       | unset                                     | Turns on the state endpoints that keep the registry across restarts. 32 characters or more. Never expose `/api/internal/` to the outside.                                 |
 | `PORT`                             | `3000`                                    | Port for `next start` / `next dev`.                                                                                                                                       |
 
 ## How it is built
@@ -87,26 +110,30 @@ Node 24 or newer. Nothing else is needed unless you turn simulation on. The scri
 
 All JSON, same origin only. `POST` bodies must be `application/json`.
 
-| Route                        | Does                                                                    |
-| ---------------------------- | ----------------------------------------------------------------------- |
-| `GET /api/workspace`         | Your workspace: policy text and summary, simulation status. Creates it. |
-| `POST /api/workspace/reset`  | Start again with the default policy.                                    |
-| `POST /api/scan`             | `{ text, source?, useSession? }` → scan result.                         |
-| `POST /api/policy`           | `{ policyText, apply? }` → valid or the engine's errors (422).          |
-| `POST /api/untrusted`        | `{ text, source }` → scan, then `recordUntrustedInput`.                 |
-| `POST /api/check`            | `{ to, value, data, reason?, token?, amount?, simulate? }` → decision.  |
-| `GET /api/approvals`         | Pending approvals and the last 200 log entries.                         |
-| `POST /api/approvals`        | `{ seq, approved }` → `resolveApproval`.                                |
-| `POST /api/log/verify`       | `store.verifyLog()`.                                                    |
-| `GET /api/bench`             | `runBench()`, computed once per process.                                |
-| `GET /api/holder`            | The token, the limits, and this workspace's holder if it proved one.    |
-| `POST /api/holder/challenge` | `{ address }` → a one-time message for the wallet to sign.              |
-| `POST /api/holder`           | `{ address, signature }` → holder, or why not (403 below the minimum).  |
-| `POST /api/holder/leave`     | Forget the wallet.                                                      |
-| `GET /api/log/export`        | Holders: the whole audit log, oldest first, with `verifyLog()`.         |
-| `GET /api/templates`         | Policy templates; a holder gets each written for its own policy.        |
-| `GET /api/packs`             | Beta packs: which exist, and this workspace's settings if a holder's.   |
-| `POST /api/packs`            | Holders: `{ id, on, addresses }` turns the threat list on or off.       |
+| Route                          | Does                                                                    |
+| ------------------------------ | ----------------------------------------------------------------------- |
+| `GET /api/workspace`           | Your workspace: policy text and summary, simulation status. Creates it. |
+| `POST /api/workspace/reset`    | Start again with the default policy.                                    |
+| `POST /api/scan`               | `{ text, source?, useSession? }` → scan result.                         |
+| `POST /api/policy`             | `{ policyText, apply? }` → valid or the engine's errors (422).          |
+| `POST /api/untrusted`          | `{ text, source }` → scan, then `recordUntrustedInput`.                 |
+| `POST /api/check`              | `{ to, value, data, reason?, token?, amount?, simulate? }` → decision.  |
+| `GET /api/approvals`           | Pending approvals and the last 200 log entries.                         |
+| `POST /api/approvals`          | `{ seq, approved }` → `resolveApproval`.                                |
+| `POST /api/log/verify`         | `store.verifyLog()`.                                                    |
+| `GET /api/bench`               | `runBench()`, computed once per process.                                |
+| `GET /api/holder`              | The token, the limits, and this workspace's holder if it proved one.    |
+| `POST /api/holder/challenge`   | `{ address }` → a one-time message for the wallet to sign.              |
+| `POST /api/holder`             | `{ address, signature }` → holder, or why not (403 below the minimum).  |
+| `POST /api/holder/leave`       | Forget the wallet.                                                      |
+| `GET /api/log/export`          | Holders: the whole audit log, oldest first, with `verifyLog()`.         |
+| `GET /api/templates`           | Policy templates; a holder gets each written for its own policy.        |
+| `GET /api/registry`            | The agent registry, newest first; `?agent=0x…` looks one up with proof. |
+| `POST /api/registry/challenge` | Holders: `{ agent, name }` → a one-time message for the wallet to sign. |
+| `POST /api/registry`           | Holders: `{ signature }` → lists the agent.                             |
+| `POST /api/registry/remove`    | Holders: `{ agent }` → removes a listing the same wallet made.          |
+| `GET /api/packs`               | Beta packs: which exist, and this workspace's settings if a holder's.   |
+| `POST /api/packs`              | Holders: `{ id, on, addresses }` turns the threat list on or off.       |
 
 The transaction is always sent from the policy's `agentAddress` on its first chain ID.
 

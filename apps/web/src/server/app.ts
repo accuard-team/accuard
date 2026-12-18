@@ -5,6 +5,7 @@ import { defaultPolicyText } from './defaultPolicy.ts';
 import { Holders, rpcReader, tokenConfig } from './holder.ts';
 import type { ChainReader } from './holder.ts';
 import { RateLimiter } from './rateLimit.ts';
+import { AgentRegistry } from './registry.ts';
 import { SimulationManager } from './simulation.ts';
 import { WorkspaceRegistry } from './workspace.ts';
 
@@ -24,6 +25,12 @@ export interface App {
   registry: WorkspaceRegistry;
   simulation: SimulationManager;
   holders: Holders;
+  agents: AgentRegistry;
+  /**
+   * The secret of the state endpoints (ACCUARD_WEB_INTERNAL_TOKEN), which let whatever runs this
+   * server keep the registry across restarts. Null: those endpoints do not exist.
+   */
+  internalToken: string | null;
   limits: {
     /** Per client address (only meaningful behind a trusted proxy). */
     perClient: RateLimiter;
@@ -56,7 +63,12 @@ export function createApp(
         : env['ACCUARD_WEB_COOKIE_SECURE'] === '1' || env['NODE_ENV'] === 'production',
   };
   const token = tokenConfig(env);
-  const holders = new Holders(token, chain ?? rpcReader(token), clock);
+  const reader = chain ?? rpcReader(token);
+  const holders = new Holders(token, reader, clock);
+  const internalToken = env['ACCUARD_WEB_INTERNAL_TOKEN'] || null;
+  if (internalToken !== null && internalToken.length < 32) {
+    throw new Error('ACCUARD_WEB_INTERNAL_TOKEN must be at least 32 characters');
+  }
   return {
     config,
     env,
@@ -70,6 +82,13 @@ export function createApp(
     }),
     simulation,
     holders,
+    agents: new AgentRegistry(
+      token,
+      reader,
+      { maxPerOwner: 5, maxListings: 2000, kept: internalToken !== null },
+      clock,
+    ),
+    internalToken,
     limits: {
       perClient: new RateLimiter({ capacity: 120, refillPerSecond: 2, clock }),
       global: new RateLimiter({ capacity: 600, refillPerSecond: 20, clock }),

@@ -1,12 +1,12 @@
 import 'server-only';
-import { randomUUID } from 'node:crypto';
+import { randomUUID, timingSafeEqual } from 'node:crypto';
 import { TARGETS, runBench } from '@accuard/bench';
 import { ApprovalError, PolicyError } from '@accuard/policy';
 import type { Decision } from '@accuard/policy';
 import { scan } from '@accuard/scanner';
 import { Firewall } from '@accuard/simulator';
 import { getAddress } from 'viem';
-import type { Hex } from 'viem';
+import type { Address, Hex } from 'viem';
 import type { z } from 'zod';
 import { LIMITS } from '../lib/limits.ts';
 import type {
@@ -15,6 +15,7 @@ import type {
   HolderDTO,
   LogExportDTO,
   PacksDTO,
+  RegistryDTO,
   PendingDTO,
   PolicyResultDTO,
   ReasonDTO,
@@ -37,6 +38,9 @@ import {
   sessionCookie,
 } from './http.ts';
 import { HolderError } from './holder.ts';
+import type { Holder } from './holder.ts';
+import { RegistryError } from './registry.ts';
+import type { Listing } from './registry.ts';
 import type { TakeResult } from './rateLimit.ts';
 import {
   THREAT_LIST_MAX,
@@ -45,9 +49,13 @@ import {
   checkBody,
   holderVerifyBody,
   issues,
+  listingBody,
+  listingRemoveBody,
+  listingSignBody,
   packBody,
   policyBody,
   scanBody,
+  stateBody,
   untrustedBody,
 } from './schemas.ts';
 import { benchToDto, cardToDto, decisionToDto, logEntryToDto, scanToDto } from './serialize.ts';
@@ -88,7 +96,7 @@ function parse<S extends z.ZodType>(schema: S, raw: unknown): z.infer<S> {
 }
 
 export function makeHandlers(app: App) {
-  const { registry, limits, config, holders } = app;
+  const { registry, limits, config, holders, agents } = app;
 
   /** A holder's workspace has its own, larger bucket and a higher cap on actions. */
   const bucketFor = (ws: Workspace) =>
@@ -428,14 +436,16 @@ export function makeHandlers(app: App) {
     false,
   );
 
-  function requireHolder(ws: Workspace, what: string): void {
-    if (!holders.current(ws.access)) {
+  function requireHolder(ws: Workspace, what: string): Holder {
+    const holder = holders.current(ws.access);
+    if (!holder) {
       throw new HttpError(
         403,
         `${what} is for ${holders.token.symbol} holders. Connect a wallet that holds ${holders.amount(holders.token.minBalance)} or more.`,
         ['HOLDERS_ONLY'],
       );
     }
+    return holder;
   }
 
   /** The whole audit log with the result of checking its hash chain, for a holder to keep. */
@@ -509,6 +519,168 @@ export function makeHandlers(app: App) {
     false,
   );
 
+  /* ---------- Agent registry ---------- */
+
+  /** How many listings one answer carries. A single agent is looked up with ?agent=. */
+  const REGISTRY_PAGE = 200;
+
+  function registryFailure(error: unknown): never {
+    if (error instanceof RegistryError) {
+      const status = {
+        STARTING: 503,
+        CHAIN: 503,
+        TAKEN: 409,
+        TOO_MANY: 409,
+        FULL: 409,
+        NOT_FOUND: 404,
+        NOT_YOURS: 403,
+        NO_CHALLENGE: 400,
+        EXPIRED: 400,
+        BAD_SIGNATURE: 400,
+      }[error.code];
+      throw new HttpError(status, error.message, [error.code]);
+    }
+    throw error;
+  }
+
+  function registryDto(ws: Workspace, request: Request): RegistryDTO {
+    const { token } = holders;
+    const asked = new URL(request.url).searchParams.get('agent');
+    let listings: Listing[];
+    try {
+      if (asked === null) listings = agents.list(REGISTRY_PAGE);
+      else {
+        const one = /^0x[0-9a-fA-F]{40}$/.test(asked) ? agents.get(asked) : undefined;
+        listings = one ? [one] : [];
+      }
+    } catch (error) {
+      registryFailure(error);
+    }
+    // Stale balances are read again in the background and show on a later request.
+    agents.refresh(listings);
+    return {
+      token: {
+        symbol: token.symbol,
+        min: holders.amount(token.minBalance),
+        chainName: token.chainName,
+      },
+      total: agents.size,
+      maxPerOwner: agents.options.maxPerOwner,
+      owner: holders.current(ws.access)?.address ?? null,
+      listings: listings.map((l) => ({
+        agent: l.agent,
+        name: l.name,
+        owner: l.owner,
+        listedAt: l.listedAt,
+        status: agents.status(l),
+        ...(asked === null ? {} : { proof: { message: l.message, signature: l.signature } }),
+      })),
+    };
+  }
+
+  /** The public list. Anyone may read it. */
+  const registryList = withWorkspace(
+    1,
+    ({ ws, request }) => ({ body: registryDto(ws, request) }),
+    false,
+  );
+
+  const registryChallenge = withWorkspace(
+    1,
+    async ({ request, ws }) => {
+      const input = parse(listingBody, await readJson(request, LIMITS.bodyBytes));
+      const holder = requireHolder(ws, 'Listing an agent');
+      try {
+        ws.listing = agents.challenge(
+          holder.address,
+          getAddress(input.agent),
+          input.name,
+          hostOf(request),
+        );
+      } catch (error) {
+        registryFailure(error);
+      }
+      const body: ChallengeDTO = { message: ws.listing.message, expires: ws.listing.expires };
+      return { body };
+    },
+    false,
+  );
+
+  // Checks a signature, which for a contract wallet reads the chain.
+  const registryAdd = withWorkspace(
+    5,
+    async ({ request, ws }) => {
+      const input = parse(listingSignBody, await readJson(request, LIMITS.bodyBytes));
+      const holder = requireHolder(ws, 'Listing an agent');
+      const challenge = ws.listing;
+      ws.listing = null; // used up either way
+      try {
+        await agents.add(challenge, holder.address, input.signature as Hex);
+      } catch (error) {
+        registryFailure(error);
+      }
+      return { body: registryDto(ws, new Request(new URL('/api/registry', request.url))) };
+    },
+    false,
+  );
+
+  const registryRemove = withWorkspace(
+    1,
+    async ({ request, ws }) => {
+      const input = parse(listingRemoveBody, await readJson(request, LIMITS.bodyBytes));
+      const holder = requireHolder(ws, 'Removing a listing');
+      try {
+        agents.remove(getAddress(input.agent) as Address, holder.address);
+      } catch (error) {
+        registryFailure(error);
+      }
+      return { body: registryDto(ws, new Request(new URL('/api/registry', request.url))) };
+    },
+    false,
+  );
+
+  /* ---------- State, for whatever runs this server ---------- */
+
+  /** The kept state is larger than any form. */
+  const STATE_BYTES = 4 * 1024 * 1024;
+
+  /**
+   * Read (GET) or load (POST) what must outlive a restart. Not for browsers: it exists only when
+   * ACCUARD_WEB_INTERNAL_TOKEN is set, answers only to that token, and must not be reachable
+   * from outside (the Worker in front refuses the path). Anything else is a plain 404.
+   */
+  const internalState: Handler = async (request) => {
+    const notFound = () => errorResponse({ error: 'Not found.' }, 404);
+    const token = app.internalToken;
+    if (token === null) return notFound();
+    const given = Buffer.from(request.headers.get('x-accuard-internal-token') ?? '');
+    const wanted = Buffer.from(token);
+    if (given.length !== wanted.length || !timingSafeEqual(given, wanted)) return notFound();
+    try {
+      if (request.method === 'GET') {
+        // Before the kept copy is loaded there is nothing worth saving over it.
+        if (!agents.ready) return errorResponse({ error: 'Not loaded yet.' }, 409);
+        return json({ version: 1, registry: agents.dump() });
+      }
+      const input = parse(stateBody, await readJson(request, STATE_BYTES));
+      const loaded = agents.load(
+        input.registry.map((l) => ({
+          ...l,
+          agent: getAddress(l.agent),
+          owner: getAddress(l.owner),
+          signature: l.signature as Hex,
+        })),
+      );
+      return json({ loaded, listings: agents.size });
+    } catch (error) {
+      if (error instanceof HttpError) {
+        return errorResponse({ error: error.message }, error.status);
+      }
+      console.error('[state]', error);
+      return errorResponse({ error: 'Internal error.' }, 500);
+    }
+  };
+
   const bench = endpoint(5, async () => {
     // The benchmark is deterministic, so one run per process is enough.
     if (!app.benchCache) {
@@ -538,6 +710,11 @@ export function makeHandlers(app: App) {
     templates,
     packs,
     setPack,
+    registryList,
+    registryChallenge,
+    registryAdd,
+    registryRemove,
+    internalState,
   };
 }
 

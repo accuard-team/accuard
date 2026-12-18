@@ -5,6 +5,7 @@ import type { ApprovalCard, LoadedPolicy, ThreatFeed } from '@accuard/policy';
 import { ScanSession } from '@accuard/scanner';
 import { emptySlot } from './holder.ts';
 import type { HolderSlot } from './holder.ts';
+import type { ListingChallenge } from './registry.ts';
 
 /**
  * One browser's private, temporary workspace: its own engine, in-memory database, policy and
@@ -27,6 +28,8 @@ export interface Workspace {
   access: HolderSlot;
   /** Beta packs: rules a holder's workspace can turn on before they are released. */
   packs: BetaPacks;
+  /** A registry listing this browser asked to sign, waiting for the signature. */
+  listing: ListingChallenge | null;
 }
 
 export interface BetaPacks {
@@ -184,6 +187,7 @@ export class WorkspaceRegistry {
       ops: 0,
       access: emptySlot(),
       packs: emptyPacks(),
+      listing: null,
     } as Workspace;
     ws.engine = new PolicyEngine({
       policy: loadPolicyText(policyText),
