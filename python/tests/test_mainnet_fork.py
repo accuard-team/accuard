@@ -120,7 +120,7 @@ class MainnetRehearsal(unittest.TestCase):
         done = subprocess.run([sys.executable, "-m", "accuard.cli", "--json", *argv], env=env,
                               capture_output=True, text=True, timeout=120)
         self.assertEqual(done.returncode, code, done.stdout + done.stderr)
-        return json.loads(done.stdout)
+        return json.loads(done.stdout) if done.stdout.strip() else None
 
     def balance(self, address):
         return int(rpc(self.chain, "eth_getBalance", address, "latest"), 16)
@@ -185,18 +185,20 @@ class MainnetRehearsal(unittest.TestCase):
         made = self.cli("init", "--network", "mainnet", "--real-funds", "--dir", str(home),
                         "--port", str(free_port()), "--rpc-url", self.chain, "--allow", FRIEND)
         wallet = made["address"]
-        # What the README tells the owner to do: list the token and its limits in policy.json,
-        # and the code its proxy runs, or the simulation holds every payment (UNKNOWN_CALLEE).
+        # What the README tells the owner to do: one command, which reads the token from the
+        # chain and also lists the code its proxy runs (else every payment is UNKNOWN_CALLEE).
+        added = self.cli("token", "add", AAPL, "--max-per-tx", "0.5", "--daily-cap", "2",
+                         "--dir", str(home))
+        self.assertEqual((added["symbol"], added["decimals"]), ("AAPL", 18))
         beacon = "0x" + rpc(self.chain, "eth_getStorageAt", AAPL, BEACON_SLOT, "latest")[-40:]
         implementation = "0x" + rpc(self.chain, "eth_call",
                                     {"to": beacon, "data": "0x5c60da1b"}, "latest")[-40:]
-        self.assertNotEqual(int(implementation, 16), 0)
+        self.assertEqual(added["runs"], [implementation.lower()])
         policy = json.loads((home / "policy.json").read_text())
-        policy["tokens"].append({"address": AAPL, "symbol": "AAPL", "decimals": 18,
-                                 "maxPerTx": str(SHARE // 2), "dailyCap": str(2 * SHARE),
-                                 "untrustedMaxPerTx": str(SHARE // 2)})
-        policy["simulation"]["allowedCallees"].append(implementation)
-        (home / "policy.json").write_text(json.dumps(policy, indent=2) + "\n")
+        self.assertEqual(policy["simulation"]["allowedCallees"], [implementation.lower()])
+        self.assertEqual(policy["tokens"][-1]["maxPerTx"], str(SHARE // 2))
+        self.cli("token", "add", AAPL, "--max-per-tx", "0.5", "--daily-cap", "2",
+                 "--dir", str(home), code=2)  # a second time is refused, not doubled
 
         # Pretend money: gas, and 3 AAPL written into the wallet's balance slot.
         rpc(self.chain, "anvil_setBalance", wallet, hex(ETH // 100))

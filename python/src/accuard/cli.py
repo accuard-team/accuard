@@ -27,7 +27,7 @@ import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence
 
-from . import __version__, intents, server
+from . import __version__, intents, policyfile, server
 from .client import Accuard, AccuardError, AccuardOutcomeUnknown, Decision, SendResult
 
 EXIT_OK, EXIT_USAGE, EXIT_HELD, EXIT_BLOCKED, EXIT_FAILED, EXIT_UNKNOWN = 0, 2, 3, 4, 5, 6
@@ -182,6 +182,46 @@ def cmd_init(args: argparse.Namespace) -> int:
 
 def cmd_up(args: argparse.Namespace) -> int:
     return server.up(_folder(args))
+
+
+def cmd_allow(args: argparse.Namespace) -> int:
+    done = policyfile.allow_address(_folder(args), args.address, args.label)
+    address = intents.checksum_address(done["address"])
+    _emit(args, done, [
+        (f"Allowed {address}: the agent may pay it within your limits without asking."
+         if done["added"] else f"{address} was already allowed."),
+        f"Restart `accuard up{_where(args)}` to apply it.",
+    ])
+    return EXIT_OK
+
+
+def cmd_token_add(args: argparse.Namespace) -> int:
+    folder = _folder(args)
+    done = policyfile.add_token(folder, args.address, max_per_tx=args.max_per_tx,
+                                daily_cap=args.daily_cap, untrusted_max=args.untrusted_max,
+                                rpc=policyfile.rpc_for(folder, args.rpc_url))
+    d, sym = done["decimals"], done["symbol"]
+    lines = [
+        f"Added {sym} ({intents.checksum_address(done['address'])}, {d} decimals):",
+        f"  {intents.format_units(done['maxPerTx'], d)} {sym} per payment, "
+        f"{intents.format_units(done['dailyCap'], d)} {sym} per day, at most "
+        f"{intents.format_units(done['untrustedMaxPerTx'], d)} {sym} to a new address "
+        "with your approval.",
+    ]
+    if done["runs"]:
+        lines.append("  It is a proxy. Also listed, as the code it runs: "
+                     + ", ".join(intents.checksum_address(a) for a in done["runs"]))
+        lines.append("  If the token is upgraded, its payments wait for you until you run this "
+                     "again with the new code listed.")
+    lines.append(f"Restart `accuard up{_where(args)}` to apply it.")
+    _emit(args, done, lines)
+    return EXIT_OK
+
+
+def _where(args: argparse.Namespace) -> str:
+    if args.dir:
+        return f" --dir '{args.dir}'"
+    return " --network mainnet" if args.network == "mainnet" else ""
 
 
 def cmd_status(args: argparse.Namespace) -> int:
@@ -339,6 +379,28 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--network", choices=("testnet", "mainnet"), default="testnet")
     p.add_argument("--dir", help="the folder `accuard init` made")
     p.set_defaults(run=cmd_up)
+
+    def owner_files(p: argparse.ArgumentParser) -> None:
+        p.add_argument("--network", choices=("testnet", "mainnet"), default="testnet")
+        p.add_argument("--dir", help="the folder `accuard init` made")
+
+    p = sub.add_parser("allow", help="let the agent pay an address without asking each time")
+    p.add_argument("address")
+    p.add_argument("--label", default="Allowed by the owner", help="a note for the log")
+    owner_files(p)
+    p.set_defaults(run=cmd_allow)
+
+    p = sub.add_parser("token", help="let the agent pay in an ERC-20 token")
+    token = p.add_subparsers(dest="token_command", required=True, metavar="action")
+    p = token.add_parser("add", help="add a token and its limits, reading it from the chain")
+    p.add_argument("address")
+    p.add_argument("--max-per-tx", required=True, metavar="AMOUNT", help="e.g. 0.5")
+    p.add_argument("--daily-cap", required=True, metavar="AMOUNT", help="e.g. 2")
+    p.add_argument("--untrusted-max", metavar="AMOUNT",
+                   help="most you may approve to a new address (default: --max-per-tx)")
+    p.add_argument("--rpc-url", help="default: the one in config.json")
+    owner_files(p)
+    p.set_defaults(run=cmd_token_add)
 
     sub.add_parser("status", help="is the server up, and which wallet is this").set_defaults(
         run=cmd_status)
