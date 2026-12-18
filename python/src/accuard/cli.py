@@ -205,6 +205,13 @@ def cmd_token_add(args: argparse.Namespace) -> int:
                                 daily_cap=args.daily_cap, untrusted_max=args.untrusted_max,
                                 rpc=policyfile.rpc_for(folder, args.rpc_url))
     d, sym = done["decimals"], done["symbol"]
+    if done.get("updated"):
+        _emit(args, done, [
+            f"{sym} was already listed. Its new code is now listed too: "
+            + ", ".join(intents.checksum_address(a) for a in done["runs"]),
+            f"Its limits are unchanged. Restart `accuard up{_where(args)}` to apply it.",
+        ])
+        return EXIT_OK
     lines = [
         f"Added {sym} ({intents.checksum_address(done['address'])}, {d} decimals):",
         f"  {intents.format_units(done['maxPerTx'], d)} {sym} per payment, "

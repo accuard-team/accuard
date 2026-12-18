@@ -155,11 +155,12 @@ class MainnetRehearsal(unittest.TestCase):
         held = self.cli("send", "--to", STRANGER, "--value", "0.0005", keys=agent, code=3)
         seq = str(held["seq"])
         self.assertEqual(self.balance(STRANGER), before)
-        self.cli("execute", seq, keys=agent, code=5)
+        self.cli("execute", seq, keys=agent, code=3)  # not approved yet: still held
         self.assertEqual([e["seq"] for e in self.cli("pending", keys=owner)], [held["seq"]])
         self.cli("approve", seq, keys=owner)
         self.cli("execute", seq, keys=agent)
-        self.cli("execute", seq, keys=agent, code=5)
+        again = self.cli("execute", seq, keys=agent)  # a second time: reported, not resent
+        self.assertTrue(again["alreadySent"])
         self.assertEqual(self.balance(STRANGER) - before, ETH // 2000)
 
         # An address from a hostile post gets nothing, and every payment now waits for the owner.

@@ -153,17 +153,26 @@ def add_token(folder: Path, address: str, *, max_per_tx: str, daily_cap: str,
     if untrusted > per_tx:
         raise AccuardError("--untrusted-max cannot be more than --max-per-tx.")
     tokens = policy.setdefault("tokens", [])
-    if any(t.get("address", "").lower() == facts["address"] for t in tokens):
-        raise AccuardError(f"{facts['symbol']} is already in policy.json. Edit its limits there.")
+    callees = policy.setdefault("simulation", {}).setdefault("allowedCallees", [])
+    fresh = [c for c in facts["runs"] if c not in {k.lower() for k in callees}]
+    listed = next((t for t in tokens if t.get("address", "").lower() == facts["address"]), None)
+    if listed is not None:
+        # Run again after an upgrade: list the new code, and leave the limits alone.
+        if not fresh:
+            raise AccuardError(f"{facts['symbol']} is already in policy.json, with its current "
+                               "code listed. Change its limits there.")
+        callees += fresh
+        _save(path, policy)
+        return {**facts, "runs": fresh, "updated": True, "maxPerTx": listed["maxPerTx"],
+                "dailyCap": listed["dailyCap"],
+                "untrustedMaxPerTx": listed.get("untrustedMaxPerTx", "0")}
     tokens.append({
         "address": facts["address"], "symbol": facts["symbol"], "decimals": decimals,
         "maxPerTx": str(per_tx), "dailyCap": str(per_day), "untrustedMaxPerTx": str(untrusted),
     })
     # A proxy runs its code elsewhere. Name exactly that code, so a payment is not held for it;
     # after an upgrade the new code is not named, and payments wait for the owner again.
-    callees = policy.setdefault("simulation", {}).setdefault("allowedCallees", [])
-    known = {c.lower() for c in callees}
-    callees += [c for c in facts["runs"] if c not in known]
+    callees += fresh
     _save(path, policy)
     return {**facts, "maxPerTx": str(per_tx), "dailyCap": str(per_day),
             "untrustedMaxPerTx": str(untrusted)}

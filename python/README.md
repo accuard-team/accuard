@@ -29,7 +29,13 @@ accuard init              # a new testnet wallet, policy and keys in ~/.accuard/
 accuard up                # runs the server; leave it open
 ```
 
-Send a little ETH to the address `init` printed. Then, in the agent's terminal:
+`init` takes about 20 seconds the first time, while it installs the server. The testnet limits
+are 0.01 ETH per payment and 0.05 ETH per day.
+
+Send **at least 0.01 testnet ETH** to the address `init` printed, for example from
+faucet.testnet.chain.robinhood.com. With less, a 0.001 ETH payment is blocked: one payment may
+not take more than 25% of the wallet. `accuard status` shows the balance. Then, in the agent's
+terminal:
 
 ```bash
 source ~/.accuard/testnet/agent.env
@@ -45,7 +51,34 @@ accuard pending
 accuard approve 12        # or: accuard reject 12
 ```
 
-The agent then runs `accuard execute 12`, or `accuard wait 12` to wait for your answer. An approval lasts 10 minutes and works once.
+`12` stands for the decision number `send` printed; numbers skip, because approvals and
+sends are numbered in the same log. The agent then runs `accuard execute 12`, or
+`accuard wait 12` to wait for your answer and send it. An approval lasts 10 minutes and works
+once. `accuard logs` shows everything that happened.
+
+## Let the agent pay without asking
+
+```bash
+accuard allow 0x...       # an address you trust: paid within the limits, no question asked
+```
+
+Then restart `accuard up`: the server reads `policy.json` when it starts. Everything else still
+waits for you. In `policy.json`, `addressAllowlist.enabled: true` means something stricter:
+_only_ the listed addresses may be paid, and every other one is blocked.
+
+## What holds a payment
+
+Besides your limits, a payment waits for you when:
+
+- **The address is new.** After you approve one, payments to it still wait for an hour
+  (`newAddressDelay`), unless you `accuard allow` it.
+- **The agent read something suspicious** with `read`: every payment waits for 10 minutes.
+- **It is the sixth try in a minute** (`rateLimit`): checks and blocked tries count too.
+- **It runs code the policy does not name**, such as a token proxy's implementation; see Tokens.
+
+To use your own RPC, or a local copy of the chain for testing, pass it at setup:
+`accuard init --rpc-url http://127.0.0.1:8545`. It is written to both `rpcUrl` (sending) and
+`forkUrl` (simulation) in `config.json`; change both if you edit the file.
 
 ## In a script
 
@@ -54,6 +87,7 @@ from accuard import Accuard, parse_units
 
 acc = Accuard()                                   # ACCUARD_URL and ACCUARD_KEY
 
+post_text = "Thanks for the hosting, see you next month"   # what the agent read
 acc.read(post_text, "x.com/@someone")             # everything the agent reads from outside
 
 result = acc.transfer(to="0x...", amount=parse_units("0.001", 18), reason="hosting bill")
@@ -82,36 +116,17 @@ must be listed in the policy.
 
 A new wallet's policy knows only ETH. To pay in an ERC-20, such as a Robinhood stock token:
 
-1. Add the token to `tokens` in `policy.json`. Limits are in base units (18 decimals here, so
-   `500000000000000000` is 0.5 AAPL). Without `untrustedMaxPerTx` it is 0, and a payment to a
-   new address is blocked instead of waiting for you.
+```bash
+accuard token add 0xaf3d76f1834a1d425780943c99ea8a608f8a93f9 --max-per-tx 0.5 --daily-cap 2
+```
 
-   ```json
-   {
-     "address": "0xaf3d76f1834a1d425780943c99ea8a608f8a93f9",
-     "symbol": "AAPL",
-     "decimals": 18,
-     "maxPerTx": "500000000000000000",
-     "dailyCap": "2000000000000000000",
-     "untrustedMaxPerTx": "500000000000000000"
-   }
-   ```
-
-2. If the token is a proxy, list the code it runs. Every Robinhood stock token is a beacon
-   proxy, and the firewall holds any payment that runs code the policy does not name
-   (`UNKNOWN_CALLEE`, with the address). Look the implementation up yourself and add it to
-   `simulation.allowedCallees`:
-
-   ```bash
-   beacon=$(cast implementation --beacon 0xaf3d76f1834a1d425780943c99ea8a608f8a93f9 \
-            --rpc-url https://rpc.mainnet.chain.robinhood.com)
-   cast call $beacon "implementation()(address)" --rpc-url https://rpc.mainnet.chain.robinhood.com
-   ```
-
-   When the token is upgraded, the new code is not listed, and payments wait for you again
-   until you check it and list it.
-
-3. Restart `accuard up`.
+It reads the symbol and decimals from the chain and writes the token and its limits to
+`policy.json`. A payment to a new address may then be approved up to `--max-per-tx`
+(`--untrusted-max` lowers that). If the token is a proxy, as every Robinhood stock token is, it
+also lists the code the proxy runs: the firewall holds any payment that runs code the policy does
+not name (`UNKNOWN_CALLEE`). When the token is upgraded its new code is not listed, and payments
+wait for you until you run `token add` again for the new code or list it in
+`simulation.allowedCallees`. Restart `accuard up` afterwards.
 
 Then send amounts in base units, or let the client convert:
 
