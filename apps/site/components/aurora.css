@@ -1242,3 +1242,120 @@
     display: none;
   }
 }
+
+/* ---------- Hero in three dimensions ---------- */
+
+/* The first screen: the mark, the line, the sentence and the buttons, and nothing else. */
+.hero3d {
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: 0;
+  height: max(100svh, 760px);
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent);
+  mask-image: linear-gradient(to bottom, #000 78%, transparent);
+}
+.hero3d canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 900ms linear;
+}
+.hero3d[data-gl='on'] canvas {
+  opacity: 1;
+}
+.landing .hero--banner {
+  padding-top: var(--nav);
+}
+.landing .hero--banner .hero__center {
+  position: relative;
+  z-index: 1;
+  min-height: calc(max(100svh, 760px) - var(--nav));
+  align-content: center;
+  gap: 18px;
+  padding-bottom: 48px;
+}
+.hero__orb {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(100%, 560px);
+  height: clamp(240px, 40svh, 440px);
+  margin-bottom: 6px;
+}
+.hero__orb svg {
+  transition: opacity 500ms linear;
+}
+/* Once the scene draws the mark, the flat one steps aside. */
+.hero3d[data-gl='on'] ~ .hero__center .hero__orb svg {
+  opacity: 0;
+}
+/* A pool of light under the mark, whichever one is showing. */
+.hero__orb::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(90vw, 760px);
+  height: clamp(220px, 36svh, 380px);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(0 222 163 / 0.2), transparent 70%);
+  pointer-events: none;
+}
+.landing .hero .hero__title {
+  margin-top: 0;
+  font-size: clamp(1.75rem, 0.5rem + 4.6vw, 4.5rem);
+}
+.scr__w {
+  display: inline-block;
+  white-space: nowrap;
+}
+.scr__w + .scr__w {
+  margin-left: 0.42em;
+}
+.scr__lc {
+  font-size: 0.8em;
+}
+.hero__kicker {
+  order: -1;
+  position: absolute;
+  top: clamp(20px, 4svh, 44px);
+}
+.landing .hero__stage {
+  position: relative;
+  z-index: 1;
+  margin-top: clamp(8px, 3vh, 40px);
+  scroll-margin-top: calc(var(--nav) + 24px);
+  perspective: 1800px;
+}
+/* The demo tips up into place as it scrolls into view. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .landing .hero__stage .gate {
+      transform-origin: 50% 0;
+      animation: gate-tip linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 85%;
+    }
+    .landing .how__box,
+    .landing .bento__card {
+      animation: rise-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+  }
+}
+@keyframes gate-tip {
+  from {
+    transform: rotateX(26deg) scale(0.9);
+    opacity: 0.35;
+  }
+}
+@keyframes rise-in {
+  from {
+    transform: translateY(60px) scale(0.97);
+    opacity: 0;
+  }
+}
