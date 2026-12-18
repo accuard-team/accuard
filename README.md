@@ -624,15 +624,19 @@ For agents in another process or language: `pnpm api "$PWD/config.json"` (start 
 Give the config path as an absolute path: `pnpm api` runs from `apps/api`, so a relative path is
 read from there.
 
-| Endpoint                  | Key   | Does              |
-| ------------------------- | ----- | ----------------- |
-| `POST /v1/scan`           | agent | `read`            |
-| `POST /v1/check`          | agent | `check`           |
-| `POST /v1/send`           | agent | `send`            |
-| `POST /v1/execute/:seq`   | agent | `sendApproved`    |
-| `POST /v1/approvals/:seq` | owner | approve or reject |
-| `GET /v1/logs`            | both  | audit log         |
-| `GET /v1/agent`           | both  | wallet and chain  |
+| Endpoint                  | Key   | Does                                         |
+| ------------------------- | ----- | -------------------------------------------- |
+| `POST /v1/scan`           | agent | `read`                                       |
+| `POST /v1/check`          | agent | `check`                                      |
+| `POST /v1/send`           | agent | `send`                                       |
+| `POST /v1/execute/:seq`   | agent | `sendApproved`                               |
+| `POST /v1/approvals/:seq` | owner | approve or reject                            |
+| `GET /v1/pending`         | both  | sends waiting for the owner                  |
+| `GET /v1/logs`            | both  | audit log                                    |
+| `GET /v1/agent`           | both  | wallet, chain, and `balance` (wei, a string) |
+
+A check only answers; it is never sent. A check that comes back `needs_approval` is not listed in
+`/v1/pending`, and approving or executing it is refused (`CHECK_ONLY`): send it with `send`.
 
 Make keys with `pnpm --filter @accuard/api key <agentId> <agent|owner>` (agent keys start
 `ac_agt_`, owner keys `ac_own_`); only their SHA-256

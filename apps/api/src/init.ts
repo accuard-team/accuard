@@ -3,7 +3,7 @@ import { randomBytes } from 'node:crypto';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { CHAINS, parsePolicy } from '@accuard/policy';
+import { CHAINS, formatUnits, parsePolicy } from '@accuard/policy';
 import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';
 import { hashKey } from './server.ts';
 
@@ -11,7 +11,7 @@ import { hashKey } from './server.ts';
  * Make a new agent: a fresh wallet, a cautious policy, API keys and a server config, all in one
  * folder only this user can read. Never overwrites, and never prints a private key or an API key.
  *
- *   node src/init.ts --dir ~/.accuard/testnet [--network testnet|mainnet] [--allow 0x...]
+ *   accuard-api-init --dir ~/.accuard/testnet [--network testnet|mainnet] [--allow 0x...]
  */
 
 const CAPS = {
@@ -119,6 +119,39 @@ export function initAgent(options: InitOptions) {
   return { dir, address, agentId, chainId: chain.id, network: options.network, url, caps };
 }
 
+const USAGE = `usage: accuard-api-init --dir <folder> [options]
+
+Makes a new agent in <folder>: a fresh wallet, a cautious policy, API keys for the agent and
+the owner, and a server config. Never overwrites anything and never prints a key.
+
+  --dir <folder>          where to put it (created, readable by you only)
+  --network <name>        testnet (default) or mainnet
+  --name <id>             the agent's id (default agent-<network>)
+  --allow <address>       an address the agent may pay; repeat for more
+  --port <n>              the server's port (default 8787)
+  --rpc-url <url>         the chain RPC to use (default: the network's public RPC)
+  --json                  print the result as JSON (the default when output is not a terminal)
+  -h, --help              show this help`;
+
+/** What to do next, for a person at a terminal. */
+export function nextSteps(made: ReturnType<typeof initAgent>): string {
+  const q = (p: string) => `'${p.replace(/'/g, "'\\''")}'`;
+  const eth = (wei: bigint) => `${formatUnits(wei, 18)} ETH`;
+  return [
+    `Made agent ${made.agentId} in ${made.dir}`,
+    `  wallet  ${made.address}  (${made.network}, chain ${made.chainId})`,
+    `  limits  ${eth(made.caps.maxPerTx)} per payment, ${eth(made.caps.dailyCap)} per day (edit policy.json to change)`,
+    '',
+    'Next:',
+    `  1. Send a little ETH to ${made.address} for payments and gas.`,
+    `  2. Start the server:  set -a; . ${q(join(made.dir, 'wallet.env'))}; set +a; accuard-api ${q(join(made.dir, 'config.json'))}`,
+    `  3. Give the agent:    source ${q(join(made.dir, 'agent.env'))}`,
+    `  4. Keep for yourself: source ${q(join(made.dir, 'owner.env'))}  (this key approves payments; never give it to the agent)`,
+    '',
+    `The server will listen on ${made.url}.`,
+  ].join('\n');
+}
+
 if (import.meta.main) {
   try {
     const { values } = parseArgs({
@@ -129,11 +162,20 @@ if (import.meta.main) {
         allow: { type: 'string', multiple: true },
         port: { type: 'string' },
         'rpc-url': { type: 'string' },
+        json: { type: 'boolean', default: false },
+        help: { type: 'boolean', short: 'h', default: false },
       },
     });
+    if (values.help) {
+      console.log(USAGE);
+      process.exit(0);
+    }
     if (!values.dir) throw new Error('--dir is required');
     if (values.network !== 'testnet' && values.network !== 'mainnet') {
       throw new Error('--network must be testnet or mainnet');
+    }
+    if (values.port !== undefined && !/^\d{1,5}$/.test(values.port)) {
+      throw new Error('--port must be a number from 1 to 65535');
     }
     const made = initAgent({
       dir: values.dir,
@@ -143,9 +185,16 @@ if (import.meta.main) {
       ...(values.port ? { port: Number(values.port) } : {}),
       ...(values['rpc-url'] ? { rpcUrl: values['rpc-url'] } : {}),
     });
-    console.log(JSON.stringify(made, (_k, v) => (typeof v === 'bigint' ? v.toString() : v)));
+    // Programs (the Python client among them) read JSON; a person at a terminal reads steps.
+    if (values.json || !process.stdout.isTTY) {
+      console.log(JSON.stringify(made, (_k, v) => (typeof v === 'bigint' ? v.toString() : v)));
+    } else {
+      console.log(nextSteps(made));
+    }
   } catch (error) {
-    console.error((error as Error).message);
+    const message = (error as Error).message;
+    console.error(`accuard-api-init: ${message}`);
+    if ((error as { code?: string }).code?.startsWith('ERR_PARSE_ARGS')) console.error(USAGE);
     process.exit(1);
   }
 }

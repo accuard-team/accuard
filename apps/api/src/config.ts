@@ -47,9 +47,47 @@ export const configSchema = z.strictObject({
     .min(1),
 });
 
-export async function loadConfig(path: string, env: NodeJS.ProcessEnv = process.env) {
+export type ServerConfig = z.infer<typeof configSchema>;
+
+/** Read and check the config file, with errors a person can act on. Starts nothing. */
+export function readConfig(path: string): ServerConfig {
+  let text: string;
+  try {
+    text = readFileSync(path, 'utf8');
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException).code;
+    throw new Error(
+      code === 'ENOENT'
+        ? `there is no config file at ${path}`
+        : `could not read ${path}: ${(error as Error).message}`,
+    );
+  }
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text);
+  } catch (error) {
+    throw new Error(`${path} is not valid JSON: ${(error as Error).message}`);
+  }
+  const parsed = configSchema.safeParse(raw);
+  if (!parsed.success) {
+    const issues = parsed.error.issues.map((i) => `${i.path.join('.') || '(top)'}: ${i.message}`);
+    throw new Error(`${path} is not a valid server config:\n  - ${issues.join('\n  - ')}`);
+  }
+  return parsed.data;
+}
+
+export interface LoadOptions {
+  /** Progress for a person watching startup, such as "Copying the chain from ...". */
+  log?: (line: string) => void;
+}
+
+export async function loadConfig(
+  path: string,
+  env: NodeJS.ProcessEnv = process.env,
+  options: LoadOptions = {},
+) {
   const base = dirname(resolve(path));
-  const config = configSchema.parse(JSON.parse(readFileSync(path, 'utf8')));
+  const config = readConfig(path);
   const at = (p: string) => resolve(base, p);
   const agents = new Map<string, Accuard>();
   for (const a of config.agents) {
@@ -61,6 +99,7 @@ export async function loadConfig(path: string, env: NodeJS.ProcessEnv = process.
       }
       account = privateKeyToAccount(key as `0x${string}`);
     }
+    if (a.forkUrl) options.log?.(`Copying the chain from ${redactUrl(a.forkUrl)} for simulation…`);
     const accuard = await Accuard.create({
       policy: at(a.policy),
       store: a.store === ':memory:' ? a.store : at(a.store),
@@ -77,4 +116,21 @@ export async function loadConfig(path: string, env: NodeJS.ProcessEnv = process.
     agents.set(id, accuard);
   }
   return { listen: config.listen, agents, keys: config.keys as ApiKey[] };
+}
+
+/**
+ * A URL safe to print: no user, password or query, and long path parts (often API keys) cut
+ * short. `https://x.alchemy.com/v2/abcdef0123456789abcdef` -> `https://x.alchemy.com/v2/abcd…`.
+ */
+export function redactUrl(url: string): string {
+  try {
+    const u = new URL(url);
+    const path = u.pathname
+      .split('/')
+      .map((part) => (part.length > 16 ? `${part.slice(0, 4)}…` : part))
+      .join('/');
+    return `${u.protocol}//${u.host}${path === '/' ? '' : path}`;
+  } catch {
+    return '(not a URL)';
+  }
 }
