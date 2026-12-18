@@ -16,10 +16,11 @@ import type {
   LoadedPolicy,
   LogEntry,
   PolicyStore,
+  ThreatFeed,
 } from '@accuard/policy';
 import { ScanSession, withClassifier } from '@accuard/scanner';
 import type { Classifier, ScanResult } from '@accuard/scanner';
-import { AnvilSimulator, Firewall, MarketReader } from '@accuard/simulator';
+import { AnvilSimulator, Firewall, FreshForkSimulator, MarketReader } from '@accuard/simulator';
 import { createPublicClient, createWalletClient, defineChain, http } from 'viem';
 import type { Account, PublicClient, WalletClient } from 'viem';
 
@@ -49,6 +50,13 @@ export interface AccuardOptions {
    * policy with simulation on then blocks everything, which is the safe failure.
    */
   forkRpcUrl?: string;
+  /**
+   * Instead of `forkRpcUrl`: the chain to copy. Accuard then runs the private fork itself and
+   * replaces it as it ages. Use this for anything that runs longer than a few minutes; a fork
+   * started by hand stays frozen at its first block. Needs Foundry's anvil.
+   */
+  forkUrl?: string;
+  /** Time limit for one simulation. Default 2 s with `forkRpcUrl`, 15 s with `forkUrl`. */
   simulationTimeoutMs?: number;
   /** RPC for stock-token and price-feed reads. Default `rpcUrl`. */
   marketRpcUrl?: string;
@@ -58,8 +66,15 @@ export interface AccuardOptions {
   classifier?: Classifier;
   /** Wait for each sent transaction to be mined and report its status. Default true. */
   waitForReceipt?: boolean;
+  /** How long to wait for that receipt, in ms. Default 120000. After it, `sent` has no receipt. */
+  receiptTimeoutMs?: number;
   /** Injectable clock for tests (ms). */
   clock?: () => number;
+  /**
+   * Known-bad addresses from a threat feed, looked up locally: a certain match blocks, an
+   * uncertain or disputed one asks a human. The threat network's `LocalFilter` fits as is.
+   */
+  threatFeed?: ThreatFeed;
 }
 
 export interface ReadResult {
@@ -86,6 +101,41 @@ export type SendResult =
   | { status: 'blocked'; decision: Decision }
   | { status: 'failed'; error: string; decision: Decision };
 
+/**
+ * The private fork for simulation could not be started. `cause` is `anvil` when Foundry's anvil
+ * is missing or would not run, `rpc` when copying the chain from `forkUrl` failed (often a slow
+ * or rate-limited RPC).
+ */
+export class ForkError extends Error {
+  readonly forkUrl: string;
+  readonly kind: 'anvil' | 'rpc';
+  constructor(forkUrl: string, error: unknown) {
+    const message = error instanceof Error ? error.message : String(error);
+    super(message);
+    this.name = 'ForkError';
+    this.forkUrl = forkUrl;
+    this.kind = /could not start anvil/.test(message) ? 'anvil' : 'rpc';
+  }
+}
+
+/** A held send waiting for the owner. See `Accuard.pending`. */
+export interface PendingApproval {
+  seq: number;
+  ts: number;
+  /** After this moment (ms) it can no longer be approved; the agent has to ask again. */
+  expiresAt: number;
+  expired: boolean;
+  /** Hash of the intent that was judged. */
+  intentHash: Hex;
+  /** Hash of the decision's log entry: it names this decision in this log and no other. */
+  decisionHash: Hex;
+  /** The intent as judged; amounts are base-unit strings. */
+  intent: unknown;
+  reasons: Decision['reasons'];
+  /** Plain lines for the approver, with amounts in the token's units. */
+  card: Decision['card'];
+}
+
 export class Accuard {
   readonly engine: PolicyEngine;
   readonly #firewall: Firewall;
@@ -95,24 +145,39 @@ export class Accuard {
   readonly #wallet: WalletClient | undefined;
   readonly #reader: PublicClient | undefined;
   readonly #wait: boolean;
+  readonly #receiptTimeoutMs: number;
+  readonly #fork: FreshForkSimulator | undefined;
   readonly #ownStore: SqliteStore | null;
   readonly #store: PolicyStore;
+  readonly #chain: PublicClient;
+  readonly #clock: () => number;
 
-  private constructor(options: AccuardOptions, policy: LoadedPolicy) {
+  private constructor(
+    options: AccuardOptions,
+    policy: LoadedPolicy,
+    fork: FreshForkSimulator | undefined,
+  ) {
+    this.#fork = fork;
     const store =
       typeof options.store === 'string' ? new SqliteStore(options.store) : options.store;
     this.#ownStore = typeof options.store === 'string' ? (store as SqliteStore) : null;
     this.#store = store;
+    this.#clock = options.clock ?? Date.now;
+    this.#chain = createPublicClient({
+      transport: http(options.rpcUrl, { timeout: 10_000, retryCount: 1 }),
+    }) as PublicClient;
     this.engine = new PolicyEngine({
       policy,
       store,
       ...(options.clock ? { clock: options.clock } : {}),
+      ...(options.threatFeed ? { threatFeed: options.threatFeed } : {}),
       ...(options.stockRegistry !== undefined
         ? { stockRegistry: readJsonOrValue(options.stockRegistry) }
         : {}),
     });
     this.#firewall = new Firewall({
       engine: this.engine,
+      ...(fork ? { simulator: fork } : {}),
       ...(options.forkRpcUrl
         ? {
             simulator: new AnvilSimulator({
@@ -127,6 +192,7 @@ export class Accuard {
     });
     this.#classifier = options.classifier;
     this.#wait = options.waitForReceipt ?? true;
+    this.#receiptTimeoutMs = options.receiptTimeoutMs ?? 120_000;
     this.#account = options.account;
     if (options.account) {
       if (options.account.address.toLowerCase() !== policy.policy.agentAddress) {
@@ -156,7 +222,25 @@ export class Accuard {
       typeof options.policy === 'string'
         ? loadPolicyFile(options.policy)
         : parsePolicy(options.policy);
-    return new Accuard(options, policy);
+    if (options.forkUrl && options.forkRpcUrl) {
+      throw new Error('give forkUrl or forkRpcUrl, not both');
+    }
+    const forkUrl = options.forkUrl;
+    const fork = forkUrl
+      ? await FreshForkSimulator.start({
+          forkUrl,
+          warmFor: policy.policy.agentAddress,
+          ...(options.simulationTimeoutMs ? { timeoutMs: options.simulationTimeoutMs } : {}),
+        }).catch((error: unknown) => {
+          throw new ForkError(forkUrl, error);
+        })
+      : undefined;
+    try {
+      return new Accuard(options, policy, fork);
+    } catch (error) {
+      await fork?.close();
+      throw error;
+    }
   }
 
   get agentAddress(): Address {
@@ -181,9 +265,12 @@ export class Accuard {
     };
   }
 
-  /** Judge an intent without sending anything. */
+  /**
+   * Judge an intent without sending anything. The decision is logged as a check: it counts
+   * toward the limits like a send would, but it can never be approved or executed.
+   */
   check(intent: IntentInput): Promise<Decision> {
-    return this.#firewall.check(intent);
+    return this.#firewall.check(intent, { purpose: 'check' });
   }
 
   /**
@@ -192,7 +279,7 @@ export class Accuard {
    * nonce come from the node.
    */
   async send(intent: IntentInput): Promise<SendResult> {
-    const decision = await this.#firewall.check(intent);
+    const decision = await this.#firewall.check(intent, { purpose: 'send' });
     if (decision.decision === 'block') return { status: 'blocked', decision };
     if (decision.seq === null) {
       return { status: 'blocked', decision }; // not logged means not allowed
@@ -204,12 +291,20 @@ export class Accuard {
   }
 
   /** A human's answer to a `needs_approval` decision. Prove who `approver` is before calling. */
-  approve(seq: number, approver: string) {
-    return this.engine.resolveApproval(seq, { approved: true, approver });
+  approve(seq: number, approver: string, evidence?: unknown) {
+    return this.engine.resolveApproval(seq, {
+      approved: true,
+      approver,
+      ...(evidence !== undefined ? { evidence } : {}),
+    });
   }
 
-  reject(seq: number, approver: string) {
-    return this.engine.resolveApproval(seq, { approved: false, approver });
+  reject(seq: number, approver: string, evidence?: unknown) {
+    return this.engine.resolveApproval(seq, {
+      approved: false,
+      approver,
+      ...(evidence !== undefined ? { evidence } : {}),
+    });
   }
 
   /** Send a decision a human approved. Works once per decision. */
@@ -217,13 +312,58 @@ export class Accuard {
     return this.#execute(seq, this.#decisionOf(seq));
   }
 
+  /** What the agent's wallet holds in the chain's native coin (wei), read from `rpcUrl`. */
+  async balance(): Promise<bigint> {
+    return this.#chain.getBalance({ address: this.agentAddress });
+  }
+
+  /**
+   * Payments waiting for the owner, newest first: held sends nobody has answered yet. Checks
+   * are left out; they are never sent, so there is nothing to approve. Looks at the latest
+   * `limit` log entries.
+   */
+  pending(limit = 1000): PendingApproval[] {
+    const entries = this.#store.listLog(
+      this.engine.policy.agentId,
+      Math.min(Math.max(limit, 1), 1000),
+    );
+    const answered = new Set<number>();
+    for (const e of entries) {
+      if (e.kind !== 'approval' && e.kind !== 'execution') continue;
+      const seq = (JSON.parse(e.body) as { decisionSeq?: unknown }).decisionSeq;
+      if (typeof seq === 'number') answered.add(seq);
+    }
+    const ttl = this.engine.approvalTtlMs;
+    const now = this.#clock();
+    const out: PendingApproval[] = [];
+    for (const e of entries) {
+      if (e.kind !== 'decision' || answered.has(e.seq)) continue;
+      const body = JSON.parse(e.body) as Record<string, unknown>;
+      if (body['verdict'] !== 'needs_approval' || body['mode'] !== 'enforce') continue;
+      if (body['purpose'] === 'check') continue;
+      out.push({
+        seq: e.seq,
+        ts: e.ts,
+        expiresAt: e.ts + ttl,
+        expired: now - e.ts > ttl,
+        intentHash: e.intentHash,
+        decisionHash: e.entryHash,
+        intent: body['intent'],
+        reasons: (body['reasons'] as Decision['reasons']) ?? [],
+        card: (body['card'] as Decision['card']) ?? null,
+      });
+    }
+    return out;
+  }
+
   /** The latest audit log entries for this agent, newest first. */
   logs(limit = 50): LogEntry[] {
     return this.#store.listLog(this.engine.policy.agentId, Math.min(Math.max(limit, 1), 1000));
   }
 
-  /** Close the database if Accuard opened it. */
+  /** Close the database if Accuard opened it, and stop the fork it runs. */
   close(): void {
+    void this.#fork?.close();
     this.#ownStore?.close();
   }
 
@@ -242,7 +382,8 @@ export class Accuard {
       timestamp: entry?.ts ?? 0,
       seq,
       entryHash: (entry?.entryHash ?? null) as Hex | null,
-      card: null,
+      card: (body['card'] as Decision['card']) ?? null,
+      purpose: body['purpose'] === 'check' ? 'check' : 'send',
     };
   }
 
@@ -278,11 +419,16 @@ export class Accuard {
       });
       this.engine.recordExecution(seq, { txHash });
       if (!this.#wait || !this.#reader) return { status: 'sent', txHash, decision };
-      const receipt = await this.#reader.waitForTransactionReceipt({
-        hash: txHash,
-        timeout: 120_000,
-        pollingInterval: 250,
-      });
+      // From here on the transaction is out. A missing receipt (slow block, RPC hiccup) must not
+      // read as "failed": the agent would send the payment again.
+      const receipt = await this.#reader
+        .waitForTransactionReceipt({
+          hash: txHash,
+          timeout: this.#receiptTimeoutMs,
+          pollingInterval: 250,
+        })
+        .catch(() => null);
+      if (!receipt) return { status: 'sent', txHash, decision };
       return {
         status: 'sent',
         txHash,

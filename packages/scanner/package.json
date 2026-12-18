@@ -1,8 +1,8 @@
 {
   "name": "@accuard/scanner",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Decode-first prompt-injection scanner for text an AI agent reads.",
-  "license": "UNLICENSED",
+  "license": "Apache-2.0",
   "homepage": "https://accuard.sh/docs",
   "repository": {
     "type": "git",

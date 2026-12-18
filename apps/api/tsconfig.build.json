@@ -1,0 +1,11 @@
+{
+  "extends": "../../tsconfig.build.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist",
+    "paths": {
+      "@accuard/*": ["../../packages/*/dist/index.d.ts"]
+    }
+  },
+  "include": ["src"]
+}

@@ -17,3 +17,10 @@ policy.json
 .next/
 apps/*/out/
 *.tsbuildinfo
+
+# Python
+__pycache__/
+*.pyc
+*.egg-info/
+.venv/
+build/

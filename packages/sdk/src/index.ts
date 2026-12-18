@@ -1,5 +1,5 @@
-export { Accuard, parseIntent } from './accuard.ts';
-export type { AccuardOptions, ReadResult, SendResult } from './accuard.ts';
+export { Accuard, ForkError, parseIntent } from './accuard.ts';
+export type { AccuardOptions, PendingApproval, ReadResult, SendResult } from './accuard.ts';
 export { MemoryPinStore, ToolGuard } from './toolGuard.ts';
 export type { PinStore, ToolCheck, ToolDefinition, ToolStatus } from './toolGuard.ts';
 export { MemoryGuard, SUSPICIOUS_PREFIX } from './memoryGuard.ts';

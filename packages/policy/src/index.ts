@@ -5,6 +5,8 @@ export type { ApprovalCard } from './card.ts';
 export { allowedOutflows, describeEffect, expectedEffects } from './effects.ts';
 export type { Effect, ExpectedEffects } from './effects.ts';
 export { CHAINS } from './chains.ts';
+export { NATIVE_UNITS, formatAmount, formatDuration, formatTime, formatUnits } from './format.ts';
+export type { TokenUnits } from './format.ts';
 export type { ChainConfig } from './chains.ts';
 export { SELECTORS, decodeIntent } from './decode.ts';
 export type { Action } from './decode.ts';
@@ -14,6 +16,7 @@ export type {
   DecisionReason,
   EngineOptions,
   EvaluateOptions,
+  Purpose,
   Verdict,
 } from './engine.ts';
 export { MULTIPLIER_ONE } from './market.ts';
@@ -38,6 +41,7 @@ export type { Simulation, SimulationFailed, SimulationOk } from './simulation.ts
 export { PolicyError, loadPolicyFile, parsePolicy } from './policy.ts';
 export type { LoadedPolicy } from './policy.ts';
 export { isUnlimitedAmount } from './rules/noUnlimitedApprove.ts';
+export type { ThreatFeed, ThreatHit } from './rules/threatFeed.ts';
 export type { Finding, Rule, RuleContext } from './rules/types.ts';
 export { intentSchema, policySchema, scanReportSchema } from './schema.ts';
 export type { Intent, IntentInput, Policy, ScanReport, TokenPolicy } from './schema.ts';

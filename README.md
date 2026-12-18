@@ -3,6 +3,9 @@
 **A firewall between an AI agent and its wallet, for Robinhood Chain.**
 
 [![CI](https://github.com/accuard-team/accuard/actions/workflows/ci.yml/badge.svg)](https://github.com/accuard-team/accuard/actions/workflows/ci.yml)
+[![npm @accuard/sdk](https://img.shields.io/npm/v/@accuard/sdk?logo=npm&label=%40accuard%2Fsdk&color=cb3837)](https://www.npmjs.com/package/@accuard/sdk)
+[![npm @accuard/mcp](https://img.shields.io/npm/v/@accuard/mcp?logo=npm&label=%40accuard%2Fmcp&color=cb3837)](https://www.npmjs.com/package/@accuard/mcp)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
 An AI agent that holds a wallet will sooner or later read something written by an attacker: a
 reply on X, a token's metadata, a README, a tool's output. Accuard sits between the agent and
@@ -11,10 +14,29 @@ traced back to where its recipient and amount came from, and run on a private fo
 before anything is signed. The answer is `allow`, `needs_approval` (a human decides) or
 `block`, with the reasons in plain words.
 
-> **Status: private, pre-release.** Phases 1–6 of the [build plan](docs/build-plan.md) are
-> built and tested: policy engine, provenance, simulation, the injection scanner, the stock-token
-> pack, and the SDK, HTTP API and MCP server. The packages are not on npm yet. There is no
+> **Status: pre-release.** Phases 1–6 of the [build plan](docs/build-plan.md) are built and
+> tested: policy engine, provenance, simulation, the injection scanner, the stock-token pack,
+> and the SDK, HTTP API and MCP server. The packages are on npm at version 0.1. There is no
 > approval app or on-chain guard yet. Do not protect real funds with it.
+
+## Packages
+
+```bash
+npm install @accuard/sdk viem      # the firewall in your agent
+npx -y @accuard/mcp --version      # the MCP server for Claude Code, Codex and Cursor
+pip install accuard                # the Python client and the `accuard` command
+```
+
+| Package                                      | npm                                                                                                                                                                                   | What it does                                                 |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| [`@accuard/sdk`](packages/sdk)               | [![npm @accuard/sdk](https://img.shields.io/npm/v/@accuard/sdk?logo=npm&label=%40accuard%2Fsdk&color=cb3837)](https://www.npmjs.com/package/@accuard/sdk)                             | The firewall in your agent’s process: check, sign and send   |
+| [`@accuard/mcp`](packages/mcp)               | [![npm @accuard/mcp](https://img.shields.io/npm/v/@accuard/mcp?logo=npm&label=%40accuard%2Fmcp&color=cb3837)](https://www.npmjs.com/package/@accuard/mcp)                             | MCP server for Claude Code, Codex, Cursor and other clients  |
+| [`@accuard/api`](apps/api)                   | [![npm @accuard/api](https://img.shields.io/npm/v/@accuard/api?logo=npm&label=%40accuard%2Fapi&color=cb3837)](https://www.npmjs.com/package/@accuard/api)                             | The server that holds the wallet, for agents in any language |
+| [`accuard` (Python)](python)                 | [PyPI](https://pypi.org/project/accuard/)                                                                                                                                             | Python client and the `accuard` command                      |
+| [`@accuard/policy`](packages/policy)         | [![npm @accuard/policy](https://img.shields.io/npm/v/@accuard/policy?logo=npm&label=%40accuard%2Fpolicy&color=cb3837)](https://www.npmjs.com/package/@accuard/policy)                 | Policy file, rules, decisions and the hash-chained log       |
+| [`@accuard/scanner`](packages/scanner)       | [![npm @accuard/scanner](https://img.shields.io/npm/v/@accuard/scanner?logo=npm&label=%40accuard%2Fscanner&color=cb3837)](https://www.npmjs.com/package/@accuard/scanner)             | Finds prompt injections, including hidden encodings          |
+| [`@accuard/provenance`](packages/provenance) | [![npm @accuard/provenance](https://img.shields.io/npm/v/@accuard/provenance?logo=npm&label=%40accuard%2Fprovenance&color=cb3837)](https://www.npmjs.com/package/@accuard/provenance) | Tracks where every value came from                           |
+| [`@accuard/simulator`](packages/simulator)   | [![npm @accuard/simulator](https://img.shields.io/npm/v/@accuard/simulator?logo=npm&label=%40accuard%2Fsimulator&color=cb3837)](https://www.npmjs.com/package/@accuard/simulator)     | Runs a transaction on a private copy of the chain first      |
 
 ## Why this exists
 
@@ -137,21 +159,21 @@ Will happen:  Wallet LOSES 499 USDC (to 0xbad…)
 
 ## Roadmap
 
-| Phase | What                                                                        | State   |
-| ----- | --------------------------------------------------------------------------- | ------- |
-| 1     | Policy engine                                                               | Built   |
-| 2     | Provenance                                                                  | Built   |
-| 3     | Simulation and intent-versus-effect                                         | Built   |
-| 4     | Decode-first injection scanner and benchmark                                | Built   |
-| 5     | Stock-token pack: oracle pause, multiplier changes, fake tickers, Pons      | Built   |
-| 6     | SDK, HTTP API, MCP server (Claude Code, Codex, Cursor), Vercel AI SDK, x402 | Built   |
-| 7     | Human approval                                                              | Planned |
-| 8     | Privilege, memory and tool guards                                           | Planned |
-| 9     | Post-quantum: hybrid ML-DSA signatures, transparency log                    | Planned |
-| 10    | On-chain guard: Safe guard, ERC-7579 module, ERC-7710 enforcers             | Planned |
-| 11    | Threat network and honeypot agents                                          | Planned |
-| 12    | Owner dashboard                                                             | Planned |
-| 13    | Red team, public benchmark, bounty agent, audit                             | Planned |
+| Phase | What                                                                                                                                     | State                        |
+| ----- | ---------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| 1     | Policy engine                                                                                                                            | Built                        |
+| 2     | Provenance                                                                                                                               | Built                        |
+| 3     | Simulation and intent-versus-effect                                                                                                      | Built                        |
+| 4     | Decode-first injection scanner and benchmark                                                                                             | Built                        |
+| 5     | Stock-token pack: oracle pause, multiplier changes, fake tickers, Pons                                                                   | Built                        |
+| 6     | SDK, HTTP API, MCP server (Claude Code, Codex, Cursor), Vercel AI SDK, x402                                                              | Built                        |
+| 7     | Human approval: wallet-signed answers, approval app, notifications                                                                       | Built                        |
+| 8     | Privilege, memory and tool guards                                                                                                        | Planned                      |
+| 9     | Post-quantum: hybrid ML-DSA signatures, transparency log                                                                                 | Planned                      |
+| 10    | On-chain guard: Safe module and ERC-7710 enforcers, in [accuard-contracts](https://github.com/accuard-team/accuard-contracts)            | Deployed, not audited        |
+| 11    | Threat network, in [accuard-threat-network](https://github.com/accuard-team/accuard-threat-network); the `threatFeed` rule here reads it | Built, no public feed hosted |
+| 12    | Owner dashboard                                                                                                                          | Planned                      |
+| 13    | Red team, public benchmark, bounty agent, audit                                                                                          | Planned                      |
 
 Details, competitors and the reasoning behind each phase: [`docs/build-plan.md`](docs/build-plan.md).
 Every third-party repo the later phases need, checked for licence and maintenance:
@@ -393,6 +415,9 @@ approving: what the agent says, what the calldata asks for, and what the simulat
   unexpected recipient. Allowlist the fee address or the token's design will block payments.
 - Swaps through pools call contracts the policy does not list. Add them to `allowedCallees`,
   or set `unknownCallees` to `needs_approval` or `ignore`.
+- A token behind a proxy runs its code in an implementation contract, which counts as a callee.
+  Every Robinhood stock token is a beacon proxy, so list the implementation in `allowedCallees`
+  or each payment in it waits for approval (`UNKNOWN_CALLEE`). After an upgrade it waits again.
 - A fork's first look at an address goes to the upstream RPC: on Robinhood testnet that took
   300–700 ms, against 4–6 ms once cached, and the fork itself takes about 3 s to start. Start
   it and call `warmUp()` before the agent needs it.
@@ -620,20 +645,116 @@ For agents in another process or language: `pnpm api "$PWD/config.json"` (start 
 Give the config path as an absolute path: `pnpm api` runs from `apps/api`, so a relative path is
 read from there.
 
-| Endpoint                  | Key   | Does              |
-| ------------------------- | ----- | ----------------- |
-| `POST /v1/scan`           | agent | `read`            |
-| `POST /v1/check`          | agent | `check`           |
-| `POST /v1/send`           | agent | `send`            |
-| `POST /v1/execute/:seq`   | agent | `sendApproved`    |
-| `POST /v1/approvals/:seq` | owner | approve or reject |
-| `GET /v1/logs`            | both  | audit log         |
-| `GET /v1/agent`           | both  | wallet and chain  |
+| Endpoint                  | Key   | Does                                         |
+| ------------------------- | ----- | -------------------------------------------- |
+| `POST /v1/scan`           | agent | `read`                                       |
+| `POST /v1/check`          | agent | `check`                                      |
+| `POST /v1/send`           | agent | `send`                                       |
+| `POST /v1/execute/:seq`   | agent | `sendApproved`                               |
+| `POST /v1/approvals/:seq` | owner | approve or reject                            |
+| `GET /v1/pending`         | both  | sends waiting for the owner                  |
+| `GET /v1/logs`            | both  | audit log                                    |
+| `GET /v1/agent`           | both  | wallet, chain, and `balance` (wei, a string) |
+
+A check only answers; it is never sent. A check that comes back `needs_approval` is not listed in
+`/v1/pending`, and approving or executing it is refused (`CHECK_ONLY`): send it with `send`.
 
 Make keys with `pnpm --filter @accuard/api key <agentId> <agent|owner>` (agent keys start
 `ac_agt_`, owner keys `ac_own_`); only their SHA-256
 goes in the config. The agent's key cannot approve. The server listens on 127.0.0.1 by default;
 put TLS in front of it before exposing it. `AccuardClient` in the SDK talks to it.
+
+### Signed approvals and the approval app (Phase 7)
+
+An owner key is a bearer secret: whoever holds it approves, and the log records whatever name
+they typed. Give an agent `approvals` in the server config and held payments are answered with
+wallet signatures instead:
+
+```json
+{
+  "publicUrl": "https://approve.example.com",
+  "agents": [
+    {
+      "policy": "policy.json",
+      "store": "accuard.db",
+      "rpcUrl": "https://rpc.mainnet.chain.robinhood.com",
+      "approvals": {
+        "threshold": 2,
+        "approvers": [
+          { "name": "Asha", "address": "0x…" },
+          { "name": "Bo", "address": "0x…" },
+          { "name": "Cy", "address": "0x…" }
+        ]
+      }
+    }
+  ],
+  "notify": [
+    { "type": "webhook", "url": "https://hooks.example.com/accuard", "secretEnv": "HOOK_SECRET" },
+    { "type": "telegram", "botTokenEnv": "TELEGRAM_BOT_TOKEN", "chatId": "-1001234567890" }
+  ]
+}
+```
+
+- **The app.** Approvers open `<publicUrl>/app`, sign in with their wallet (Sign-In with
+  Ethereum), and see each held payment as a card: what the agent says next to what will happen,
+  the warnings, why it was held, and a countdown. The page is three static files served by the
+  API itself; nothing is hosted elsewhere.
+- **An answer is a signature.** Approve or reject signs EIP-712 typed data naming the decision
+  (its log entry hash), the intent hash and the summary shown in the wallet. A session only
+  reads the queue, so a stolen session token approves nothing.
+- **m of n.** `threshold` approvers must approve; one rejection rejects. The agent's own
+  address can never be an approver.
+- **The owner key stops approving** for that agent, unless you set `"allowOwnerKey": true`.
+- **Proof in the log.** The signatures are written into the `approval` log entry.
+  `verifyApprovalEvidence` (from `@accuard/api`) recovers the signers from an entry without
+  trusting the server that wrote it.
+- **Notifications.** A webhook (signed: `x-accuard-signature` is HMAC-SHA256 over
+  `<x-accuard-timestamp>.<body>`) and Telegram get a message when a payment starts waiting and
+  when it is answered. Secrets are read from environment variables, never the file.
+
+| Endpoint                                    | Needs     | Does                                 |
+| ------------------------------------------- | --------- | ------------------------------------ |
+| `GET /app`                                  | nothing   | the approval app                     |
+| `POST /v1/approver/challenge`               | nothing   | sign-in message for an approver      |
+| `POST /v1/approver/session`                 | signature | opens a session (12 hours)           |
+| `GET /v1/approver/pending`                  | session   | held payments, votes, recent answers |
+| `POST /v1/approver/decisions/:agentId/:seq` | signature | one approver's signed answer         |
+
+Known limits:
+
+- Approvers are plain accounts (an EOA or a hardware wallet behind one). A Safe or another
+  contract wallet cannot sign in yet: ERC-1271 signatures are not checked.
+- Approvals collected below the threshold are kept in memory. After a restart the approvers
+  sign again.
+- Sessions are in memory too, and the server is the one checking signatures: a compromised
+  server can still do what it likes off-chain. The on-chain guard is the backstop for that.
+- The app needs a browser wallet (`window.ethereum`). There is no WalletConnect and no native
+  mobile app; on a phone, open the page in the wallet's own browser.
+- The app has been tested with a stub wallet, not yet against each real wallet.
+- An approved transaction is still sent as the human saw it; it is not simulated again first.
+
+### Threat feed
+
+`Accuard.create({ threatFeed })` (or `new PolicyEngine({ threatFeed })`) takes a list of known-bad
+addresses and adds the `threatFeed` rule: a certain match on the recipient, the contract called or
+any counterparty blocks (`THREAT_FLAGGED`); a Bloom filter match or a disputed flag asks a human
+(`THREAT_SUSPECTED`). Lookups are local; the engine sends no address anywhere. `LocalFilter` from
+[accuard-threat-network](https://github.com/accuard-team/accuard-threat-network) fits as it is:
+
+```ts
+const feed = new FeedClient({ urls, publisher, snapshotPath, statePath });
+await feed.start(); // pulls the signed snapshot, verifies it, keeps it fresh
+const accuard = await Accuard.create({
+  ...options,
+  threatFeed: {
+    checkAddress: (a, chain) => feed.filter?.checkAddress(a, chain) ?? { flagged: false, hits: [] },
+  },
+});
+```
+
+An address the feed does not know is not thereby safe, and a feed that is missing or stale adds
+nothing: every other rule still runs. The server config has no `threatFeed` setting yet, because
+the threat network's packages are not on npm; wire it through the SDK.
 
 ### MCP server: Claude Code, Codex, Cursor
 
@@ -657,8 +778,8 @@ be there. The agent key cannot approve anything; the server refuses an owner key
 **Local mode, check-only.** `ACCUARD_POLICY=./policy.json` runs the firewall in the MCP server
 with no wallet: scanning and checks work, nothing is ever signed.
 
-Until the packages are on npm, run it from a checkout: replace `npx -y @accuard/mcp` below with
-`node /path/to/accuard/packages/mcp/src/main.ts`.
+Each tool starts it with `npx -y @accuard/mcp`, which fetches it from
+[npm](https://www.npmjs.com/package/@accuard/mcp) the first time.
 
 ```bash
 # Claude Code
@@ -693,20 +814,21 @@ Cursor, in `.cursor/mcp.json` (Claude Desktop uses the same shape in its config 
 }
 ```
 
-Check it without a client: `node packages/mcp/scripts/list-tools.ts` starts the server over
-stdio, lists the tools and makes one check.
+Check it without a client: `npx -y @accuard/mcp --version` prints the version. From a
+checkout, `node packages/mcp/scripts/list-tools.ts` starts the server over stdio, lists the
+tools and makes one check.
 
 ### Installing the packages
 
 Each package builds to JavaScript with types (`pnpm build`), and ships only `dist`. Node 24 or
 later. `pnpm pack:check` packs them, installs the tarballs in a new project outside the
 repository, and uses them there: imports, types, a real decision, and the MCP server from its
-installed binary. CI runs it on every push. They are not published to npm yet.
+installed binary. CI runs it on every push. They are licensed Apache-2.0 and published on npm
+under [`@accuard`](https://www.npmjs.com/org/accuard).
 
 ### Known limits of Phase 6
 
 - An approved transaction is sent as the human saw it; it is not simulated again first.
-  Phase 7 adds a re-check against the approval card.
 - `waitForReceipt` waits up to two minutes for each transaction.
 - The x402 guard checks the payment's fields, not its signature: put it where the client
   builds the authorization, before signing.
@@ -789,4 +911,4 @@ Every rule runs on every intent. One `block` from any rule blocks. Otherwise one
 
 ## Licence
 
-Private and unlicensed: all rights reserved. See [`NOTICE`](NOTICE).
+[Apache License 2.0](LICENSE). See also [`NOTICE`](NOTICE).

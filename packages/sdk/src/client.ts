@@ -81,14 +81,21 @@ export class AccuardClient {
   sendApproved(seq: number) {
     return this.#call('POST', `/v1/execute/${seq}`, {});
   }
-  /** Which wallet and chains this key acts for. */
+  /** Which wallet and chains this key acts for, and what the wallet holds. */
   info() {
     return this.#call('GET', '/v1/agent') as Promise<{
       agentId: string;
       agentAddress: `0x${string}`;
       chainId: number;
       chainIds: number[];
+      /** Native coin held, in wei as a decimal string; `null` when the RPC could not say. */
+      balance: string | null;
+      native: { symbol: string; decimals: number };
     }>;
+  }
+  /** Sends waiting for the owner, newest first. Checks are never listed: they cannot be sent. */
+  pending() {
+    return this.#call('GET', '/v1/pending');
   }
   logs(limit = 50) {
     return this.#call('GET', `/v1/logs?limit=${limit}`);

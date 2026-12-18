@@ -40,6 +40,8 @@ try {
       .filter(Boolean);
     const bad = list.filter((l) => /\/(src|test)\//.test(l) || /(?<!\.d)\.ts$/.test(l));
     if (bad.length) throw new Error(`${f} ships sources or tests: ${bad.slice(0, 3).join(', ')}`);
+    if (!list.includes('package/LICENSE')) throw new Error(`${f} has no LICENSE`);
+    if (!list.includes('package/README.md')) throw new Error(`${f} has no README.md`);
     if (!list.includes('package/dist/index.js') || !list.includes('package/dist/index.d.ts')) {
       throw new Error(`${f} has no dist/index.js and dist/index.d.ts`);
     }

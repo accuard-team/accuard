@@ -15,10 +15,13 @@ import { addressAllowlist } from './rules/addressAllowlist.ts';
 import { contractAllowlist } from './rules/contractAllowlist.ts';
 import { dailyCap } from './rules/dailyCap.ts';
 import { effectMismatch } from './rules/effectMismatch.ts';
+import { insufficientFunds } from './rules/insufficientFunds.ts';
 import { intentIntegrity } from './rules/intentIntegrity.ts';
 import { maxPerTx } from './rules/maxPerTx.ts';
 import { newAddressDelay } from './rules/newAddressDelay.ts';
 import { noUnlimitedApprove } from './rules/noUnlimitedApprove.ts';
+import { threatFeed } from './rules/threatFeed.ts';
+import type { ThreatFeed } from './rules/threatFeed.ts';
 import { rateLimit } from './rules/rateLimit.ts';
 import { recentInjection } from './rules/recentInjection.ts';
 import { simulationStatus } from './rules/simulationStatus.ts';
@@ -66,13 +69,22 @@ export interface Decision {
   entryHash: Hex | null;
   /** Plain-language summary for a human approver. `null` if the intent could not be parsed. */
   card: ApprovalCard | null;
+  /**
+   * `check`: the agent only asked what would happen. A check is never sent, so a held check is
+   * not something the owner can approve. `send`: the agent wants it sent.
+   */
+  purpose: Purpose;
 }
+
+export type Purpose = 'check' | 'send';
 
 export interface EvaluateOptions {
   /** Result of running this exact intent on a fork. See @accuard/simulator. */
   simulation?: Simulation;
   /** Chain readings for the tokens this intent touches. See @accuard/market. Needed by the stock rules. */
   market?: MarketData;
+  /** `check` when the caller will not send the intent (see `Decision.purpose`). Default `send`. */
+  purpose?: Purpose;
 }
 
 export interface EngineOptions {
@@ -82,6 +94,8 @@ export interface EngineOptions {
   clock?: () => number;
   /** How long a `needs_approval` decision can still be approved. Default 10 minutes. */
   approvalTtlMs?: number;
+  /** Known-bad addresses from a threat feed, looked up locally. See the `threatFeed` rule. */
+  threatFeed?: ThreatFeed;
   /**
    * The signed stock-token registry, as loaded JSON. Verified against `policy.stocks.registryKeys`
    * when the engine is built; a bad signature throws. Required when `policy.stocks.enabled`.
@@ -97,13 +111,19 @@ export class ApprovalError extends Error {
     | 'POLICY_CHANGED'
     | 'EXPIRED'
     | 'BAD_APPROVER'
+    | 'BAD_EVIDENCE'
     | 'NOT_EXECUTABLE'
-    | 'ALREADY_EXECUTED';
+    | 'ALREADY_EXECUTED'
+    | 'CHECK_ONLY';
   constructor(code: ApprovalError['code'], message: string) {
     super(message);
     this.name = 'ApprovalError';
     this.code = code;
   }
+}
+
+function checkOnly(seq: number): ApprovalError {
+  return new ApprovalError('CHECK_ONLY', `Decision ${seq} was only a check. Send it with send.`);
 }
 
 /** The order only affects how reasons are listed. Every rule always runs. */
@@ -123,9 +143,11 @@ const RULES: readonly Rule[] = [
   untrustedAmount,
   simulationStatus,
   effectMismatch,
+  insufficientFunds,
   walletLoss,
   unknownCallee,
   recentInjection,
+  threatFeed,
   ...STOCK_RULES,
 ];
 
@@ -160,6 +182,7 @@ export class PolicyEngine {
   #store: PolicyStore;
   #clock: () => number;
   #approvalTtlMs: number;
+  #threatFeed: ThreatFeed | undefined;
   #tokens: Map<TokenId, TokenPolicy>;
   #addresses: Set<Address>;
   #contracts: Map<Address, Set<Hex> | null>;
@@ -171,6 +194,7 @@ export class PolicyEngine {
     this.#store = options.store;
     this.#clock = options.clock ?? Date.now;
     this.#approvalTtlMs = options.approvalTtlMs ?? 10 * 60 * 1000;
+    this.#threatFeed = options.threatFeed;
     this.#tokens = new Map(this.#policy.tokens.map((t) => [t.address, t]));
     this.#addresses = new Set(this.#policy.addressAllowlist.addresses.map((a) => a.address));
     const { stocks } = this.#policy;
@@ -278,6 +302,11 @@ export class PolicyEngine {
     return this.#version;
   }
 
+  /** How long a held decision can still be approved, in ms. */
+  get approvalTtlMs(): number {
+    return this.#approvalTtlMs;
+  }
+
   /**
    * What @accuard/market must read from the chain before `evaluate` can apply the stock rules to
    * this intent. `null` when the stock rules are off or the intent does not parse (it will be
@@ -304,7 +333,9 @@ export class PolicyEngine {
     try {
       // One transaction around read-limits, decide, record-spend. Without it, two intents
       // arriving together could each see room under the daily cap and both go through.
-      return this.#store.transaction(() => this.#evaluate(raw, options.simulation, options.market));
+      return this.#store.transaction(() =>
+        this.#evaluate(raw, options.simulation, options.market, options.purpose ?? 'send'),
+      );
     } catch (error) {
       const verdict: Verdict = 'block';
       return {
@@ -327,6 +358,7 @@ export class PolicyEngine {
         seq: null,
         entryHash: null,
         card: null,
+        purpose: options.purpose ?? 'send',
       };
     }
   }
@@ -369,6 +401,7 @@ export class PolicyEngine {
       tokenConfig: (token) => this.#tokens.get(token),
       allowedAddresses: this.#addresses,
       allowedContracts: this.#contracts,
+      threatFeed: this.#threatFeed,
     };
   }
 
@@ -376,6 +409,7 @@ export class PolicyEngine {
     raw: unknown,
     simulation: Simulation | undefined,
     market: MarketData | undefined,
+    purpose: Purpose,
   ): Decision {
     const now = this.#clock();
     const agentId = this.#policy.agentId;
@@ -416,6 +450,12 @@ export class PolicyEngine {
 
     const verdict = combine(reasons);
     const decision: Verdict = mode === 'shadow' ? 'allow' : verdict;
+    const card: ApprovalCard | null = ctx
+      ? {
+          ...buildCard(ctx.intent, ctx.expected, simulation, ctx.tokenConfig),
+          warnings: reasons.filter((r) => r.rule === 'recentInjection').map((r) => r.message),
+        }
+      : null;
 
     const entry = this.#store.appendLog({
       ts: now,
@@ -426,7 +466,9 @@ export class PolicyEngine {
         verdict,
         decision,
         mode,
+        purpose,
         reasons,
+        card,
         policyVersion: this.#version,
         intent: intent ?? { invalid: describeRaw(raw) },
         action,
@@ -457,12 +499,8 @@ export class PolicyEngine {
       timestamp: now,
       seq: entry.seq,
       entryHash: entry.entryHash,
-      card: ctx
-        ? {
-            ...buildCard(ctx.intent, ctx.expected, simulation, ctx.tokenConfig),
-            warnings: reasons.filter((r) => r.rule === 'recentInjection').map((r) => r.message),
-          }
-        : null,
+      card,
+      purpose,
     };
   }
 
@@ -488,7 +526,9 @@ export class PolicyEngine {
         decision: Verdict;
         policyVersion: Hex;
         intent: unknown;
+        purpose?: Purpose;
       };
+      if (body.purpose === 'check') throw checkOnly(seq);
       let since: number;
       if (body.decision === 'allow') {
         since = entry.ts;
@@ -549,13 +589,26 @@ export class PolicyEngine {
    *
    * Approving makes the recipients known addresses. Rejecting gives back the reserved spend.
    * The caller is responsible for proving who `approver` is (Telegram, dashboard login, …).
+   * `evidence` is that proof, such as the approvers' signatures: it is written into the log
+   * entry, so anyone holding the log can check it later. JSON only, at most 16 KiB.
    */
   resolveApproval(
     seq: number,
-    resolution: { approved: boolean; approver: string },
+    resolution: { approved: boolean; approver: string; evidence?: unknown },
   ): { status: 'approved' | 'rejected'; intentHash: Hex; newlyKnown: Address[] } {
     if (!/^[\w@.:+-]{1,100}$/.test(resolution.approver)) {
       throw new ApprovalError('BAD_APPROVER', 'Approver id is empty or has unexpected characters.');
+    }
+    if (resolution.evidence !== undefined) {
+      let size: number;
+      try {
+        size = canonicalize(resolution.evidence).length;
+      } catch {
+        throw new ApprovalError('BAD_EVIDENCE', 'Approval evidence is not plain JSON.');
+      }
+      if (size > 16 * 1024) {
+        throw new ApprovalError('BAD_EVIDENCE', 'Approval evidence is larger than 16 KiB.');
+      }
     }
     return this.#store.transaction(() => {
       const now = this.#clock();
@@ -570,7 +623,9 @@ export class PolicyEngine {
         policyVersion: Hex;
         intent: unknown;
         counterparties?: Address[];
+        purpose?: Purpose;
       };
+      if (body.purpose === 'check') throw checkOnly(seq);
       if (body.verdict !== 'needs_approval' || body.mode !== 'enforce') {
         throw new ApprovalError('NOT_PENDING', `Decision ${seq} is not waiting for approval.`);
       }
@@ -608,7 +663,14 @@ export class PolicyEngine {
         agentId,
         kind: 'approval',
         intentHash: entry.intentHash,
-        body: canonicalize({ decisionSeq: seq, status, approver: resolution.approver, newlyKnown }),
+        body: canonicalize({
+          decisionSeq: seq,
+          status,
+          approver: resolution.approver,
+          newlyKnown,
+          // Left out when absent, so entries without evidence keep the form they always had.
+          ...(resolution.evidence !== undefined ? { evidence: resolution.evidence } : {}),
+        }),
       });
       return { status, intentHash: entry.intentHash, newlyKnown };
     });

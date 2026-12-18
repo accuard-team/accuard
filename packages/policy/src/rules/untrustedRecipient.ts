@@ -1,3 +1,4 @@
+import { formatAmount } from '../format.ts';
 import type { TokenId } from '../util.ts';
 import { trustOf } from './trust.ts';
 import type { Finding, Rule } from './types.ts';
@@ -48,7 +49,7 @@ export const untrustedRecipient: Rule = {
         const detail = over
           .map(([token, amount]) => {
             const config = tokenConfig(token);
-            return `${amount} ${config?.symbol ?? token} (limit for untrusted recipients: ${config?.untrustedMaxPerTx ?? 0n})`;
+            return `${formatAmount(amount, token, config)} (limit for untrusted recipients: ${formatAmount(config?.untrustedMaxPerTx ?? 0n, token, config)})`;
           })
           .join(', ');
         findings.push(

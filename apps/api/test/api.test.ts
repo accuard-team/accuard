@@ -146,6 +146,47 @@ test('api: scan, send, and the approval round trip with separate keys', { skip }
   );
 });
 
+test('api: the wallet balance, and a held check is never queued or sent', { skip }, async () => {
+  const agent = new AccuardClient({ url, key: AGENT_API_KEY });
+  const owner = new AccuardClient({ url, key: OWNER_API_KEY });
+
+  const info = await agent.info();
+  assert.equal(info.balance, (await accuard!.balance()).toString());
+  assert.ok(BigInt(info.balance!) > 0n);
+  assert.deepEqual(info.native, { symbol: 'ETH', decimals: 18 });
+
+  // The injection read in the test above holds every payment, so a check comes back held.
+  const check = await agent.check(pay(1n));
+  assert.equal(check['decision'], 'needs_approval', JSON.stringify(check));
+  assert.equal(check['purpose'], 'check');
+  const seq = check['seq'] as number;
+  const pending = (await owner.pending())['entries'] as { seq: number }[];
+  assert.ok(!pending.some((e) => e.seq === seq), 'a check is not waiting for anyone');
+
+  await assert.rejects(
+    owner.approve(seq, 'owner@test'),
+    (e: AccuardApiError) =>
+      e.status === 409 &&
+      e.code === 'CHECK_ONLY' &&
+      e.message.includes(`Decision ${seq} was only a check. Send it with send.`),
+  );
+  const run = await agent.sendApproved(seq);
+  assert.equal(run['status'], 'failed');
+  assert.match(String(run['error']), /^CHECK_ONLY: Decision \d+ was only a check/);
+
+  // A held send is listed, with the approver's card in ETH and USDC, not base units.
+  const held = await agent.send(pay(1n));
+  assert.equal(held['status'], 'needs_approval');
+  const listed = ((await owner.pending())['entries'] as Record<string, unknown>[]).find(
+    (e) => e['seq'] === held['seq'],
+  );
+  assert.ok(listed, 'the held send is pending');
+  assert.deepEqual((listed['card'] as { expected: string[] }).expected, [
+    `send 1 USDC to ${ALICE}`,
+  ]);
+  await owner.reject(held['seq'] as number, 'owner@test');
+});
+
 test('client: refuses plain http to a remote host', () => {
   assert.throws(() => new AccuardClient({ url: 'http://accuard.example.com', key: 'k' }), /https/);
 });
