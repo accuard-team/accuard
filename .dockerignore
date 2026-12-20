@@ -1,0 +1,17 @@
+# Keep the build context to source: no installs, build output, secrets or local state.
+.git
+.github
+.claude
+**/node_modules
+**/.next
+**/out
+**/*.tsbuildinfo
+**/.env
+**/.env.*
+keys
+*.db
+*.db-*
+policy.json
+.DS_Store
+Dockerfile
+.dockerignore

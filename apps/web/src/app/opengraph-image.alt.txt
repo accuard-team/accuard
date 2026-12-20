@@ -1,0 +1,1 @@
+Accuard: a firewall between an AI agent and its wallet. Every transaction ends in allow, needs approval or block.
