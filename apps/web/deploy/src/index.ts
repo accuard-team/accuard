@@ -28,6 +28,9 @@ export class AccuardApp extends Container {
     // The Worker in front sets X-Forwarded-Host and X-Forwarded-For itself (below).
     ACCUARD_WEB_TRUST_PROXY: '1',
     ACCUARD_WEB_SITE_URL: 'https://accuard.sh/',
+    // The hosted threat feed holders make a key for, and the address that signs its snapshots.
+    ACCUARD_WEB_FEED_URL: 'https://feed.accuard.sh',
+    ACCUARD_WEB_FEED_PUBLISHER: '0x32082cBc95090A660da4079409De2Aba58b44dB7',
   };
 
   #token = '';
