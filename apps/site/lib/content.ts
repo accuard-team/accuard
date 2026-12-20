@@ -161,6 +161,12 @@ export const tokenProof = [
     href: tokenRule.explorer,
   },
   {
+    claim: 'The token is read on chain',
+    text: 'The agent registry contract lets only a wallet holding 10,000 ACRD write to it, and reads the balance again every time a listing is checked. It holds no tokens and has no owner. Its token() is the ACRD contract. It is not audited.',
+    label: 'AccuardAgentRegistry: 0x7D34…C0F9',
+    href: 'https://robinhoodchain.blockscout.com/address/0x7D349B89687c6C7e383122f7f2557350cD9bC0F9',
+  },
+  {
     claim: 'The feed states its rule',
     text: 'The feed answers with the token it reads, the chain, the minimum and the newest snapshot on each channel.',
     label: 'feed.accuard.sh/v1/token',
