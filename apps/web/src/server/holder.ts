@@ -82,7 +82,8 @@ export function rpcReader(token: TokenConfig): ChainReader {
     // In order, not by speed: a refusal or a timeout from one moves on to the next.
     transport: fallback(
       token.rpcUrls.map((url) => http(url, { timeout: 10_000, retryCount: 1 })),
-      { rank: false },
+      // Each RPC retries once itself; going round the whole list again only adds delay.
+      { rank: false, retryCount: 0 },
     ),
   });
   return {

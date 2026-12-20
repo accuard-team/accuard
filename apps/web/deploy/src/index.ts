@@ -46,9 +46,17 @@ export class AccuardApp extends Container {
   constructor(ctx: DurableObjectState, env: unknown) {
     super(ctx as never, env as never);
     // The deployment's own RPC for the chain, a secret because its URL carries a key. The app
-    // tries it before the public one, which limits how often it may be asked.
+    // tries it before the public one, which limits how often it may be asked, and copies the
+    // chain from it for simulation.
     const rpc = rpcList((env as { TOKEN_RPC?: string } | undefined)?.TOKEN_RPC);
-    if (rpc.length) this.envVars = { ...this.envVars, ACCUARD_WEB_TOKEN_RPC: rpc.join(',') };
+    if (rpc.length) {
+      this.envVars = {
+        ...this.envVars,
+        ACCUARD_WEB_TOKEN_RPC: rpc.join(','),
+        // The private fork copies the chain from the first one: anvil takes a single URL.
+        ACCUARD_WEB_FORK_URL: rpc[0]!,
+      };
+    }
     // The state endpoints answer only to this secret. It is made here, kept in this object's
     // storage and given to the container when it starts; nothing else ever sees it.
     void ctx.blockConcurrencyWhile(async () => {

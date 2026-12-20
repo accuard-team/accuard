@@ -766,7 +766,7 @@ export function CheckWorkspace() {
                     />
                     <div className="field">
                       <label htmlFor={ids.simulate}>
-                        Simulate on a private fork of Robinhood Chain testnet
+                        Simulate on a private fork of Robinhood Chain
                       </label>
                       <p className={hintClass}>
                         <SafeText text={workspace.simulation.reason} /> The first simulation starts
