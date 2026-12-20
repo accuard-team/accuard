@@ -304,6 +304,13 @@ Where to check each part:
   [`apps/web/src/server/holder.ts`](apps/web/src/server/holder.ts), with its tests in
   [`apps/web/test/server/holder.test.ts`](apps/web/test/server/holder.test.ts): a signed message
   proves the wallet, then the balance is read from the chain and read again every ten minutes.
+- **The token read on chain**: `AccuardAgentRegistry` at
+  [`0x7D349B89687c6C7e383122f7f2557350cD9bC0F9`](https://robinhoodchain.blockscout.com/address/0x7D349B89687c6C7e383122f7f2557350cD9bC0F9)
+  is a public list of agents that only a wallet holding 10,000 ACRD can write to. Its `token()`
+  is the ACRD contract and its `holds(wallet)` gives the same answer the hosted services use. It
+  holds no tokens and has no owner. Source and tests:
+  [accuard-contracts](https://github.com/accuard-team/accuard-contracts#agent-registry). The
+  app's own agent registry does not use this contract yet: it keeps signed listings off chain.
 - **What any wallet holds**:
   `cast call 0x11a467d7e1a7d101ad25e42ca92239dc1878d01a "balanceOf(address)(uint256)" <wallet> --rpc-url https://rpc.mainnet.chain.robinhood.com`,
   or the wallet check on [accuard.sh/token](https://accuard.sh/token).
