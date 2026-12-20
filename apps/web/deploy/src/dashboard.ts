@@ -15,12 +15,20 @@ type Address = `0x${string}`;
 
 // Keep these beside apps/web/src/server/holder.ts: the same token, chain and minimum.
 const TOKEN = '0x11a467d7e1a7d101ad25e42ca92239dc1878d01a';
-const RPC = 'https://rpc.mainnet.chain.robinhood.com';
+const PUBLIC_RPC = 'https://rpc.mainnet.chain.robinhood.com';
 const MIN_BALANCE = 10_000n * 10n ** 18n;
 
+/** The https URLs in a comma-separated setting. */
+export function rpcList(setting: string | undefined): string[] {
+  return (setting ?? '')
+    .split(',')
+    .map((url) => url.trim())
+    .filter((url) => /^https:\/\//.test(url) && URL.canParse(url));
+}
+
 /** ERC-20 balanceOf, as one JSON-RPC call. */
-async function readBalance(owner: Address): Promise<bigint> {
-  const response = await fetch(RPC, {
+async function readBalance(rpc: string, owner: Address): Promise<bigint> {
+  const response = await fetch(rpc, {
     method: 'POST',
     // A Worker sends no User-Agent of its own, and some RPC hosts refuse a request without one.
     headers: { 'content-type': 'application/json', 'user-agent': 'accuard-app/1' },
@@ -47,14 +55,17 @@ async function readBalance(owner: Address): Promise<bigint> {
  * The public RPC limits how often one address may ask, and a Worker shares its address with
  * others, so a read is often refused (429) through no fault of ours. Ask again a few times.
  */
-async function balanceOf(owner: Address): Promise<bigint> {
+async function balanceOf(rpcs: string[], owner: Address): Promise<bigint> {
   let last: unknown;
   for (const wait of [0, 400, 1200, 2500]) {
     if (wait) await new Promise((resolve) => setTimeout(resolve, wait + Math.random() * 300));
-    try {
-      return await readBalance(owner);
-    } catch (error) {
-      last = error;
+    // The deployment's own RPC first, when it has one; the public one after it.
+    for (const rpc of rpcs) {
+      try {
+        return await readBalance(rpc, owner);
+      } catch (error) {
+        last = error;
+      }
     }
   }
   throw last;
@@ -84,6 +95,7 @@ export class AccuardDashboard extends DurableObject {
 
   constructor(ctx: DurableObjectState, env: unknown) {
     super(ctx, env as never);
+    const rpcs = [...new Set([...rpcList((env as { TOKEN_RPC?: string }).TOKEN_RPC), PUBLIC_RPC])];
     this.#dashboard = createDashboard({
       store: new SqlStore(ctx.storage.sql),
       minBalance: MIN_BALANCE,
@@ -101,7 +113,7 @@ export class AccuardDashboard extends DurableObject {
           );
         }
         try {
-          return await balanceOf(owner);
+          return await balanceOf(rpcs, owner);
         } catch (error) {
           console.error('balance read failed:', error instanceof Error ? error.message : error);
           throw error;

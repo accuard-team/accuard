@@ -25,6 +25,8 @@ export default defineConfig({
     env: {
       // Shared with the threat feed's Worker, which asks this one for holders' balances.
       BALANCE_TOKEN: bindings.secret(),
+      // The chain RPC to try before the public one: one https URL, or several with commas.
+      TOKEN_RPC: bindings.secret(),
     },
     exports: {
       default: exports.worker(),

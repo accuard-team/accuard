@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 import { parseUnits, verifyMessage } from 'viem';
 import type { Address } from 'viem';
 import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';
+import { tokenConfig } from '../../src/server/holder.ts';
 import type { ChainReader } from '../../src/server/holder.ts';
 import { Browser, OWNER, USDC, testApp, testClock, transferData } from './helpers.ts';
 
@@ -270,5 +271,35 @@ describe('what a holder gets', () => {
     assert.equal(byId['slow-and-careful'].rateLimit.maxPerMinute, 5);
     assert.equal(byId['known-only'].newAddressDelay.delaySeconds, 86_400);
     assert.equal(byId['half-caps'].tokens[1].maxPerTx, '50000000');
+  });
+});
+
+describe('where the chain is read', () => {
+  const PUBLIC = 'https://rpc.mainnet.chain.robinhood.com';
+  const config = (env: Record<string, string>) => tokenConfig(env as NodeJS.ProcessEnv);
+
+  it('is the public RPC alone when nothing is set', () => {
+    assert.deepEqual(config({}).rpcUrls, [PUBLIC]);
+  });
+
+  it('tries the given RPCs in order, and the public one last', () => {
+    const env = { ACCUARD_WEB_TOKEN_RPC: ' https://one.example/v2/key , https://two.example ' };
+    assert.deepEqual(config(env).rpcUrls, [
+      'https://one.example/v2/key',
+      'https://two.example',
+      PUBLIC,
+    ]);
+  });
+
+  it('does not list the public RPC twice', () => {
+    assert.deepEqual(config({ ACCUARD_WEB_TOKEN_RPC: PUBLIC }).rpcUrls, [PUBLIC]);
+  });
+
+  it('refuses a plain http RPC in production, and anything that is not a URL', () => {
+    assert.throws(
+      () => config({ NODE_ENV: 'production', ACCUARD_WEB_TOKEN_RPC: 'http://one.example' }),
+      /must be an https URL/,
+    );
+    assert.throws(() => config({ ACCUARD_WEB_TOKEN_RPC: 'not a url' }), /must be a URL/);
   });
 });

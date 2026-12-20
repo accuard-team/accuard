@@ -1,5 +1,5 @@
 import { Container } from '@cloudflare/containers';
-import { AccuardDashboard } from './dashboard.ts';
+import { AccuardDashboard, rpcList } from './dashboard.ts';
 
 export { AccuardDashboard };
 
@@ -45,6 +45,10 @@ export class AccuardApp extends Container {
 
   constructor(ctx: DurableObjectState, env: unknown) {
     super(ctx as never, env as never);
+    // The deployment's own RPC for the chain, a secret because its URL carries a key. The app
+    // tries it before the public one, which limits how often it may be asked.
+    const rpc = rpcList((env as { TOKEN_RPC?: string } | undefined)?.TOKEN_RPC);
+    if (rpc.length) this.envVars = { ...this.envVars, ACCUARD_WEB_TOKEN_RPC: rpc.join(',') };
     // The state endpoints answer only to this secret. It is made here, kept in this object's
     // storage and given to the container when it starts; nothing else ever sees it.
     void ctx.blockConcurrencyWhile(async () => {
@@ -127,7 +131,11 @@ export class AccuardApp extends Container {
           .filter(([name]) => name !== 'ACCUARD_WEB_INTERNAL_TOKEN')
           .sort(([a], [b]) => a.localeCompare(b)),
       );
-      if ((await this.ctx.storage.get<string>('settings')) !== settings) {
+      // Kept as a digest: a setting may hold a key, and only "did they change" is needed.
+      const digest = hex(
+        new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(settings))),
+      );
+      if ((await this.ctx.storage.get<string>('settings')) !== digest) {
         console.warn('settings: changed since the container started; restarting it');
         try {
           await this.stop();
@@ -135,7 +143,7 @@ export class AccuardApp extends Container {
           console.warn('settings: nothing to stop', error);
         }
         await new Promise((resolve) => setTimeout(resolve, RESTART_WAIT_MS));
-        await this.ctx.storage.put('settings', settings);
+        await this.ctx.storage.put('settings', digest);
       }
       let response = await send();
       if (response.status === 404) {

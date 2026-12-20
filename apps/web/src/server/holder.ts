@@ -2,6 +2,7 @@ import 'server-only';
 import { randomBytes } from 'node:crypto';
 import {
   createPublicClient,
+  fallback,
   formatUnits,
   getAddress,
   http,
@@ -27,7 +28,8 @@ export interface TokenConfig {
   chainId: number;
   chainName: string;
   decimals: number;
-  rpcUrl: string;
+  /** Where the chain is read: the first that answers, in this order. */
+  rpcUrls: string[];
   /** The least a wallet must hold, in the token's smallest unit. */
   minBalance: bigint;
 }
@@ -40,10 +42,19 @@ const DECIMALS = 18;
 export function tokenConfig(env: NodeJS.ProcessEnv = process.env): TokenConfig {
   const address = env['ACCUARD_WEB_TOKEN_ADDRESS'] || DEFAULT_TOKEN;
   if (!isAddress(address)) throw new Error('ACCUARD_WEB_TOKEN_ADDRESS must be an address');
-  const rpcUrl = env['ACCUARD_WEB_TOKEN_RPC'] || DEFAULT_RPC;
-  if (!/^https:\/\//.test(rpcUrl) && env['NODE_ENV'] === 'production') {
-    throw new Error('ACCUARD_WEB_TOKEN_RPC must be an https URL');
+  // One URL or several, separated by commas. The public RPC limits how often it may be asked,
+  // so it is only ever the last one tried.
+  const given = (env['ACCUARD_WEB_TOKEN_RPC'] ?? '')
+    .split(',')
+    .map((url) => url.trim())
+    .filter(Boolean);
+  for (const url of given) {
+    if (!URL.canParse(url)) throw new Error('ACCUARD_WEB_TOKEN_RPC must be a URL');
+    if (!/^https:\/\//.test(url) && env['NODE_ENV'] === 'production') {
+      throw new Error('ACCUARD_WEB_TOKEN_RPC must be an https URL');
+    }
   }
+  const rpcUrls = [...new Set([...given, DEFAULT_RPC])];
   // Whole tokens. The default is one hundred-thousandth of the supply of one billion.
   const min = intFromEnv(env, 'ACCUARD_WEB_HOLDER_MIN', 10_000, 1, 1_000_000_000);
   return {
@@ -52,7 +63,7 @@ export function tokenConfig(env: NodeJS.ProcessEnv = process.env): TokenConfig {
     chainId: 4663,
     chainName: 'Robinhood Chain',
     decimals: DECIMALS,
-    rpcUrl,
+    rpcUrls,
     minBalance: parseUnits(String(min), DECIMALS),
   };
 }
@@ -68,7 +79,11 @@ const ERC20 = parseAbi(['function balanceOf(address) view returns (uint256)']);
 
 export function rpcReader(token: TokenConfig): ChainReader {
   const client = createPublicClient({
-    transport: http(token.rpcUrl, { timeout: 10_000, retryCount: 1 }),
+    // In order, not by speed: a refusal or a timeout from one moves on to the next.
+    transport: fallback(
+      token.rpcUrls.map((url) => http(url, { timeout: 10_000, retryCount: 1 })),
+      { rank: false },
+    ),
   });
   return {
     balanceOf: (owner) =>
