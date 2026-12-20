@@ -1848,3 +1848,48 @@ body[data-menu-open] .nav {
 .foot__in {
   position: relative;
 }
+
+/* ---------- A page that is not open yet: blurred behind a notice ---------- */
+
+.soon {
+  position: relative;
+  isolation: isolate;
+  background: var(--color-night);
+}
+.soon__back {
+  filter: blur(10px);
+  opacity: 0.6;
+  pointer-events: none;
+  user-select: none;
+}
+.soon__front {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: clamp(32px, 9vh, 96px) var(--gut) 48px;
+  background: rgb(10 10 10 / 0.35);
+}
+.soon__card {
+  position: sticky;
+  top: calc(var(--nav) + clamp(32px, 16vh, 160px));
+  width: min(100%, 520px);
+  padding: clamp(28px, 4vw, 44px);
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: var(--r-lg);
+  background: #111;
+  color: var(--color-chalk);
+  text-align: center;
+  box-shadow: 0 24px 80px rgb(0 0 0 / 0.6);
+}
+.soon__card h1 {
+  font-size: var(--t-h3);
+  text-wrap: balance;
+}
+.soon__thanks {
+  margin-top: 12px;
+  color: #a3a3a3;
+  font-size: var(--t-lead);
+}
