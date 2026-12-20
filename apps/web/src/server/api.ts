@@ -5,7 +5,7 @@ import { ApprovalError, PolicyError } from '@accuard/policy';
 import type { Decision } from '@accuard/policy';
 import { scan } from '@accuard/scanner';
 import { Firewall } from '@accuard/simulator';
-import { getAddress } from 'viem';
+import { getAddress, isAddress } from 'viem';
 import type { Address, Hex } from 'viem';
 import type { z } from 'zod';
 import { LIMITS } from '../lib/limits.ts';
@@ -650,6 +650,32 @@ export function makeHandlers(app: App) {
    * ACCUARD_WEB_INTERNAL_TOKEN is set, answers only to that token, and must not be reachable
    * from outside (the Worker in front refuses the path). Anything else is a plain 404.
    */
+  /** True when the request carries the secret of the internal endpoints. */
+  function isInternal(request: Request): boolean {
+    const token = app.internalToken;
+    if (token === null) return false;
+    const given = Buffer.from(request.headers.get('x-accuard-internal-token') ?? '');
+    const wanted = Buffer.from(token);
+    return given.length === wanted.length && timingSafeEqual(given, wanted);
+  }
+
+  /*
+   * A wallet's token balance, for the services that run beside this server (the dashboard and
+   * the threat feed). They cannot read the chain reliably themselves: the public RPC limits the
+   * shared addresses they call from. Internal, like the state endpoints.
+   */
+  const internalBalance: Handler = async (request) => {
+    if (!isInternal(request)) return errorResponse({ error: 'Not found.' }, 404);
+    const owner = new URL(request.url).searchParams.get('owner') ?? '';
+    if (!isAddress(owner)) return errorResponse({ error: 'owner is not an address.' }, 400);
+    try {
+      const balance = await app.chain.balanceOf(getAddress(owner));
+      return json({ owner: getAddress(owner), balance: balance.toString() });
+    } catch {
+      return errorResponse({ error: 'The chain could not be read.' }, 502);
+    }
+  };
+
   const internalState: Handler = async (request) => {
     const notFound = () => errorResponse({ error: 'Not found.' }, 404);
     const token = app.internalToken;
@@ -741,6 +767,7 @@ export function makeHandlers(app: App) {
     registryAdd,
     registryRemove,
     internalState,
+    internalBalance,
     dashboard,
   };
 }

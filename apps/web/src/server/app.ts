@@ -29,6 +29,8 @@ export interface App {
   registry: WorkspaceRegistry;
   simulation: SimulationManager;
   holders: Holders;
+  /** Reads the token from the chain. */
+  chain: ChainReader;
   agents: AgentRegistry;
   /**
    * The holder dashboard, kept in this process's memory. The hosted app's Worker answers
@@ -93,6 +95,7 @@ export function createApp(
     }),
     simulation,
     holders,
+    chain: reader,
     agents: new AgentRegistry(
       token,
       reader,

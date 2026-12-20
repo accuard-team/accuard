@@ -4,8 +4,8 @@ import { SqlStore } from './dashboard-store.ts';
 
 /*
  * The holder dashboard of the hosted app. It runs here, in its own Durable Object, and not in
- * the app's container: what agents send must outlive the container's restarts, and an agent
- * reporting a decision should not have to wake the app.
+ * the app's container: what agents send must outlive the container's restarts. The container is
+ * asked for one thing only, a wallet's balance, at most once in ten minutes for each wallet.
  *
  * The service itself is the app's own code (apps/web/src/dashboard); this file only gives it
  * SQLite to keep things in, the chain to read balances from, and a limit per address.
@@ -88,6 +88,18 @@ export class AccuardDashboard extends DurableObject {
       store: new SqlStore(ctx.storage.sql),
       minBalance: MIN_BALANCE,
       balanceOf: async (owner) => {
+        try {
+          // The app reads the chain from the container, which the RPC does not turn away.
+          const exports = ctx.exports as unknown as {
+            AccuardApp: { getByName(name: string): { balanceOf(owner: string): Promise<string> } };
+          };
+          return BigInt(await exports.AccuardApp.getByName('main').balanceOf(owner));
+        } catch (error) {
+          console.error(
+            'balance through the app failed:',
+            error instanceof Error ? error.message : error,
+          );
+        }
         try {
           return await balanceOf(owner);
         } catch (error) {

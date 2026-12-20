@@ -6,6 +6,7 @@ export { AccuardDashboard };
 /** The app's state endpoints (see apps/web/README.md). Never served to the outside. */
 const INTERNAL = /^\/api\/internal(\/|$)/;
 const STATE_URL = 'http://app/api/internal/state';
+const BALANCE_URL = 'http://app/api/internal/balance';
 /** Requests that change what must outlive a restart: after one, the state is saved again. */
 const KEPT = /^\/api\/registry(\/|$)/;
 const EMPTY_STATE = JSON.stringify({ version: 1, registry: [] });
@@ -73,6 +74,27 @@ export class AccuardApp extends Container {
       this.ctx.waitUntil(this.#save());
     }
     return response;
+  }
+
+  /**
+   * A wallet's token balance in its smallest unit, read by the app in the container. The
+   * dashboard and the threat feed ask here: the public RPC refuses most requests made straight
+   * from a Worker, whose address is shared with many others.
+   */
+  async balanceOf(owner: string): Promise<string> {
+    if (!/^0x[0-9a-fA-F]{40}$/.test(owner)) throw new Error('owner is not an address');
+    if (!this.#loaded) await this.#load();
+    const headers = new Headers({ 'x-accuard-internal-token': this.#token });
+    const response = await this.containerFetch(
+      new Request(`${BALANCE_URL}?owner=${owner}`, { headers }),
+      this.defaultPort,
+    );
+    if (!response.ok) throw new Error(`the app answered ${response.status}`);
+    const answer = (await response.json()) as { balance?: unknown };
+    if (typeof answer.balance !== 'string' || !/^\d+$/.test(answer.balance)) {
+      throw new Error('the app gave no balance');
+    }
+    return answer.balance;
   }
 
   #state(init: RequestInit): Request {
@@ -154,6 +176,16 @@ export class AccuardApp extends Container {
   }
 }
 
+/** Balances for the threat feed's Worker, which shows the secret both were deployed with. */
+const BALANCE_SERVICE = '/svc/balance';
+
+function sameSecret(a: string, b: string): boolean {
+  let diff = a.length ^ b.length;
+  for (let i = 0; i < a.length; i++)
+    diff |= a.charCodeAt(i) ^ (b.charCodeAt(i % (b.length || 1)) || 0);
+  return diff === 0;
+}
+
 /** The holder dashboard's API: answered here, by its own object, not by the container. */
 const DASHBOARD = /^\/api\/dashboard(\/|$)/;
 
@@ -163,11 +195,30 @@ interface AppExports {
 }
 
 export default {
-  async fetch(request: Request, _env: unknown, ctx: ExecutionContext & { exports: AppExports }) {
+  async fetch(
+    request: Request,
+    env: { BALANCE_TOKEN?: string },
+    ctx: ExecutionContext & { exports: AppExports },
+  ) {
     const url = new URL(request.url);
     if (url.protocol === 'http:') {
       url.protocol = 'https:';
       return Response.redirect(url.toString(), 301);
+    }
+    if (url.pathname === BALANCE_SERVICE) {
+      const given = /^Bearer\s+(\S+)$/i.exec(request.headers.get('authorization') ?? '')?.[1];
+      const wanted = env.BALANCE_TOKEN ?? '';
+      if (wanted.length < 32 || !given || !sameSecret(given, wanted)) {
+        return Response.json({ error: 'Not found.' }, { status: 404 });
+      }
+      try {
+        const owner = url.searchParams.get('owner') ?? '';
+        const balance = await ctx.exports.AccuardApp.getByName('main').balanceOf(owner);
+        return Response.json({ balance }, { headers: { 'cache-control': 'no-store' } });
+      } catch (error) {
+        console.error('balance service:', error instanceof Error ? error.message : error);
+        return Response.json({ error: 'The chain could not be read.' }, { status: 502 });
+      }
     }
     // The state endpoints are for the object above, which talks to the container directly.
     if (INTERNAL.test(url.pathname)) {

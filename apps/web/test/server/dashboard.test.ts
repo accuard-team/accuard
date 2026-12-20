@@ -78,3 +78,38 @@ describe('the dashboard in the app', () => {
     );
   });
 });
+
+describe('the internal balance endpoint', () => {
+  const TOKEN = 't'.repeat(40);
+  const OWNER = '0xA1195BfaF6fc3122c213ec1cD7d2564E909f3543';
+  const chain = (down = false): ChainReader => ({
+    balanceOf: async (owner) => {
+      if (down) throw new Error('rpc down');
+      return owner === OWNER ? 12_345n : 0n;
+    },
+    signed: async () => false,
+  });
+  const ask = (h: ReturnType<typeof testApp>['h'], owner: string, token?: string) =>
+    h.internalBalance(
+      new Request(`http://localhost:3000/api/internal/balance?owner=${owner}`, {
+        headers: token ? { 'x-accuard-internal-token': token } : {},
+      }),
+    );
+
+  it('answers only to the secret, and does not exist without one', async () => {
+    const { h } = testApp({ ACCUARD_WEB_INTERNAL_TOKEN: TOKEN }, Date.now, chain());
+    assert.equal((await ask(h, OWNER)).status, 404);
+    assert.equal((await ask(h, OWNER, 'x'.repeat(40))).status, 404);
+    const ok = await ask(h, OWNER.toLowerCase(), TOKEN);
+    assert.deepEqual(await ok.json(), { owner: OWNER, balance: '12345' });
+    const off = testApp({}, Date.now, chain());
+    assert.equal((await ask(off.h, OWNER, TOKEN)).status, 404);
+  });
+
+  it('refuses what is not an address, and says so when the chain cannot be read', async () => {
+    const { h } = testApp({ ACCUARD_WEB_INTERNAL_TOKEN: TOKEN }, Date.now, chain());
+    assert.equal((await ask(h, '0x1234', TOKEN)).status, 400);
+    const down = testApp({ ACCUARD_WEB_INTERNAL_TOKEN: TOKEN }, Date.now, chain(true));
+    assert.equal((await ask(down.h, OWNER, TOKEN)).status, 502);
+  });
+});

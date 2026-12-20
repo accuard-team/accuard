@@ -1,4 +1,4 @@
-import { defineConfig, defineContainer, exports } from 'cf/config';
+import { bindings, defineConfig, defineContainer, exports } from 'cf/config';
 import * as entrypoint from './src/index.ts' with { type: 'cf-worker' };
 
 // The Accuard web app at app.accuard.sh: a Worker in front of one container.
@@ -22,6 +22,10 @@ export default defineConfig({
     domains: ['app.accuard.sh'],
     workersDev: false,
     observability: { enabled: true },
+    env: {
+      // Shared with the threat feed's Worker, which asks this one for holders' balances.
+      BALANCE_TOKEN: bindings.secret(),
+    },
     exports: {
       default: exports.worker(),
       AccuardApp: exports.durableObject({ storage: 'sqlite', container: app }),
