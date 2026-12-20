@@ -24,3 +24,6 @@ __pycache__/
 *.egg-info/
 .venv/
 build/
+
+# Cloudflare build output
+.cloudflare/

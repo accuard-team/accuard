@@ -25,6 +25,8 @@ export default defineConfig({
     exports: {
       default: exports.worker(),
       AccuardApp: exports.durableObject({ storage: 'sqlite', container: app }),
+      // The holder dashboard: what agents report, kept where a container restart cannot lose it.
+      AccuardDashboard: exports.durableObject({ storage: 'sqlite' }),
     },
   },
   containers: [app],

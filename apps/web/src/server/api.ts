@@ -682,6 +682,31 @@ export function makeHandlers(app: App) {
     }
   };
 
+  /*
+   * The holder dashboard. Its callers carry a signed key, not this site's cookie: agents'
+   * firewalls call it from servers, so there is no same-origin check and no workspace. The
+   * address limits still apply before any signature is checked.
+   */
+  const dashboard: Handler = async (request) => {
+    try {
+      const client = clientKey(request, app.env);
+      if (client !== 'direct') limited(limits.perClient.take(client, 1), 'your address');
+      limited(limits.global.take('all', 1), 'server');
+    } catch (error) {
+      if (error instanceof HttpError) {
+        return errorResponse({ error: error.message }, error.status, error.headers);
+      }
+      throw error;
+    }
+    try {
+      return await app.dashboard.fetch(request);
+    } catch (error) {
+      const requestId = randomUUID();
+      console.error(`[${requestId}]`, error);
+      return errorResponse({ error: 'Internal error.', requestId }, 500);
+    }
+  };
+
   const bench = endpoint(5, async () => {
     // The benchmark is deterministic, so one run per process is enough.
     if (!app.benchCache) {
@@ -716,6 +741,7 @@ export function makeHandlers(app: App) {
     registryAdd,
     registryRemove,
     internalState,
+    dashboard,
   };
 }
 

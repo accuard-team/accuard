@@ -1,4 +1,7 @@
 import { Container } from '@cloudflare/containers';
+import { AccuardDashboard } from './dashboard.ts';
+
+export { AccuardDashboard };
 
 /** The app's state endpoints (see apps/web/README.md). Never served to the outside. */
 const INTERNAL = /^\/api\/internal(\/|$)/;
@@ -151,8 +154,12 @@ export class AccuardApp extends Container {
   }
 }
 
+/** The holder dashboard's API: answered here, by its own object, not by the container. */
+const DASHBOARD = /^\/api\/dashboard(\/|$)/;
+
 interface AppExports {
   AccuardApp: DurableObjectNamespace<AccuardApp>;
+  AccuardDashboard: DurableObjectNamespace<AccuardDashboard>;
 }
 
 export default {
@@ -174,6 +181,10 @@ export default {
     const ip = request.headers.get('cf-connecting-ip');
     if (ip) headers.set('x-forwarded-for', ip);
     else headers.delete('x-forwarded-for');
-    return ctx.exports.AccuardApp.getByName('main').fetch(new Request(request, { headers }));
+    const forwarded = new Request(request, { headers });
+    if (DASHBOARD.test(url.pathname)) {
+      return ctx.exports.AccuardDashboard.getByName('main').fetch(forwarded);
+    }
+    return ctx.exports.AccuardApp.getByName('main').fetch(forwarded);
   },
 };

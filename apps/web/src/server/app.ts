@@ -2,6 +2,7 @@ import 'server-only';
 import type { BenchDTO } from '../lib/types.ts';
 import { feedConfig, idleMinutes, intFromEnv } from './config.ts';
 import type { FeedConfig } from './config.ts';
+import { MemoryDashboardStore, createDashboard } from '../dashboard/core.ts';
 import { defaultPolicyText } from './defaultPolicy.ts';
 import { Holders, rpcReader, tokenConfig } from './holder.ts';
 import type { ChainReader } from './holder.ts';
@@ -29,6 +30,12 @@ export interface App {
   simulation: SimulationManager;
   holders: Holders;
   agents: AgentRegistry;
+  /**
+   * The holder dashboard, kept in this process's memory. The hosted app's Worker answers
+   * /api/dashboard itself, from storage that outlives a restart; this one serves development
+   * and an app run on its own.
+   */
+  dashboard: { fetch(request: Request): Promise<Response> };
   /**
    * The secret of the state endpoints (ACCUARD_WEB_INTERNAL_TOKEN), which let whatever runs this
    * server keep the registry across restarts. Null: those endpoints do not exist.
@@ -93,6 +100,12 @@ export function createApp(
       clock,
     ),
     internalToken,
+    dashboard: createDashboard({
+      store: new MemoryDashboardStore(),
+      minBalance: token.minBalance,
+      balanceOf: (owner) => reader.balanceOf(owner),
+      clock: () => Math.floor(clock() / 1000),
+    }),
     limits: {
       perClient: new RateLimiter({ capacity: 120, refillPerSecond: 2, clock }),
       global: new RateLimiter({ capacity: 600, refillPerSecond: 20, clock }),

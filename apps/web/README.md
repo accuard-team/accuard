@@ -42,6 +42,35 @@ owner lists. A transaction that pays, calls or moves tokens to one of them is bl
 when the wallet leaves or drops below the minimum. A pack can stop or hold a transaction, never
 let one through.
 
+### Holder dashboard
+
+`/dashboard` shows a holder what the firewalls in front of their agents decided. One wallet, one
+dashboard.
+
+- **Keys.** The wallet signs a fixed message; the key is the address, the use, the date and the
+  signature (`src/dashboard/key.ts`). Nothing is stored to issue one. An **agent** key (90 days)
+  can only add decisions. An **owner** key (one day, made in the browser, kept in the tab's
+  session storage) reads, erases and revokes.
+- **What an agent sends.** `POST /api/dashboard/events` with `{"events":[…]}`, up to 50 at a
+  time. Each has `agent` and `verdict`, and optionally `codes`, `kind`, `chainId`, `to` and `at`.
+  Any other field is refused: no calldata, no amounts, no text.
+- **What is kept.** The newest 500 decisions of a wallet, for at most 30 days. The owner can erase
+  them, and can revoke every agent key signed so far.
+- **Holders only.** The wallet's balance is read from the chain (cached ten minutes) for every
+  key, so access ends when the wallet drops below the minimum.
+
+The service is written against `Request`, `Response` and a small store (`src/dashboard/core.ts`).
+Run on its own, the app keeps the data in memory. The hosted app answers `/api/dashboard` in the
+Worker in front of the container, from a Durable Object's SQLite (`deploy/src/dashboard.ts`), so
+the data outlives the container's restarts.
+
+| Endpoint                     | Key   | What it does                               |
+| ---------------------------- | ----- | ------------------------------------------ |
+| `POST /api/dashboard/events` | agent | Add decisions.                             |
+| `GET /api/dashboard`         | owner | The summary, the agents, the newest 200.   |
+| `POST /api/dashboard/erase`  | owner | Remove every decision kept for the wallet. |
+| `POST /api/dashboard/revoke` | owner | Refuse every agent key signed up to now.   |
+
 ### Agent registry
 
 `/registry` is a public list of agents. A holder lists an agent's address under a name by signing
