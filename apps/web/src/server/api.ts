@@ -384,6 +384,7 @@ export function makeHandlers(app: App) {
         free: { perMinute: 60, burst: 60, actions: config.maxOpsPerWorkspace },
         holder: { perMinute: 240, burst: 240, actions: config.maxOpsPerHolder },
       },
+      feed: config.feed,
     };
   }
 

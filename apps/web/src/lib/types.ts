@@ -194,6 +194,8 @@ export interface HolderDTO {
     free: { perMinute: number; burst: number; actions: number };
     holder: { perMinute: number; burst: number; actions: number };
   };
+  /** The hosted threat feed a holder can make a key for, or null while none is open. */
+  feed: { url: string; publisher: string } | null;
 }
 
 export interface ChallengeDTO {

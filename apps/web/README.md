@@ -29,6 +29,12 @@ four times the request room (240 a minute against 60), ten times the actions (20
 verdict.** The balance is read again every ten minutes; a wallet that drops below the minimum
 goes back to the free limits. Holder access lives with the workspace, in memory.
 
+**Live threat feed.** When a hosted feed is set (`ACCUARD_WEB_FEED_URL`), a connected holder can
+make a key for its live channel on the Holders page. The key is the wallet's signature over a
+fixed message. It is made in the browser and never sent to this app; the feed checks it and reads
+the balance itself. `src/lib/feed-key.ts` must match the feed's edge, and a shared test vector
+pins it.
+
 **Beta packs.** A holder's workspace can turn on rules that are not in a released package yet.
 The first is the threat list: the engine's `threatFeed` rule, fed with up to 200 addresses the
 owner lists. A transaction that pays, calls or moves tokens to one of them is blocked
@@ -77,20 +83,21 @@ Node 24 or newer. Nothing else is needed unless you turn simulation on. The scri
 
 ### Environment variables
 
-| Variable                           | Default                                   | Meaning                                                                                                                                                                   |
-| ---------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ACCUARD_WEB_SIMULATION`           | unset (off)                               | `1` offers "simulate on a private fork of Robinhood testnet" on the Check page. Also needs anvil (`$ANVIL_PATH` or `~/.foundry/bin/anvil`); without it the page says why. |
-| `ACCUARD_WEB_FORK_URL`             | `https://rpc.testnet.chain.robinhood.com` | The chain anvil forks. Must be `https`. Only anvil talks to it; the simulator talks to the fork on 127.0.0.1.                                                             |
-| `ACCUARD_WEB_SESSION_IDLE_MINUTES` | `30`                                      | A workspace unused this long is deleted.                                                                                                                                  |
-| `ACCUARD_WEB_MAX_SESSIONS`         | `200`                                     | Most workspaces in memory; the least recently used is dropped first.                                                                                                      |
-| `ACCUARD_WEB_TRUST_PROXY`          | unset                                     | `1` when the app runs behind a reverse proxy you control: the last `X-Forwarded-For` entry becomes the client address for rate limits. Never set it without a proxy.      |
-| `ACCUARD_WEB_COOKIE_SECURE`        | on in production                          | `0` forces a plain cookie (only for production builds served over plain HTTP on a private network); `1` forces `Secure` in development.                                   |
-| `ACCUARD_WEB_SITE_URL`             | `http://127.0.0.1:4317/`                  | Where the "Website" link in the header goes: the marketing site's home page. Must be `http` or `https`.                                                                   |
-| `ACCUARD_WEB_TOKEN_ADDRESS`        | the ACRD contract                         | The token whose holders get holder access.                                                                                                                                |
-| `ACCUARD_WEB_TOKEN_RPC`            | `https://rpc.mainnet.chain.robinhood.com` | Where the token's balances and contract-wallet signatures are read (Robinhood Chain, chain 4663). Must be `https` in production.                                          |
-| `ACCUARD_WEB_HOLDER_MIN`           | `10000`                                   | The least a wallet must hold for holder access, in whole tokens.                                                                                                          |
-| `ACCUARD_WEB_INTERNAL_TOKEN`       | unset                                     | Turns on the state endpoints that keep the registry across restarts. 32 characters or more. Never expose `/api/internal/` to the outside.                                 |
-| `PORT`                             | `3000`                                    | Port for `next start` / `next dev`.                                                                                                                                       |
+| Variable                                             | Default                                   | Meaning                                                                                                                                                                                |
+| ---------------------------------------------------- | ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ACCUARD_WEB_SIMULATION`                             | unset (off)                               | `1` offers "simulate on a private fork of Robinhood testnet" on the Check page. Also needs anvil (`$ANVIL_PATH` or `~/.foundry/bin/anvil`); without it the page says why.              |
+| `ACCUARD_WEB_FORK_URL`                               | `https://rpc.testnet.chain.robinhood.com` | The chain anvil forks. Must be `https`. Only anvil talks to it; the simulator talks to the fork on 127.0.0.1.                                                                          |
+| `ACCUARD_WEB_SESSION_IDLE_MINUTES`                   | `30`                                      | A workspace unused this long is deleted.                                                                                                                                               |
+| `ACCUARD_WEB_MAX_SESSIONS`                           | `200`                                     | Most workspaces in memory; the least recently used is dropped first.                                                                                                                   |
+| `ACCUARD_WEB_TRUST_PROXY`                            | unset                                     | `1` when the app runs behind a reverse proxy you control: the last `X-Forwarded-For` entry becomes the client address for rate limits. Never set it without a proxy.                   |
+| `ACCUARD_WEB_COOKIE_SECURE`                          | on in production                          | `0` forces a plain cookie (only for production builds served over plain HTTP on a private network); `1` forces `Secure` in development.                                                |
+| `ACCUARD_WEB_SITE_URL`                               | `http://127.0.0.1:4317/`                  | Where the "Website" link in the header goes: the marketing site's home page. Must be `http` or `https`.                                                                                |
+| `ACCUARD_WEB_TOKEN_ADDRESS`                          | the ACRD contract                         | The token whose holders get holder access.                                                                                                                                             |
+| `ACCUARD_WEB_TOKEN_RPC`                              | `https://rpc.mainnet.chain.robinhood.com` | Where the token's balances and contract-wallet signatures are read (Robinhood Chain, chain 4663). Must be `https` in production.                                                       |
+| `ACCUARD_WEB_HOLDER_MIN`                             | `10000`                                   | The least a wallet must hold for holder access, in whole tokens.                                                                                                                       |
+| `ACCUARD_WEB_FEED_URL`, `ACCUARD_WEB_FEED_PUBLISHER` | unset                                     | The hosted threat feed holders can make a key for: its https origin, and the address that signs its snapshots. Set both or neither. Unset, the Holders page says the feed is not open. |
+| `ACCUARD_WEB_INTERNAL_TOKEN`                         | unset                                     | Turns on the state endpoints that keep the registry across restarts. 32 characters or more. Never expose `/api/internal/` to the outside.                                              |
+| `PORT`                                               | `3000`                                    | Port for `next start` / `next dev`.                                                                                                                                                    |
 
 ## How it is built
 

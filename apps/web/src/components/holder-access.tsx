@@ -7,6 +7,7 @@ import { api } from '../lib/api.ts';
 import type { ApiError, ChallengeDTO, HolderDTO } from '../lib/types.ts';
 import { walletError, walletOf } from '../lib/wallet.ts';
 import { BetaPacks } from './beta-packs.tsx';
+import { FeedKey } from './feed-key.tsx';
 import { ErrorBox, Hash, Notice, Verdict, buttonClass, hintClass } from './ui.tsx';
 
 const number = (n: number) => n.toLocaleString('en-US');
@@ -79,6 +80,9 @@ export function HolderAccess() {
     ['Policy templates, written for your policy', 'Listed', 'Ready to load'],
     ['Beta packs: new rules before their release', 'Listed', 'Can be turned on'],
   ];
+  // Only once a feed is hosted: until then there is nothing to be a day behind.
+  if (data.feed)
+    rows.push(['Threat feed, for your own agents', 'A day behind', 'Live, with a key']);
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
@@ -203,6 +207,8 @@ export function HolderAccess() {
           </p>
         </div>
       </section>
+
+      <FeedKey feed={data.feed} holder={holder?.address ?? null} min={token.min} />
 
       <BetaPacks holder={holder?.address ?? null} />
     </div>

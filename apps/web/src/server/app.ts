@@ -1,6 +1,7 @@
 import 'server-only';
 import type { BenchDTO } from '../lib/types.ts';
-import { idleMinutes, intFromEnv } from './config.ts';
+import { feedConfig, idleMinutes, intFromEnv } from './config.ts';
+import type { FeedConfig } from './config.ts';
 import { defaultPolicyText } from './defaultPolicy.ts';
 import { Holders, rpcReader, tokenConfig } from './holder.ts';
 import type { ChainReader } from './holder.ts';
@@ -15,6 +16,8 @@ export interface AppConfig {
   maxOpsPerWorkspace: number;
   /** The same cap for a workspace whose wallet holds the token. */
   maxOpsPerHolder: number;
+  /** The hosted threat feed holders can make a key for, or null while none is set. */
+  feed: FeedConfig | null;
   secureCookies: boolean;
 }
 
@@ -57,6 +60,7 @@ export function createApp(
     idleMs: idleMinutes(env) * 60_000,
     maxOpsPerWorkspace: 2000,
     maxOpsPerHolder: 20_000,
+    feed: feedConfig(env),
     secureCookies:
       env['ACCUARD_WEB_COOKIE_SECURE'] === '0'
         ? false
