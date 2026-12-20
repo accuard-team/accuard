@@ -1,4 +1,6 @@
 import type { MarketData } from './market.ts';
+import { ProjectRegistry } from './projectRegistry.ts';
+import type { ProjectMatch } from './projectRegistry.ts';
 import { RegistryError, StockRegistry } from './registry.ts';
 import { STOCK_RULES, marketPlan } from './rules/stocks.ts';
 import type { MarketPlan } from './rules/stocks.ts';
@@ -101,6 +103,12 @@ export interface EngineOptions {
    * when the engine is built; a bad signature throws. Required when `policy.stocks.enabled`.
    */
   stockRegistry?: unknown;
+  /**
+   * The signed project registry (accuard-registry), as loaded JSON. Verified against
+   * `policy.projects.registryKeys` when the engine is built; a bad signature throws. Ignored
+   * unless `policy.projects.enabled`.
+   */
+  projectRegistry?: unknown;
 }
 
 export class ApprovalError extends Error {
@@ -187,6 +195,7 @@ export class PolicyEngine {
   #addresses: Set<Address>;
   #contracts: Map<Address, Set<Hex> | null>;
   #registry: StockRegistry | null;
+  #projects: ProjectRegistry | null;
 
   constructor(options: EngineOptions) {
     this.#policy = options.policy.policy;
@@ -205,6 +214,16 @@ export class PolicyEngine {
     if (this.#registry && !this.#policy.chainIds.includes(this.#registry.chainId)) {
       throw new RegistryError(
         `stock registry is for chain ${this.#registry.chainId}, which the policy does not allow`,
+      );
+    }
+    const { projects } = this.#policy;
+    this.#projects =
+      projects.enabled && options.projectRegistry !== undefined && options.projectRegistry !== null
+        ? ProjectRegistry.load(options.projectRegistry, projects.registryKeys)
+        : null;
+    if (this.#projects && !this.#policy.chainIds.includes(this.#projects.chainId)) {
+      throw new RegistryError(
+        `project registry is for chain ${this.#projects.chainId}, which the policy does not allow`,
       );
     }
     this.#contracts = new Map(
@@ -368,6 +387,16 @@ export class PolicyEngine {
     return this.#policy;
   }
 
+  /** The loaded project registry, or `null` when the policy does not use one. */
+  get projectRegistry(): ProjectRegistry | null {
+    return this.#projects;
+  }
+
+  #listedProject(contract: Address, chainId: number, now: number): ProjectMatch | undefined {
+    if (!this.#projects || this.#projects.chainId !== chainId) return undefined;
+    return this.#projects.allowed(contract, this.#policy.projects, now);
+  }
+
   #context(
     intent: Intent,
     action: Action,
@@ -401,6 +430,8 @@ export class PolicyEngine {
       tokenConfig: (token) => this.#tokens.get(token),
       allowedAddresses: this.#addresses,
       allowedContracts: this.#contracts,
+      listedProject: (contract) => this.#listedProject(contract, intent.chainId, now),
+      projectRegistryExpired: this.#projects?.expired(now) ?? false,
       threatFeed: this.#threatFeed,
     };
   }

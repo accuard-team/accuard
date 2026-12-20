@@ -6,12 +6,21 @@ const SYSTEM_ADDRESS_MAX = 0xffffn;
 
 /**
  * Every contract the transaction runs code in must be one the owner knows: a listed token, a
- * listed contract, an `allowedCallees` entry, or the call's own target. Catches a "harmless"
+ * listed contract, an `allowedCallees` entry, a project-registry listing the policy accepts, or
+ * the call's own target. Catches a "harmless"
  * contract that quietly calls or delegatecalls into something else.
  */
 export const unknownCallee: Rule = {
   name: 'unknownCallee',
-  evaluate({ policy, simulation, intentHash, intent, allowedContracts, tokenConfig }) {
+  evaluate({
+    policy,
+    simulation,
+    intentHash,
+    intent,
+    allowedContracts,
+    tokenConfig,
+    listedProject,
+  }) {
     const { enabled, unknownCallees, allowedCallees } = policy.simulation;
     if (!enabled || unknownCallees === 'ignore') return [];
     if (simulation?.status !== 'ok' || simulation.intentHash !== intentHash) return [];
@@ -31,6 +40,7 @@ export const unknownCallee: Rule = {
       (c) =>
         !known.has(c) &&
         !allowedContracts.has(c) &&
+        listedProject(c) === undefined &&
         tokenConfig(c) === undefined &&
         BigInt(c) > SYSTEM_ADDRESS_MAX,
     );

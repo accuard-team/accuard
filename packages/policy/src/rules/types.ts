@@ -3,6 +3,7 @@ import type { Action } from '../decode.ts';
 import type { ExpectedEffects } from '../effects.ts';
 import type { Intent, Policy, TokenPolicy } from '../schema.ts';
 import type { MarketData } from '../market.ts';
+import type { ProjectMatch } from '../projectRegistry.ts';
 import type { StockRegistry } from '../registry.ts';
 import type { Simulation } from '../simulation.ts';
 import type { PolicyStore } from '../store.ts';
@@ -41,6 +42,13 @@ export interface RuleContext {
   allowedAddresses: ReadonlySet<Address>;
   /** Contracts the owner listed, with their permitted selectors (`null` = any selector). */
   allowedContracts: ReadonlyMap<Address, ReadonlySet<Hex> | null>;
+  /**
+   * The project-registry listing that lets `contract` be called, if the policy turns
+   * `projects` on and the listing passes its filter. `expired` is true when a registry was
+   * loaded but its snapshot is too old to count.
+   */
+  listedProject(contract: Address): ProjectMatch | undefined;
+  projectRegistryExpired: boolean;
   /** Known-bad addresses, looked up locally. `undefined` when the engine was given no feed. */
   threatFeed: ThreatFeed | undefined;
 }

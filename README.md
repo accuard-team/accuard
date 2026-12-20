@@ -735,6 +735,42 @@ An address the feed does not know is not thereby safe, and a feed that is missin
 nothing: every other rule still runs. The server config has no `threatFeed` setting yet, because
 the threat network's packages are not on npm; wire it through the SDK.
 
+### Project registry
+
+The [Accuard registry](https://github.com/accuard-team/accuard-registry) is a signed list of
+contracts on Robinhood Chain mainnet whose projects applied and proved the contracts are their
+own. It is off by default. An owner who turns it on lets the agent call a listed contract through
+the functions its listing declares, without adding the contract to `contractAllowlist` by hand:
+
+```json
+"projects": {
+  "enabled": true,
+  "registryKeys": ["bb457edefc9a089d8ee05f6cc819133b3ea543804ee3f462a8d067b8f4914194"],
+  "minTier": "reviewed",
+  "categories": [],
+  "projects": []
+}
+```
+
+```ts
+const accuard = await Accuard.create({ ...options, projectRegistry: './robinhood-mainnet.json' });
+```
+
+The server takes the same file as `projectRegistry` in an agent's config entry. Download it from
+the registry repository and refresh it every few weeks; it is checked against `registryKeys` when
+the engine starts, and lookups are local.
+
+A listing is narrow on purpose. It says who a contract is, not that it is safe:
+
+- It only stands in for a `contractAllowlist` entry, and only for the declared functions
+  (`SELECTOR_NOT_LISTED` otherwise). It also counts as a known callee in a simulation.
+- It does not make the contract a trusted recipient or spender. Limits, the address allowlist,
+  provenance, the threat feed and simulation still apply.
+- `minTier`, `categories` and `projects` narrow what is accepted. An owner's own
+  `contractAllowlist` entry for the same contract wins.
+- A suspended listing allows nothing, and a snapshot past its `expiresAt` counts as empty, so a
+  firewall that cannot refresh fails closed.
+
 ### MCP server: Claude Code, Codex, Cursor
 
 `@accuard/mcp` puts Accuard in any MCP client. The agent gets six tools, and none that approve,

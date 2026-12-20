@@ -24,6 +24,21 @@ export type { FeedReading, MarketData, MarketFailed, MarketOk, TokenReading } fr
 export { isTradingDay, marketSession } from './marketHours.ts';
 export type { Session, SessionInfo } from './marketHours.ts';
 export {
+  PROJECT_CATEGORIES,
+  PROJECT_TIERS,
+  ProjectRegistry,
+  projectRegistryPayloadSchema,
+} from './projectRegistry.ts';
+export type {
+  ProjectCategory,
+  ProjectFilter,
+  ProjectMatch,
+  ProjectRegistryPayload,
+  ProjectTier,
+  RegistryContract,
+  RegistryProject,
+} from './projectRegistry.ts';
+export {
   RegistryError,
   StockRegistry,
   ed25519PublicKey,

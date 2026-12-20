@@ -43,6 +43,8 @@ export const configSchema = z.strictObject({
         simulationTimeoutMs: z.number().int().min(100).max(60_000).optional(),
         marketRpcUrl: z.string().url().optional(),
         stockRegistry: z.string().optional(),
+        /** Path to the signed project registry snapshot (accuard-registry). */
+        projectRegistry: z.string().optional(),
         /** Name of the environment variable holding the agent's private key. Omit for check-only. */
         accountKeyEnv: envName.optional(),
         /**
@@ -169,6 +171,7 @@ export async function loadConfig(
       ...(a.simulationTimeoutMs ? { simulationTimeoutMs: a.simulationTimeoutMs } : {}),
       ...(a.marketRpcUrl ? { marketRpcUrl: a.marketRpcUrl } : {}),
       ...(a.stockRegistry ? { stockRegistry: at(a.stockRegistry) } : {}),
+      ...(a.projectRegistry ? { projectRegistry: at(a.projectRegistry) } : {}),
       ...(account ? { account } : {}),
     });
     const id = accuard.engine.policy.agentId;

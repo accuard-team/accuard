@@ -62,6 +62,12 @@ export interface AccuardOptions {
   marketRpcUrl?: string;
   /** Signed stock registry (JSON object or file path). Needed when the policy enables stocks. */
   stockRegistry?: unknown;
+  /**
+   * Signed project registry from accuard-registry (JSON object or file path). Used only when the
+   * policy turns `projects` on: a listed contract may then be called through its declared
+   * functions without an entry in the contract allowlist.
+   */
+  projectRegistry?: unknown;
   /** Optional second opinion for `read`; can only raise a verdict. */
   classifier?: Classifier;
   /** Wait for each sent transaction to be mined and report its status. Default true. */
@@ -173,6 +179,9 @@ export class Accuard {
       ...(options.threatFeed ? { threatFeed: options.threatFeed } : {}),
       ...(options.stockRegistry !== undefined
         ? { stockRegistry: readJsonOrValue(options.stockRegistry) }
+        : {}),
+      ...(options.projectRegistry !== undefined
+        ? { projectRegistry: readJsonOrValue(options.projectRegistry) }
         : {}),
     });
     this.#firewall = new Firewall({

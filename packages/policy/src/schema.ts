@@ -265,6 +265,31 @@ export const policySchema = z
         quoteFeeds: [],
       }),
     /**
+     * The Accuard project registry (github.com/accuard-team/accuard-registry). When on, and the
+     * engine was given a signed registry, a listed contract may be called through the functions
+     * its listing declares, as if the owner had put it in `contractAllowlist`. It does not become
+     * a trusted recipient or spender, and every other rule still applies. Off by default.
+     */
+    projects: z
+      .strictObject({
+        enabled: z.boolean(),
+        /** Raw Ed25519 public keys (hex) whose signature on the project registry is accepted. */
+        registryKeys: z.array(z.string().regex(/^[0-9a-fA-F]{64}$/)).max(8),
+        /** `reviewed`: only projects a person reviewed. `listed`: automated checks are enough. */
+        minTier: z.enum(['listed', 'reviewed']),
+        /** Only these categories, such as `dex`. Empty means any. */
+        categories: z.array(z.string().max(40)).max(32),
+        /** Only these projects, by slug. Empty means any. */
+        projects: z.array(z.string().max(40)).max(500),
+      })
+      .default({
+        enabled: false,
+        registryKeys: [],
+        minTier: 'reviewed',
+        categories: [],
+        projects: [],
+      }),
+    /**
      * What the firewall does after the agent reads text the injection scanner flagged
      * (reported through `recordUntrustedInput(text, source, scanReport)`). Optional so policies
      * written before Phase 4 still load; the default holds transactions for 10 minutes after a
