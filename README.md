@@ -278,13 +278,13 @@ The token has one job: a wallet that holds **10,000 ACRD or more** is a holder, 
 gets more of the services Accuard hosts. Nothing is paid, staked or locked: each service reads
 `balanceOf(wallet)` on the token and compares it with the minimum.
 
-| A holder gets                                                                                                      | Where                                                        | State               |
-| ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------ | ------------------- |
-| The live threat feed: each signed snapshot as it is published. Everyone else gets the same snapshot 24 hours later | `feed.accuard.sh/live/v1/snapshot`, with a holder key        | Live                |
-| Higher limits in the app (240 requests a minute against 60; 20,000 actions in a workspace against 2,000)           | [app.accuard.sh/holders](https://app.accuard.sh/holders)     | Live                |
-| The audit-log export, policy templates written for your own policy, and beta packs of new rules                    | [app.accuard.sh/holders](https://app.accuard.sh/holders)     | Live                |
-| A dashboard of what your agents' firewalls allowed, blocked and held (the SDK reports to it)                       | [app.accuard.sh/dashboard](https://app.accuard.sh/dashboard) | Live                |
-| A place in the public agent registry for up to five agents                                                         | [app.accuard.sh/registry](https://app.accuard.sh/registry)   | Built; opening soon |
+| A holder gets                                                                                                      | Where                                                        | State |
+| ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------ | ----- |
+| The live threat feed: each signed snapshot as it is published. Everyone else gets the same snapshot 24 hours later | `feed.accuard.sh/live/v1/snapshot`, with a holder key        | Live  |
+| Higher limits in the app (240 requests a minute against 60; 20,000 actions in a workspace against 2,000)           | [app.accuard.sh/holders](https://app.accuard.sh/holders)     | Live  |
+| The audit-log export, policy templates written for your own policy, and beta packs of new rules                    | [app.accuard.sh/holders](https://app.accuard.sh/holders)     | Live  |
+| A dashboard of what your agents' firewalls allowed, blocked and held (the SDK reports to it)                       | [app.accuard.sh/dashboard](https://app.accuard.sh/dashboard) | Live  |
+| A place in the public agent registry for up to five agents                                                         | [app.accuard.sh/registry](https://app.accuard.sh/registry)   | Live  |
 
 What the token does not do: it never changes a verdict. The firewall in this repository is
 Apache-2.0 and nothing in the npm packages is gated by it, so an agent without ACRD gets the
