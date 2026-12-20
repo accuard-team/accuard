@@ -64,10 +64,10 @@ export const tokenUtilities = [
   },
   {
     title: 'Early access to protection packs',
-    text: 'New packs, such as stock-token rules, tool and memory guards, post-quantum signatures, and new chains and tokens, will come first as a hosted beta for holders. The open-source code follows in a later public release.',
-    where: 'Hosted API',
-    status: 'Upcoming',
-    live: '',
+    text: 'New rules come to holders first, in the app, before they are in a released package. The first pack is live: the threat list, which blocks any transaction that pays, calls or moves tokens to an address you list. It runs on the threat-feed rule, which is not on npm yet. Tool and memory guards and post-quantum signatures will come the same way.',
+    where: 'The app',
+    status: 'Live',
+    live: 'Live in the app: the threat list pack, in beta.',
     phase: '',
   },
   {
@@ -88,10 +88,10 @@ export const tokenUtilities = [
   },
   {
     title: 'Verified agent registry',
-    text: 'An agent’s owner will stake $ACRD to list the agent in a public registry with a “Protected by Accuard” badge. Anyone can then check which agents run behind the firewall before trusting them.',
+    text: 'An agent’s owner lists the agent in a public registry by signing for it with a wallet that holds $ACRD. Nothing is staked or locked. Anyone can look up an agent and check the owner’s signature. A listing is the owner’s statement: the registry does not inspect the agent, and it lapses while the owner holds too little.',
     where: 'Public registry',
-    status: 'Upcoming',
-    live: '',
+    status: 'Live',
+    live: 'Live in the app: list an agent or look one up.',
     phase: '',
   },
 ] as const;
@@ -108,6 +108,8 @@ export const tokenLive = {
     '20,000 actions in a workspace, against 2,000',
     'An export of the audit log, with its hash chain checked',
     'Policy templates written for your own policy',
+    'Beta packs: new rules before their release, starting with the threat list',
+    'A place in the public agent registry for up to five of your agents',
   ],
   note: 'The balance is read from Robinhood Chain and read again every ten minutes. It never changes a verdict.',
   path: 'holders',
@@ -128,7 +130,7 @@ export const tokenPrinciples = [
   },
   {
     title: 'Only what is built is called live',
-    text: 'Holder access in the app is live, and with it two parts of the owner dashboard: the audit-log export and the policy templates. The threat network is built, with no feed hosted yet. Nothing else is called live until it ships.',
+    text: 'Holder access in the app is live, and with it two parts of the owner dashboard: the audit-log export and the policy templates. Early access to packs and the agent registry are live in the app too. The threat network is built, with no feed hosted yet, and paying for usage in $ACRD is not built. Nothing is called live until it ships.',
   },
 ] as const;
 

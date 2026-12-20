@@ -105,8 +105,8 @@ export default function Page() {
               <header className="n-head n-head--left">
                 <h2 id="tk-use-title">Five utilities for holders</h2>
                 <p className="n-sub">
-                  One is partly live, one is built and three are upcoming. More will be added over
-                  time.
+                  Two are live, one is partly live, one is built and one is upcoming. More will be
+                  added over time.
                 </p>
               </header>
               <ol className="tk-list">
