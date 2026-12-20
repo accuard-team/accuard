@@ -90,7 +90,7 @@ export function FeedKey({
       </h2>
       <p className="panel__desc">
         The threat network’s list of flagged addresses, for the firewall in front of your own
-        agents. Everyone can download it a day late. A wallet that holds {min} gets each update as
+        agents. Everyone can download it an hour late. A wallet that holds {min} gets each update as
         it is published.
       </p>
       <div className="panel__content grid gap-5">
@@ -172,9 +172,9 @@ export function FeedKey({
             <p className={hintClass}>
               Signing is free: it sends no transaction and approves nothing. A key works for{' '}
               {FEED_KEY_DAYS} days, and only while the wallet holds {min}; the feed reads the
-              balance itself. Below that, your firewall falls back to the public copy, a day behind.
-              Every copy is signed by the publisher and checked by your firewall, whichever channel
-              it came from.
+              balance itself. Below that, your firewall falls back to the public copy, an hour
+              behind. Every copy is signed by the publisher and checked by your firewall, whichever
+              channel it came from.
             </p>
           </>
         )}

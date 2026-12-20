@@ -80,9 +80,9 @@ export function HolderAccess() {
     ['Policy templates, written for your policy', 'Listed', 'Ready to load'],
     ['Beta packs: new rules before their release', 'Listed', 'Can be turned on'],
   ];
-  // Only once a feed is hosted: until then there is nothing to be a day behind.
+  // Only once a feed is hosted: until then there is nothing to be an hour behind.
   if (data.feed)
-    rows.push(['Threat feed, for your own agents', 'A day behind', 'Live, with a key']);
+    rows.push(['Threat feed, for your own agents', 'An hour behind', 'Live, with a key']);
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">

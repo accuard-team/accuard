@@ -280,7 +280,7 @@ gets more of the services Accuard hosts. Nothing is paid, staked or locked: each
 
 | A holder gets                                                                                                      | Where                                                        | State |
 | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------ | ----- |
-| The live threat feed: each signed snapshot as it is published. Everyone else gets the same snapshot 24 hours later | `feed.accuard.sh/live/v1/snapshot`, with a holder key        | Live  |
+| The live threat feed: each signed snapshot as it is published. Everyone else gets the same snapshot one hour later | `feed.accuard.sh/live/v1/snapshot`, with a holder key        | Live  |
 | Higher limits in the app (240 requests a minute against 60; 20,000 actions in a workspace against 2,000)           | [app.accuard.sh/holders](https://app.accuard.sh/holders)     | Live  |
 | The audit-log export, policy templates written for your own policy, and beta packs of new rules                    | [app.accuard.sh/holders](https://app.accuard.sh/holders)     | Live  |
 | A dashboard of what your agents' firewalls allowed, blocked and held (the SDK reports to it)                       | [app.accuard.sh/dashboard](https://app.accuard.sh/dashboard) | Live  |
@@ -288,7 +288,7 @@ gets more of the services Accuard hosts. Nothing is paid, staked or locked: each
 
 What the token does not do: it never changes a verdict. The firewall in this repository is
 Apache-2.0 and nothing in the npm packages is gated by it, so an agent without ACRD gets the
-same decisions and the same threat data a day later. The token is used only by services Accuard
+same decisions and the same threat data an hour later. The token is used only by services Accuard
 runs.
 
 Where to check each part:
@@ -850,7 +850,7 @@ const accuard = await Accuard.create({
 ```
 
 Accuard runs a feed at `feed.accuard.sh`. It has two channels: a live one for wallets that hold
-ACRD, and a public one that serves the same snapshots 24 hours later with no key. Give the client
+ACRD, and a public one that serves the same snapshots one hour later with no key. Give the client
 both, and the key only for the live one (see [The ACRD token](#the-acrd-token)):
 
 ```ts
