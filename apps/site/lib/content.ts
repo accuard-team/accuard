@@ -188,7 +188,7 @@ export const tokenProof = [
     claim: 'The app’s check is open source',
     text: 'The code behind holder access in the app: the signed message, the balance read and the re-read every ten minutes.',
     label: 'accuard: apps/web/src/server/holder.ts',
-    href: 'https://github.com/accuard-team/accuard/blob/web-app-accuard/apps/web/src/server/holder.ts',
+    href: 'https://github.com/accuard-team/accuard/blob/main/apps/web/src/server/holder.ts',
   },
 ] as const;
 
