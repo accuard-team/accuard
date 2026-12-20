@@ -20,7 +20,6 @@ export const PROJECT_CATEGORIES = [
   'other',
 ] as const;
 
-export const CHAIN_OPTION = 'Robinhood Chain mainnet (4663)';
 export const CHAIN_ID = 4663;
 
 export interface ProjectApplication {
@@ -137,7 +136,6 @@ export function applicationUrl(a: ProjectApplication): string {
     category: a.category,
     website: a.website.trim(),
     description: a.description.trim(),
-    chain: CHAIN_OPTION,
     security: a.security.trim(),
     contracts: a.contracts.trim(),
   });

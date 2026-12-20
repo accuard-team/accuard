@@ -30,7 +30,9 @@ test('a complete application has no problems and fills the registry form', () =>
   );
   assert.equal(url.searchParams.get('template'), 'apply.yml');
   assert.equal(url.searchParams.get('slug'), 'example-staking');
-  assert.equal(url.searchParams.get('chain'), 'Robinhood Chain mainnet (4663)');
+  assert.equal(url.searchParams.get('category'), 'other');
+  // The registry form has no chain question: every listing is for chain 4663.
+  assert.equal(url.searchParams.has('chain'), false);
   assert.equal(url.searchParams.get('contracts'), good.contracts);
 });
 
