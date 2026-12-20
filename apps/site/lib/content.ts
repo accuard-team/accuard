@@ -56,7 +56,7 @@ export const token = {
 export const tokenUtilities = [
   {
     title: 'Real-time threat network',
-    text: 'New attack patterns, malicious addresses and injection signatures are shared across a network of protected agents. Holders’ agents get each update as it is published. The public feed gets it a day later.',
+    text: 'New attack patterns, malicious addresses and injection signatures are shared across a network of protected agents. Holders’ agents get each update as it is published. The public feed gets it an hour later.',
     where: 'Hosted threat feed',
     status: 'Live',
     live: 'Live at feed.accuard.sh: make a key on the app’s Holders page. The list is new, and nothing has been reported to it yet.',
@@ -173,8 +173,8 @@ export const tokenProof = [
     href: `${tokenRule.feed}/v1/token`,
   },
   {
-    claim: 'Holders are a day ahead',
-    text: 'The feed’s status gives the newest snapshot number on the live channel and on the public one. The public one runs 24 hours behind.',
+    claim: 'Holders are an hour ahead',
+    text: 'The feed’s status gives the newest snapshot number on the live channel and on the public one. The public one runs one hour behind.',
     label: 'feed.accuard.sh/v1/health',
     href: `${tokenRule.feed}/v1/health`,
   },
