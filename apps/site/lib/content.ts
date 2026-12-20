@@ -56,10 +56,10 @@ export const token = {
 export const tokenUtilities = [
   {
     title: 'Real-time threat network',
-    text: 'New attack patterns, malicious addresses and injection signatures are shared across a network of protected agents. Holders’ agents will get each update in real time. The public feed will get it after a delay.',
+    text: 'New attack patterns, malicious addresses and injection signatures are shared across a network of protected agents. Holders’ agents get each update as it is published. The public feed gets it a day later.',
     where: 'Hosted threat feed',
-    status: 'Built',
-    live: 'The network and the firewall rule that reads it are built. No feed is hosted yet.',
+    status: 'Live',
+    live: 'Live at feed.accuard.sh: make a key on the app’s Holders page. The list is new, and nothing has been reported to it yet.',
     phase: 'Roadmap phase 11',
   },
   {
@@ -72,10 +72,10 @@ export const tokenUtilities = [
   },
   {
     title: 'Premium owner dashboard',
-    text: 'The free dashboard will cover one agent and a basic audit log. Holders will get the full one: many agents in one view, mobile and Telegram alerts for “Needs approval” and “Block”, long audit-log history with export, and policy templates ready to apply. The export and the templates are live for holders today.',
+    text: 'The free dashboard will cover one agent and a basic audit log. Holders will get the full one: many agents in one view, mobile and Telegram alerts for “Needs approval” and “Block”, long audit-log history with export, and policy templates ready to apply. The dashboard, the export and the templates are live for holders today.',
     where: 'Hosted dashboard',
     status: 'Partly live',
-    live: 'Live in the app: the audit-log export and the policy templates.',
+    live: 'Live in the app: a dashboard of what your agents’ firewalls decided, the audit-log export and the policy templates. Alerts are not built yet.',
     phase: 'Roadmap phase 12',
   },
   {
@@ -110,6 +110,8 @@ export const tokenLive = {
     'Policy templates written for your own policy',
     'Beta packs: new rules before their release, starting with the threat list',
     'A place in the public agent registry for up to five of your agents',
+    'A key for the live threat feed, for the firewall in front of your own agents',
+    'A dashboard of what your agents’ firewalls allowed, blocked and held',
   ],
   note: 'The balance is read from Robinhood Chain and read again every ten minutes. It never changes a verdict.',
   path: 'holders',
@@ -130,7 +132,7 @@ export const tokenPrinciples = [
   },
   {
     title: 'Only what is built is called live',
-    text: 'Holder access in the app is live, and with it two parts of the owner dashboard: the audit-log export and the policy templates. Early access to packs and the agent registry are live in the app too. The threat network is built, with no feed hosted yet, and paying for usage in $ACRD is not built. Nothing is called live until it ships.',
+    text: 'Holder access in the app is live, and with it the owner dashboard, the audit-log export and the policy templates. Early access to packs and the agent registry are live in the app too. The threat feed is hosted, and its list is still empty: nothing has been reported to it yet. The dashboard’s alerts are not built, and neither is paying for usage in $ACRD. Nothing is called live until it ships.',
   },
 ] as const;
 
