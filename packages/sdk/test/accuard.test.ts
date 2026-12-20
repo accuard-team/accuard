@@ -16,7 +16,14 @@ import {
   policyFor,
 } from '../../simulator/test/fixture.ts';
 import type { World } from '../../simulator/test/fixture.ts';
-import { Accuard, ToolGuard, WITHHELD, accuardTools, guardTools } from '../src/index.ts';
+import {
+  Accuard,
+  DashboardReporter,
+  ToolGuard,
+  WITHHELD,
+  accuardTools,
+  guardTools,
+} from '../src/index.ts';
 import type { AiTool } from '../src/index.ts';
 
 /** Anvil's publicly documented dev key #1, whose address is the fixture's AGENT. Local only. */
@@ -61,6 +68,52 @@ function pay(to: `0x${string}`, units: bigint) {
     reason: 'test payment',
   };
 }
+
+test(
+  'sdk: decisions go to the dashboard, without the calldata or the amount',
+  { skip },
+  async () => {
+    const w = world!;
+    const sent: { events: Record<string, unknown>[] }[] = [];
+    const reporter = new DashboardReporter({
+      key: `acd1.${'k'.repeat(40)}`,
+      flushMs: 60_000,
+      fetch: (async (_input: string | URL | Request, init?: RequestInit) => {
+        sent.push(JSON.parse(String(init?.body)) as (typeof sent)[number]);
+        return new Response('{"ok":true}', { status: 200 });
+      }) as typeof fetch,
+    });
+    const d = await Accuard.create({
+      policy: policyFor(w),
+      store: ':memory:',
+      rpcUrl: w.rpcUrl,
+      forkRpcUrl: w.rpcUrl,
+      simulationTimeoutMs: 5000,
+      account: privateKeyToAccount(AGENT_KEY),
+      dashboard: reporter,
+    });
+    const allowed = await d.check(pay(ALICE, 10n));
+    const stopped = await d.send(pay(ATTACKER, 10n));
+    assert.equal(allowed.verdict, 'allow', show(allowed));
+    assert.notEqual(stopped.status, 'sent', show(stopped));
+    await reporter.flush();
+    assert.equal(sent.length, 1);
+    const [first, second] = sent[0]!.events;
+    assert.equal(first!['kind'], 'check');
+    assert.equal(first!['verdict'], 'allow');
+    assert.equal(second!['kind'], 'send');
+    assert.equal(second!['verdict'], stopped.decision.verdict);
+    assert.ok((second!['codes'] as string[]).length > 0);
+    assert.equal(second!['to'], w.usdc.toLowerCase());
+    assert.equal(second!['agent'], stopped.decision.agentId);
+    const text = JSON.stringify(sent);
+    const intent = pay(ATTACKER, 10n);
+    assert.ok(!text.includes(intent.data.slice(2)), 'the calldata stays on the machine');
+    assert.ok(!text.includes(intent.amount), 'the amount stays on the machine');
+    assert.ok(!text.includes('test payment'), 'the reason stays on the machine');
+    d.close();
+  },
+);
 
 test('sdk: an allowed payment is signed and sent, exactly once', { skip }, async () => {
   const w = world!;

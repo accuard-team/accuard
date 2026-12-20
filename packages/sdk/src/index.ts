@@ -8,5 +8,7 @@ export { MemorySpendLedger, X402Guard, caip2 } from './x402.ts';
 export type { SpendLedger, X402Asset, X402Decision, X402Policy } from './x402.ts';
 export { UNTRUSTED_PREFIX, WITHHELD, describeResult, accuardTools, guardTools } from './ai.ts';
 export type { AiTool } from './ai.ts';
+export { DashboardReporter, dashboardEvent } from './dashboard.ts';
+export type { DashboardEvent, DashboardOptions } from './dashboard.ts';
 export { AccuardApiError, AccuardClient } from './client.ts';
 export type { AccuardClientOptions } from './client.ts';

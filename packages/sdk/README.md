@@ -69,6 +69,23 @@ For Claude Code, Codex, Cursor and other MCP clients, use [`@accuard/mcp`](https
 - `X402Guard`: limits and checks x402 payments.
 - `AccuardClient`: talks to an Accuard HTTP API server, for agents in another process.
 
+## Holder dashboard
+
+A wallet that holds ACRD has a dashboard at app.accuard.sh/dashboard. Make an agent key there and
+give it to the firewall; each decision then shows up on the dashboard.
+
+```ts
+const accuard = await Accuard.create({
+  // …
+  dashboard: { key: process.env.ACCUARD_DASHBOARD_KEY! },
+});
+```
+
+What is sent: the agent's id, the verdict, the codes of the rules that fired, the chain and the
+address acted on. Never calldata, amounts or anything the agent read. Reports go out in the
+background: they cannot change or delay a decision, and a dashboard that is down costs only the
+report. The agent key can add decisions and nothing else.
+
 ## Docs
 
 https://accuard.sh/docs/sdk · [Policy file](https://accuard.sh/docs/policy) · [Verdicts and approvals](https://accuard.sh/docs/verdicts)

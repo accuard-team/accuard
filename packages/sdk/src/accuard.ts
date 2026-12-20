@@ -1,3 +1,5 @@
+import { DashboardReporter } from './dashboard.ts';
+import type { DashboardOptions } from './dashboard.ts';
 import { readFileSync } from 'node:fs';
 import {
   ApprovalError,
@@ -81,6 +83,12 @@ export interface AccuardOptions {
    * uncertain or disputed one asks a human. The threat network's `LocalFilter` fits as is.
    */
   threatFeed?: ThreatFeed;
+  /**
+   * Report each decision to the owner's holder dashboard: the verdict, the rule codes, the
+   * chain and the address, never calldata or amounts. Reporting is in the background and cannot
+   * change or delay a decision. Give an agent key from the dashboard, or a reporter of your own.
+   */
+  dashboard?: DashboardOptions | DashboardReporter;
 }
 
 export interface ReadResult {
@@ -145,6 +153,7 @@ export interface PendingApproval {
 export class Accuard {
   readonly engine: PolicyEngine;
   readonly #firewall: Firewall;
+  readonly #dashboard: DashboardReporter | null;
   readonly #session = new ScanSession();
   readonly #classifier: Classifier | undefined;
   readonly #account: Account | undefined;
@@ -184,6 +193,11 @@ export class Accuard {
         ? { projectRegistry: readJsonOrValue(options.projectRegistry) }
         : {}),
     });
+    this.#dashboard = !options.dashboard
+      ? null
+      : options.dashboard instanceof DashboardReporter
+        ? options.dashboard
+        : new DashboardReporter(options.dashboard);
     this.#firewall = new Firewall({
       engine: this.engine,
       ...(fork ? { simulator: fork } : {}),
@@ -278,8 +292,10 @@ export class Accuard {
    * Judge an intent without sending anything. The decision is logged as a check: it counts
    * toward the limits like a send would, but it can never be approved or executed.
    */
-  check(intent: IntentInput): Promise<Decision> {
-    return this.#firewall.check(intent, { purpose: 'check' });
+  async check(intent: IntentInput): Promise<Decision> {
+    const decision = await this.#firewall.check(intent, { purpose: 'check' });
+    this.#dashboard?.report(decision, intent);
+    return decision;
   }
 
   /**
@@ -289,6 +305,7 @@ export class Accuard {
    */
   async send(intent: IntentInput): Promise<SendResult> {
     const decision = await this.#firewall.check(intent, { purpose: 'send' });
+    this.#dashboard?.report(decision, intent);
     if (decision.decision === 'block') return { status: 'blocked', decision };
     if (decision.seq === null) {
       return { status: 'blocked', decision }; // not logged means not allowed
@@ -372,6 +389,7 @@ export class Accuard {
 
   /** Close the database if Accuard opened it, and stop the fork it runs. */
   close(): void {
+    void this.#dashboard?.close();
     void this.#fork?.close();
     this.#ownStore?.close();
   }
