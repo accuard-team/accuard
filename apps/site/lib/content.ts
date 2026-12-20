@@ -136,6 +136,62 @@ export const tokenPrinciples = [
   },
 ] as const;
 
+/**
+ * The holder rule and how anyone can check it (app/token/page.tsx, components/night/Check.tsx).
+ * The numbers are the app's and the feed's own; change them here when they change there.
+ */
+export const tokenRule = {
+  /** Whole tokens. */
+  minimum: 10_000,
+  decimals: 18,
+  chainId: 4663,
+  /** The chain's public RPC. It answers a browser on any site. */
+  rpc: 'https://rpc.mainnet.chain.robinhood.com',
+  explorer:
+    'https://robinhoodchain.blockscout.com/token/0x11a467d7e1a7d101ad25e42ca92239dc1878d01a',
+  feed: 'https://feed.accuard.sh',
+} as const;
+
+/** Each thing the page says about the token, and where to check it without asking us. */
+export const tokenProof = [
+  {
+    claim: 'The rule is one read of the chain',
+    text: 'Holder access and the live threat feed ask the token contract one question, balanceOf(wallet), and compare the answer with 10,000 ACRD. There is no list of holders and nothing to register.',
+    label: 'The token contract',
+    href: tokenRule.explorer,
+  },
+  {
+    claim: 'The feed states its rule',
+    text: 'The feed answers with the token it reads, the chain, the minimum and the newest snapshot on each channel.',
+    label: 'feed.accuard.sh/v1/token',
+    href: `${tokenRule.feed}/v1/token`,
+  },
+  {
+    claim: 'Holders are a day ahead',
+    text: 'The feed’s status gives the newest snapshot number on the live channel and on the public one. The public one runs 24 hours behind.',
+    label: 'feed.accuard.sh/v1/health',
+    href: `${tokenRule.feed}/v1/health`,
+  },
+  {
+    claim: 'The live channel is closed without a key',
+    text: 'Opened without a holder key, the live channel refuses and says why. A key is a wallet’s signature, and it stops working when the wallet holds too little.',
+    label: 'feed.accuard.sh/live/v1/snapshot',
+    href: `${tokenRule.feed}/live/v1/snapshot`,
+  },
+  {
+    claim: 'The feed’s check is open source',
+    text: 'The code that reads the balance and refuses a wallet below the minimum, with its tests.',
+    label: 'accuard-threat-network: packages/edge',
+    href: 'https://github.com/accuard-team/accuard-threat-network/tree/main/packages/edge',
+  },
+  {
+    claim: 'The app’s check is open source',
+    text: 'The code behind holder access in the app: the signed message, the balance read and the re-read every ten minutes.',
+    label: 'accuard: apps/web/src/server/holder.ts',
+    href: 'https://github.com/accuard-team/accuard/blob/web-app-accuard/apps/web/src/server/holder.ts',
+  },
+] as const;
+
 /** What the token will not be sold on. */
 export const tokenNever = [
   'No revenue share, buybacks or yield for holders.',

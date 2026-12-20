@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Nav } from '@/components/Nav';
 import { Ca } from '@/components/night/Ca';
+import { Check } from '@/components/night/Check';
 import { Btn, Pill, Reveal } from '@/components/night/motion';
 import { End } from '@/components/night/Sections';
 import {
@@ -11,6 +12,8 @@ import {
   tokenLive,
   tokenNever,
   tokenPrinciples,
+  tokenProof,
+  tokenRule,
   tokenUtilities,
 } from '@/lib/content';
 import '@/components/night/night.css';
@@ -140,6 +143,33 @@ export default function Page() {
                   </Reveal>
                 ))}
               </ol>
+            </div>
+          </section>
+
+          <section className="tk-sec" aria-labelledby="tk-check-title">
+            <div className="n-wrap">
+              <header className="n-head n-head--left">
+                <h2 id="tk-check-title">Check it yourself</h2>
+                <p className="n-sub">
+                  The rule is one line: a wallet with {tokenRule.minimum.toLocaleString('en-US')} $
+                  {token.symbol} or more on {token.chain} (chain ID {tokenRule.chainId}) is a
+                  holder. Nothing below asks you to trust us.
+                </p>
+              </header>
+              <Reveal>
+                <Check />
+              </Reveal>
+              <ul className="tk-proof">
+                {tokenProof.map((p, i) => (
+                  <Reveal as="li" key={p.claim} delay={0.05 * (i % 2)}>
+                    <h3>{p.claim}</h3>
+                    <p>{p.text}</p>
+                    <a href={p.href} target="_blank" rel="noopener noreferrer">
+                      {p.label}
+                    </a>
+                  </Reveal>
+                ))}
+              </ul>
             </div>
           </section>
 

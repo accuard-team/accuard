@@ -216,6 +216,122 @@
   }
 }
 
+/* Check it yourself: a read of the chain from the browser, then where each claim can be checked. */
+.tk-check {
+  display: grid;
+  gap: 14px;
+  padding: 24px 22px;
+  border: 1px solid var(--n-line-2);
+  border-radius: 16px;
+  background: linear-gradient(#0c0c0c, #111);
+}
+.tk-check__form {
+  display: grid;
+  gap: 10px;
+}
+.tk-check label {
+  font: 400 14px/20px var(--n-sans);
+  color: var(--n-mute);
+}
+.tk-check__row {
+  display: grid;
+  gap: 10px;
+}
+.tk-check input {
+  min-width: 0;
+  height: 48px;
+  padding: 0 16px;
+  border: 1px solid var(--n-line-2);
+  border-radius: 12px;
+  background: var(--n-bg);
+  font:
+    400 15px/1 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+  color: #fff;
+}
+.tk-check input::placeholder {
+  color: var(--n-dim);
+}
+.tk-check input:focus-visible,
+.tk-check button:focus-visible {
+  outline: 2px solid var(--n-accent);
+  outline-offset: 2px;
+}
+.tk-check button {
+  height: 48px;
+  padding: 0 22px;
+  border-radius: 12px;
+  background: #fff;
+  font: 600 14px/1 var(--n-sans);
+  color: #0a0a0a;
+  cursor: pointer;
+}
+.tk-check button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.tk-check .tk-check__out {
+  min-height: 24px;
+  font: 400 16px/24px var(--n-sans);
+  color: #fff;
+}
+.tk-check .tk-check__feed {
+  padding-top: 14px;
+  border-top: 1px solid var(--n-line);
+  font: 400 14px/22px var(--n-sans);
+  color: var(--n-dim);
+}
+@media (min-width: 700px) {
+  .tk-check {
+    padding: 32px;
+  }
+  .tk-check__row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+.tk-proof {
+  display: grid;
+  gap: 36px 64px;
+  margin-top: clamp(36px, 6vh, 56px);
+}
+@media (min-width: 760px) {
+  .tk-proof {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.tk-proof li {
+  padding-top: 22px;
+  border-top: 1px solid var(--n-line-2);
+}
+.night .tk-proof h3 {
+  margin-bottom: 10px;
+  font: 500 20px/28px var(--n-sans);
+  color: #fff;
+  text-wrap: balance;
+}
+.tk-proof p {
+  margin-bottom: 12px;
+  font: 400 16px/24px var(--n-sans);
+  color: var(--n-mute);
+}
+.tk-proof a {
+  font:
+    400 14px/22px ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+  color: #fff;
+  text-decoration: underline;
+  text-decoration-color: var(--n-line-2);
+  text-underline-offset: 4px;
+  overflow-wrap: anywhere;
+}
+.tk-proof a:hover {
+  text-decoration-color: #fff;
+}
+
 /* What the token does not change. */
 .tk-rules {
   display: grid;
