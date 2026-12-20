@@ -94,6 +94,24 @@ export class AccuardApp extends Container {
           }),
           this.defaultPort,
         );
+      // A container keeps the settings it was started with. When a deploy changes them, the one
+      // still running has the old ones: start it again, once. Nothing is lost, the kept state
+      // is given back just below.
+      const settings = JSON.stringify(
+        Object.entries(this.envVars)
+          .filter(([name]) => name !== 'ACCUARD_WEB_INTERNAL_TOKEN')
+          .sort(([a], [b]) => a.localeCompare(b)),
+      );
+      if ((await this.ctx.storage.get<string>('settings')) !== settings) {
+        console.warn('settings: changed since the container started; restarting it');
+        try {
+          await this.stop();
+        } catch (error) {
+          console.warn('settings: nothing to stop', error);
+        }
+        await new Promise((resolve) => setTimeout(resolve, RESTART_WAIT_MS));
+        await this.ctx.storage.put('settings', settings);
+      }
       let response = await send();
       if (response.status === 404) {
         // A container started without this object's secret (by a deploy from before the secret
