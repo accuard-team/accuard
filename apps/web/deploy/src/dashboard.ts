@@ -19,7 +19,7 @@ const RPC = 'https://rpc.mainnet.chain.robinhood.com';
 const MIN_BALANCE = 10_000n * 10n ** 18n;
 
 /** ERC-20 balanceOf, as one JSON-RPC call. */
-async function balanceOf(owner: Address): Promise<bigint> {
+async function readBalance(owner: Address): Promise<bigint> {
   const response = await fetch(RPC, {
     method: 'POST',
     // A Worker sends no User-Agent of its own, and some RPC hosts refuse a request without one.
@@ -33,7 +33,7 @@ async function balanceOf(owner: Address): Promise<bigint> {
         'latest',
       ],
     }),
-    signal: AbortSignal.timeout(10_000),
+    signal: AbortSignal.timeout(8_000),
   });
   if (!response.ok) throw new Error(`rpc answered ${response.status}`);
   const answer = (await response.json()) as { result?: unknown };
@@ -41,6 +41,23 @@ async function balanceOf(owner: Address): Promise<bigint> {
     throw new Error('rpc gave no balance');
   }
   return BigInt(answer.result);
+}
+
+/**
+ * The public RPC limits how often one address may ask, and a Worker shares its address with
+ * others, so a read is often refused (429) through no fault of ours. Ask again a few times.
+ */
+async function balanceOf(owner: Address): Promise<bigint> {
+  let last: unknown;
+  for (const wait of [0, 400, 1200, 2500]) {
+    if (wait) await new Promise((resolve) => setTimeout(resolve, wait + Math.random() * 300));
+    try {
+      return await readBalance(owner);
+    } catch (error) {
+      last = error;
+    }
+  }
+  throw last;
 }
 
 /** Requests one address may make: a burst of 120, then two a second. */
