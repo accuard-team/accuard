@@ -22,8 +22,16 @@ import type {
 } from '@accuard/policy';
 import { ScanSession, withClassifier } from '@accuard/scanner';
 import type { Classifier, ScanResult } from '@accuard/scanner';
-import { AnvilSimulator, Firewall, FreshForkSimulator, MarketReader } from '@accuard/simulator';
-import { createPublicClient, createWalletClient, defineChain, http } from 'viem';
+import {
+  AnvilSimulator,
+  Firewall,
+  FreshForkSimulator,
+  MarketReader,
+  rpcList,
+  rpcTransport,
+} from '@accuard/simulator';
+import type { RpcUrls } from '@accuard/simulator';
+import { createPublicClient, createWalletClient, defineChain } from 'viem';
 import type { Account, PublicClient, WalletClient } from 'viem';
 
 /**
@@ -42,8 +50,12 @@ export interface AccuardOptions {
   policy: unknown;
   /** SQLite file for limits, taint and the audit log, or a store. `':memory:'` forgets on exit. */
   store: string | PolicyStore;
-  /** Chain RPC used to send transactions (and to read stock data unless `marketRpcUrl` is set). */
-  rpcUrl: string;
+  /**
+   * Chain RPC used to send transactions (and to read stock data unless `marketRpcUrl` is set).
+   * Give several to have the next one tried when one fails or refuses (a public RPC answers 429
+   * when asked too often): put your own first.
+   */
+  rpcUrl: RpcUrls;
   /** The agent's wallet. Must be the policy's `agentAddress`. Leave out for check-only use. */
   account?: Account;
   /**
@@ -55,13 +67,14 @@ export interface AccuardOptions {
   /**
    * Instead of `forkRpcUrl`: the chain to copy. Accuard then runs the private fork itself and
    * replaces it as it ages. Use this for anything that runs longer than a few minutes; a fork
-   * started by hand stays frozen at its first block. Needs Foundry's anvil.
+   * started by hand stays frozen at its first block. Needs Foundry's anvil. One RPC, or several
+   * to try in order.
    */
-  forkUrl?: string;
+  forkUrl?: RpcUrls;
   /** Time limit for one simulation. Default 2 s with `forkRpcUrl`, 15 s with `forkUrl`. */
   simulationTimeoutMs?: number;
-  /** RPC for stock-token and price-feed reads. Default `rpcUrl`. */
-  marketRpcUrl?: string;
+  /** RPC for stock-token and price-feed reads, one or several. Default `rpcUrl`. */
+  marketRpcUrl?: RpcUrls;
   /** Signed stock registry (JSON object or file path). Needed when the policy enables stocks. */
   stockRegistry?: unknown;
   /**
@@ -118,7 +131,7 @@ export type SendResult =
 /**
  * The private fork for simulation could not be started. `cause` is `anvil` when Foundry's anvil
  * is missing or would not run, `rpc` when copying the chain from `forkUrl` failed (often a slow
- * or rate-limited RPC).
+ * or rate-limited RPC). `forkUrl` is the first RPC that was given.
  */
 export class ForkError extends Error {
   readonly forkUrl: string;
@@ -179,7 +192,7 @@ export class Accuard {
     this.#store = store;
     this.#clock = options.clock ?? Date.now;
     this.#chain = createPublicClient({
-      transport: http(options.rpcUrl, { timeout: 10_000, retryCount: 1 }),
+      transport: rpcTransport(options.rpcUrl, { timeout: 10_000, retryCount: 1 }),
     }) as PublicClient;
     this.engine = new PolicyEngine({
       policy,
@@ -230,12 +243,12 @@ export class Accuard {
           id: chainId,
           name: `chain ${chainId}`,
           nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 },
-          rpcUrls: { default: { http: [options.rpcUrl] } },
+          rpcUrls: { default: { http: rpcList(options.rpcUrl) } },
         }),
-        transport: http(options.rpcUrl, { timeout: 15_000 }),
+        transport: rpcTransport(options.rpcUrl, { timeout: 15_000 }),
       });
       this.#reader = createPublicClient({
-        transport: http(options.rpcUrl, { timeout: 15_000 }),
+        transport: rpcTransport(options.rpcUrl, { timeout: 15_000 }),
       }) as PublicClient;
     }
   }
@@ -255,7 +268,7 @@ export class Accuard {
           warmFor: policy.policy.agentAddress,
           ...(options.simulationTimeoutMs ? { timeoutMs: options.simulationTimeoutMs } : {}),
         }).catch((error: unknown) => {
-          throw new ForkError(forkUrl, error);
+          throw new ForkError(rpcList(forkUrl)[0]!, error);
         })
       : undefined;
     try {

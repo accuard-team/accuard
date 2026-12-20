@@ -1,3 +1,4 @@
+import { rpcListFromSetting } from '@accuard/sdk';
 import { localBackend, remoteBackend } from './backend.ts';
 import type { Backend } from './backend.ts';
 
@@ -20,7 +21,8 @@ export async function backendFromEnv(env: NodeJS.ProcessEnv): Promise<Backend> {
     return localBackend({
       policy,
       store: env['ACCUARD_STORE'] ?? ':memory:',
-      rpcUrl: env['ACCUARD_RPC_URL'] ?? ROBINHOOD_RPC,
+      // One RPC, or several separated by commas: the next is tried when one fails or refuses.
+      rpcUrl: rpcListFromSetting(env['ACCUARD_RPC_URL'] || ROBINHOOD_RPC),
       ...(env['ACCUARD_FORK_RPC_URL'] ? { forkRpcUrl: env['ACCUARD_FORK_RPC_URL'] } : {}),
     });
   }

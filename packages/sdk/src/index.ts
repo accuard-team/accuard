@@ -1,4 +1,6 @@
 export { Accuard, ForkError, parseIntent } from './accuard.ts';
+export { rpcList, rpcListFromSetting, rpcTransport } from '@accuard/simulator';
+export type { RpcUrls } from '@accuard/simulator';
 export type { AccuardOptions, PendingApproval, ReadResult, SendResult } from './accuard.ts';
 export { MemoryPinStore, ToolGuard } from './toolGuard.ts';
 export type { PinStore, ToolCheck, ToolDefinition, ToolStatus } from './toolGuard.ts';

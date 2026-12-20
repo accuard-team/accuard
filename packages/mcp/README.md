@@ -38,6 +38,10 @@ ACCUARD_KEY=ac_agt_...
 ACCUARD_POLICY=/path/to/policy.json
 ```
 
+`ACCUARD_RPC_URL` is the chain RPC it reads from. Give several, separated by commas, and the next is
+tried when one fails or refuses; the default is the public one, which limits how often it may be
+asked.
+
 ## Connect it
 
 **Claude Code**

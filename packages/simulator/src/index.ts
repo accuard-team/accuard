@@ -6,5 +6,7 @@ export { FreshForkSimulator } from './freshFork.ts';
 export type { FreshForkOptions, Simulator } from './freshFork.ts';
 export { AnvilSimulator } from './simulator.ts';
 export type { SimulatorOptions } from './simulator.ts';
+export { rpcList, rpcListFromSetting, rpcTransport } from './rpc.ts';
+export type { RpcUrls } from './rpc.ts';
 export { MarketReader } from './market.ts';
 export type { MarketReaderOptions } from './market.ts';

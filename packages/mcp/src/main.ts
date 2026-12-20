@@ -27,7 +27,8 @@ Remote mode (recommended):
 Local mode, check-only (no wallet key, nothing is signed):
   ACCUARD_POLICY        path of the policy JSON file
   ACCUARD_STORE         SQLite file for limits and the audit log (default :memory:)
-  ACCUARD_RPC_URL       chain RPC (default ${ROBINHOOD_RPC})
+  ACCUARD_RPC_URL       chain RPC, or several separated by commas, tried in order
+                        (default ${ROBINHOOD_RPC})
   ACCUARD_FORK_RPC_URL  private fork for simulation (needed if the policy enables it)
 
 Setup for Claude Code, Codex and Cursor: https://accuard.sh/docs/mcp`;

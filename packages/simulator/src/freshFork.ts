@@ -1,6 +1,8 @@
 import type { Address, Hex, Intent, Simulation } from '@accuard/policy';
 import { startAnvil } from './anvil.ts';
 import type { AnvilInstance } from './anvil.ts';
+import { rpcList } from './rpc.ts';
+import type { RpcUrls } from './rpc.ts';
 import { AnvilSimulator } from './simulator.ts';
 
 /** Anything that can run an intent on a copy of the chain. */
@@ -9,8 +11,11 @@ export interface Simulator {
 }
 
 export interface FreshForkOptions {
-  /** The chain to copy. Only state reads go there, never the transaction being considered. */
-  forkUrl: string;
+  /**
+   * The chain to copy: one RPC, or several to try in order when one will not serve the copy.
+   * Only state reads go there, never the transaction being considered.
+   */
+  forkUrl: RpcUrls;
   /** Replace the fork in the background once it is this old. Default 30 s. */
   refreshMs?: number;
   /** Never judge on a fork older than this: wait for a new one, or fail. Default 120 s. */
@@ -129,22 +134,29 @@ export class FreshForkSimulator implements Simulator {
 
   /** Public RPCs stall now and then, so a stuck start is dropped and tried again. */
   async #replace(): Promise<void> {
+    const urls = rpcList(this.#options.forkUrl);
     for (let attempt = 1; ; attempt++) {
-      try {
-        return await this.#startFork();
-      } catch (error) {
-        if (attempt >= ATTEMPTS || this.#closed) {
-          const why = (error as Error).message.split('\n')[0];
-          throw new Error(`could not copy the chain in ${attempt} tries: ${why}`);
+      let last: unknown;
+      // Each try goes through the RPCs in order: the first that serves a copy is used.
+      for (const url of urls) {
+        if (this.#closed) break;
+        try {
+          return await this.#startFork(url);
+        } catch (error) {
+          last = error;
         }
+      }
+      if (attempt >= ATTEMPTS || this.#closed) {
+        const why = last instanceof Error ? last.message.split('\n')[0] : 'closed';
+        throw new Error(`could not copy the chain in ${attempt} tries: ${why}`);
       }
     }
   }
 
-  async #startFork(): Promise<void> {
+  async #startFork(forkUrl: string): Promise<void> {
     const bornAt = this.#clock(); // before starting: the fork's block is no older than this
     const anvil = await startAnvil({
-      forkUrl: this.#options.forkUrl,
+      forkUrl,
       startTimeoutMs: 20_000,
       ...(this.#options.binary ? { binary: this.#options.binary } : {}),
     });

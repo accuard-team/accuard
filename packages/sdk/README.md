@@ -48,6 +48,23 @@ const result = await accuard.send({
 
 Start your policy from `@accuard/policy/policy.example.json`.
 
+## More than one RPC
+
+A public RPC limits how often it may be asked and answers 429 past that. `rpcUrl`, `forkUrl` and
+`marketRpcUrl` each take one URL or a list. With a list, a request goes to the first and to the
+next only when that one fails or refuses, so put your own first:
+
+```ts
+const accuard = await Accuard.create({
+  policy: 'policy.json',
+  store: 'accuard.db',
+  rpcUrl: [process.env.MY_RPC_URL!, 'https://rpc.mainnet.chain.robinhood.com'],
+});
+```
+
+Every RPC in the list sees the agent's reads, and the transactions it sends: list only ones you
+would use alone. An RPC URL with a key in it is a secret; keep it out of the repository.
+
 ## With an agent framework
 
 `accuardTools(accuard)` gives the model `send_transaction` and `check_transaction` in the Vercel AI

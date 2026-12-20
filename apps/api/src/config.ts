@@ -10,6 +10,7 @@ import type { NotifyTarget } from './notify.ts';
 import type { ApiKey } from './server.ts';
 
 const envName = z.string().regex(/^[A-Z][A-Z0-9_]{0,63}$/);
+const rpcUrls = z.union([z.string().url(), z.array(z.string().url()).min(1).max(8)]);
 
 /** A URL a secret or a card may be sent to: https, or plain http on this machine only. */
 const safeUrl = z
@@ -35,13 +36,14 @@ export const configSchema = z.strictObject({
       z.strictObject({
         policy: z.string(),
         store: z.string(),
-        rpcUrl: z.string().url(),
+        /** One RPC, or several to try in order when one fails or refuses. */
+        rpcUrl: rpcUrls,
         /** A private fork you run yourself. It stays at its first block, so restart it often. */
         forkRpcUrl: z.string().url().optional(),
         /** Or: the chain to copy, and Accuard runs the fork and keeps it fresh. Needs anvil. */
-        forkUrl: z.string().url().optional(),
+        forkUrl: rpcUrls.optional(),
         simulationTimeoutMs: z.number().int().min(100).max(60_000).optional(),
-        marketRpcUrl: z.string().url().optional(),
+        marketRpcUrl: rpcUrls.optional(),
         stockRegistry: z.string().optional(),
         /** Path to the signed project registry snapshot (accuard-registry). */
         projectRegistry: z.string().optional(),
@@ -161,7 +163,10 @@ export async function loadConfig(
       }
       account = privateKeyToAccount(key as `0x${string}`);
     }
-    if (a.forkUrl) options.log?.(`Copying the chain from ${redactUrl(a.forkUrl)} for simulation…`);
+    if (a.forkUrl) {
+      const from = [a.forkUrl].flat().map(redactUrl).join(', then ');
+      options.log?.(`Copying the chain from ${from} for simulation…`);
+    }
     const accuard = await Accuard.create({
       policy: at(a.policy),
       store: a.store === ':memory:' ? a.store : at(a.store),

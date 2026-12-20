@@ -1,6 +1,8 @@
 import type { Address, FeedReading, MarketData, MarketPlan, TokenReading } from '@accuard/policy';
-import { createPublicClient, http, parseAbi } from 'viem';
+import { createPublicClient, parseAbi } from 'viem';
 import type { PublicClient } from 'viem';
+import { rpcTransport } from './rpc.ts';
+import type { RpcUrls } from './rpc.ts';
 
 /**
  * Reads what the stock rules need from the chain, all at one block: token names and symbols,
@@ -26,7 +28,8 @@ const feedAbi = parseAbi([
 ]);
 
 export interface MarketReaderOptions {
-  rpcUrl: string;
+  /** One RPC, or several to try in order. */
+  rpcUrl: RpcUrls;
   /** Whole reading, in milliseconds. Default 2000. */
   timeoutMs?: number;
 }
@@ -43,7 +46,7 @@ export class MarketReader {
   constructor(options: MarketReaderOptions) {
     this.#timeoutMs = options.timeoutMs ?? 2000;
     this.#client = createPublicClient({
-      transport: http(options.rpcUrl, { timeout: this.#timeoutMs, retryCount: 0 }),
+      transport: rpcTransport(options.rpcUrl, { timeout: this.#timeoutMs, retryCount: 0 }),
     }) as PublicClient;
   }
 
