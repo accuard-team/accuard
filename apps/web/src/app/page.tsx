@@ -150,8 +150,8 @@ export default function Home() {
           <h2 id="status">What is built</h2>
           <div className="road">
             <p className="lead">
-              Pre-release. The SDK, MCP server and API server are on npm; there is no hosted
-              service or on-chain guard yet, so do not protect real funds with it.
+              Pre-release. The SDK, MCP server and API server are on npm; there is no hosted service
+              or on-chain guard yet, so do not protect real funds with it.
             </p>
             <ol className="road__rows">
               {BUILT.map((what, i) => (

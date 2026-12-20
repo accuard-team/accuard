@@ -67,7 +67,10 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   // Every page is rendered per request, so each gets its own CSP nonce (see proxy.ts).
   await connection();
   return (
-    <html lang="en" className={`${host.variable} ${chivoMono.variable} ${geist.variable} ${domine.variable}`}>
+    <html
+      lang="en"
+      className={`${host.variable} ${chivoMono.variable} ${geist.variable} ${domine.variable}`}
+    >
       <body className="flex min-h-screen flex-col antialiased">
         <a href="#main" className="skip sr-only focus:not-sr-only">
           Skip to content
