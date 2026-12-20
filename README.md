@@ -249,6 +249,46 @@ What exists on Robinhood Chain mainnet (chain 4663) today. None of it has been a
 The examples below still fork the testnet, which is the right place to try things: a fork of
 mainnet reads real balances, and nothing in this repository should hold real funds yet.
 
+### The ACRD token
+
+ACRD is the Accuard token on Robinhood Chain mainnet (chain 4663):
+[`0x11a467d7e1a7d101ad25e42ca92239dc1878d01a`](https://robinhoodchain.blockscout.com/token/0x11a467d7e1a7d101ad25e42ca92239dc1878d01a).
+That is the only official address.
+
+The token has one job: a wallet that holds **10,000 ACRD or more** is a holder, and a holder
+gets more of the services Accuard hosts. Nothing is paid, staked or locked: each service reads
+`balanceOf(wallet)` on the token and compares it with the minimum.
+
+| A holder gets                                                                                                      | Where                                                        | State               |
+| ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------ | ------------------- |
+| The live threat feed: each signed snapshot as it is published. Everyone else gets the same snapshot 24 hours later | `feed.accuard.sh/live/v1/snapshot`, with a holder key        | Live                |
+| Higher limits in the app (240 requests a minute against 60; 20,000 actions in a workspace against 2,000)           | [app.accuard.sh/holders](https://app.accuard.sh/holders)     | Live                |
+| The audit-log export, policy templates written for your own policy, and beta packs of new rules                    | [app.accuard.sh/holders](https://app.accuard.sh/holders)     | Live                |
+| A dashboard of what your agents' firewalls allowed, blocked and held (the SDK reports to it)                       | [app.accuard.sh/dashboard](https://app.accuard.sh/dashboard) | Live                |
+| A place in the public agent registry for up to five agents                                                         | [app.accuard.sh/registry](https://app.accuard.sh/registry)   | Built; opening soon |
+
+What the token does not do: it never changes a verdict. The firewall in this repository is
+Apache-2.0 and nothing in the npm packages is gated by it, so an agent without ACRD gets the
+same decisions and the same threat data a day later. The token is used only by services Accuard
+runs.
+
+Where to check each part:
+
+- **The rule the feed applies**: `curl https://feed.accuard.sh/v1/token` names the token, the
+  chain and the minimum. `curl https://feed.accuard.sh/v1/health` gives the newest snapshot on
+  the live channel and on the public one.
+- **The feed's check**: `holds` and `serveLive` in
+  [`packages/edge/src/core.ts`](https://github.com/accuard-team/accuard-threat-network/blob/main/packages/edge/src/core.ts)
+  of accuard-threat-network, with the token and the minimum set in
+  [`worker/cloudflare.config.ts`](https://github.com/accuard-team/accuard-threat-network/blob/main/packages/edge/worker/cloudflare.config.ts).
+- **The app's check**:
+  [`apps/web/src/server/holder.ts`](https://github.com/accuard-team/accuard/blob/web-app-accuard/apps/web/src/server/holder.ts)
+  on the `web-app-accuard` branch: a signed message proves the wallet, then the balance is read
+  from the chain and read again every ten minutes.
+- **What any wallet holds**:
+  `cast call 0x11a467d7e1a7d101ad25e42ca92239dc1878d01a "balanceOf(address)(uint256)" <wallet> --rpc-url https://rpc.mainnet.chain.robinhood.com`,
+  or the wallet check on [accuard.sh/token](https://accuard.sh/token).
+
 ## Repository layout
 
 ```text
@@ -778,6 +818,21 @@ const accuard = await Accuard.create({
   threatFeed: {
     checkAddress: (a, chain) => feed.filter?.checkAddress(a, chain) ?? { flagged: false, hits: [] },
   },
+});
+```
+
+Accuard runs a feed at `feed.accuard.sh`. It has two channels: a live one for wallets that hold
+ACRD, and a public one that serves the same snapshots 24 hours later with no key. Give the client
+both, and the key only for the live one (see [The ACRD token](#the-acrd-token)):
+
+```ts
+const live = 'https://feed.accuard.sh/live/v1/snapshot';
+const feed = new FeedClient({
+  urls: [live, 'https://feed.accuard.sh/v1/snapshot'],
+  keys: { [live]: process.env.ACCUARD_TN_FEED_KEY! }, // from app.accuard.sh/holders; leave out without one
+  publisher: '0x32082cBc95090A660da4079409De2Aba58b44dB7',
+  snapshotPath: './snapshot.json',
+  statePath: './feed-state.json',
 });
 ```
 
