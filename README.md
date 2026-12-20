@@ -14,10 +14,12 @@ traced back to where its recipient and amount came from, and run on a private fo
 before anything is signed. The answer is `allow`, `needs_approval` (a human decides) or
 `block`, with the reasons in plain words.
 
-> **Status: pre-release.** Phases 1–6 of the [build plan](docs/build-plan.md) are built and
+> **Status: pre-release.** Phases 1–7 of the [build plan](docs/build-plan.md) are built and
 > tested: policy engine, provenance, simulation, the injection scanner, the stock-token pack,
-> and the SDK, HTTP API and MCP server. The packages are on npm at version 0.1. There is no
-> approval app or on-chain guard yet. Do not protect real funds with it.
+> the SDK, HTTP API and MCP server, and wallet-signed approvals with the approval app. On npm,
+> `@accuard/sdk` and `@accuard/api` are at 0.3.0. The on-chain guard is deployed to Robinhood
+> Chain mainnet and has not been audited ([what is on mainnet](#on-mainnet)). Do not protect
+> real funds with it.
 
 ## Packages
 
@@ -158,21 +160,21 @@ Will happen:  Wallet LOSES 499 USDC (to 0xbad…)
 
 ## Roadmap
 
-| Phase | What                                                                                                                                     | State                        |
-| ----- | ---------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
-| 1     | Policy engine                                                                                                                            | Built                        |
-| 2     | Provenance                                                                                                                               | Built                        |
-| 3     | Simulation and intent-versus-effect                                                                                                      | Built                        |
-| 4     | Decode-first injection scanner and benchmark                                                                                             | Built                        |
-| 5     | Stock-token pack: oracle pause, multiplier changes, fake tickers, Pons                                                                   | Built                        |
-| 6     | SDK, HTTP API, MCP server (Claude Code, Codex, Cursor), Vercel AI SDK, x402                                                              | Built                        |
-| 7     | Human approval: wallet-signed answers, approval app, notifications                                                                       | Built                        |
-| 8     | Privilege, memory and tool guards                                                                                                        | Planned                      |
-| 9     | Post-quantum: hybrid ML-DSA signatures, transparency log                                                                                 | Planned                      |
-| 10    | On-chain guard: Safe module and ERC-7710 enforcers, in [accuard-contracts](https://github.com/accuard-team/accuard-contracts)            | Deployed, not audited        |
-| 11    | Threat network, in [accuard-threat-network](https://github.com/accuard-team/accuard-threat-network); the `threatFeed` rule here reads it | Built, no public feed hosted |
-| 12    | Owner dashboard                                                                                                                          | Planned                      |
-| 13    | Red team, public benchmark, bounty agent, audit                                                                                          | Planned                      |
+| Phase | What                                                                                                                                     | State                      |
+| ----- | ---------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| 1     | Policy engine                                                                                                                            | Built                      |
+| 2     | Provenance                                                                                                                               | Built                      |
+| 3     | Simulation and intent-versus-effect                                                                                                      | Built                      |
+| 4     | Decode-first injection scanner and benchmark                                                                                             | Built                      |
+| 5     | Stock-token pack: oracle pause, multiplier changes, fake tickers, Pons                                                                   | Built                      |
+| 6     | SDK, HTTP API, MCP server (Claude Code, Codex, Cursor), Vercel AI SDK, x402                                                              | Built                      |
+| 7     | Human approval: wallet-signed answers, approval app, notifications                                                                       | Built                      |
+| 8     | Privilege, memory and tool guards                                                                                                        | Planned                    |
+| 9     | Post-quantum: hybrid ML-DSA signatures, transparency log                                                                                 | Planned                    |
+| 10    | On-chain guard: Safe module and ERC-7710 enforcers, in [accuard-contracts](https://github.com/accuard-team/accuard-contracts)            | On mainnet, not audited    |
+| 11    | Threat network, in [accuard-threat-network](https://github.com/accuard-team/accuard-threat-network); the `threatFeed` rule here reads it | Built, feed hosted         |
+| 12    | Owner dashboard                                                                                                                          | First version, for holders |
+| 13    | Red team, public benchmark, bounty agent, audit                                                                                          | Planned                    |
 
 Details, competitors and the reasoning behind each phase: [`docs/build-plan.md`](docs/build-plan.md).
 Every third-party repo the later phases need, checked for licence and maintenance:
@@ -213,8 +215,39 @@ SQLite database and `.env` files are ignored by git.
 | Robinhood Chain         | 4663     | `https://rpc.mainnet.chain.robinhood.com` | https://robinhoodchain.blockscout.com        |
 | Robinhood Chain Testnet | 46630    | `https://rpc.testnet.chain.robinhood.com` | https://explorer.testnet.chain.robinhood.com |
 
-Both IDs were checked against their RPCs. The public RPCs are rate-limited, and the simulator
-must only ever talk to a private fork, never to a public node directly.
+Both IDs were checked against their RPCs. The simulator must only ever talk to a private fork,
+never to a public node directly.
+
+The public RPCs are rate-limited and answer 429 when asked too often. On `main` (not in a release
+yet) `rpcUrl`, `forkUrl` and `marketRpcUrl` each take one URL or a list: a request goes to the
+first and to the next only when that one fails or refuses, so put your own first. The MCP server
+takes the same list in `ACCUARD_RPC_URL`, separated by commas.
+
+```ts
+const accuard = await Accuard.create({
+  ...options,
+  rpcUrl: [process.env.MY_RPC_URL!, 'https://rpc.mainnet.chain.robinhood.com'],
+});
+```
+
+Every RPC in the list sees what the agent reads and sends, so list only ones you would use
+alone. A URL with a key in it is a secret: keep it out of the repository.
+
+### On mainnet
+
+What exists on Robinhood Chain mainnet (chain 4663) today. None of it has been audited.
+
+| What             | State                                                                                                                                                                                                                              |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| On-chain guard   | The Safe module, its factory, the lockdown registry and both enforcers were deployed on 2026-12-18. Addresses are in the [accuard-contracts README](https://github.com/accuard-team/accuard-contracts#readme). Not audited.        |
+| Project registry | [accuard-registry](https://github.com/accuard-team/accuard-registry) lists mainnet contracts whose projects proved they own them. See [Project registry](#project-registry).                                                       |
+| Stock-token list | `packages/policy/registry/robinhood-mainnet.json`, the signed list of Robinhood's real stock tokens. Stock-token payments were rehearsed on a mainnet fork, paying in AAPL. See [Stock-token pack](#stock-token-pack-phase-5).     |
+| Threat feed      | Signed snapshots are served from `feed.accuard.sh`. See [Threat feed](#threat-feed).                                                                                                                                               |
+| Hosted app       | [app.accuard.sh](https://app.accuard.sh) is a dry run in the browser: scan text, check a transaction, approve. Since 2026-12-20 it simulates on a private fork of mainnet (it forked the testnet before). It never signs or sends. |
+| Holder dashboard | A wallet that holds ACRD on mainnet has a dashboard at app.accuard.sh/dashboard; the SDK can report each decision to it. See the [SDK README](packages/sdk#holder-dashboard).                                                      |
+
+The examples below still fork the testnet, which is the right place to try things: a fork of
+mainnet reads real balances, and nothing in this repository should hold real funds yet.
 
 ## Repository layout
 
@@ -232,6 +265,23 @@ demo/            runnable attack replays
 docs/            build plan, dependency research, phase plans
 scripts/         build helpers
 ```
+
+## Related repositories
+
+Everything lives under [accuard-team](https://github.com/accuard-team). This repository is the
+firewall itself; the rest are built around it.
+
+| Repository                                                                       | What it is                                                                                                                                                       |
+| -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [accuard-registry](https://github.com/accuard-team/accuard-registry)             | New (2026-12-20). The signed list of verified contracts on Robinhood Chain mainnet, and where a project applies for a listing. Read by the `projects` rule here. |
+| [accuard-contracts](https://github.com/accuard-team/accuard-contracts)           | The on-chain guard: a Safe module with caps, a delay queue, lockdown levels and a firewall co-signature, plus ERC-7710 enforcers. On mainnet, not audited.       |
+| [accuard-threat-network](https://github.com/accuard-team/accuard-threat-network) | Signed threat records, reproducible proofs, the offline filter and the hosted feed's Worker. Read by the `threatFeed` rule here.                                 |
+| [accuard-bench](https://github.com/accuard-team/accuard-bench)                   | An open benchmark for AI-agent wallet security that works with any firewall.                                                                                     |
+| [accuard-diel-cloud](https://github.com/accuard-team/accuard-diel-cloud)         | A Diel Cloud skill pack: pay on Robinhood Chain without giving the run your wallet.                                                                              |
+| [.github](https://github.com/accuard-team/.github)                               | The organisation's profile and the security policy.                                                                                                              |
+
+In this repository, the hosted app's source (`apps/web`) is on the `web-app-accuard` branch and
+the website's (`apps/site`) on `site-fx-accuard`; neither is on `main` yet.
 
 ## Security
 
