@@ -1,0 +1,12 @@
+{
+  "projects": [
+    {
+      "slug": "accuard",
+      "chainId": 4663,
+      "contracts": [
+        "0x17dc3b96a99b92ec11cad3178d292beac997b98f",
+        "0x55f353eaaa0ce8c3348a2ac49e55bd3feac3261b"
+      ]
+    }
+  ]
+}
