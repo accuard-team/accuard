@@ -33,8 +33,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/sdk
       viem:
-        specifier: 2.58.13
-        version: 2.58.13(typescript@6.0.3)(zod@4.6.7)
+        specifier: 2.58.14
+        version: 2.58.14(typescript@6.0.3)(zod@4.6.7)
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -76,8 +76,8 @@ importers:
         specifier: 0.0.1
         version: 0.0.1
       viem:
-        specifier: 2.58.13
-        version: 2.58.13(typescript@6.0.3)(zod@4.6.7)
+        specifier: 2.58.14
+        version: 2.58.14(typescript@6.0.3)(zod@4.6.7)
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -123,8 +123,8 @@ importers:
         specifier: 6.0.3
         version: 6.0.3
       viem:
-        specifier: 2.58.13
-        version: 2.58.13(typescript@6.0.3)(zod@4.6.7)
+        specifier: 2.58.14
+        version: 2.58.14(typescript@6.0.3)(zod@4.6.7)
 
   packages/bench:
     dependencies:
@@ -151,8 +151,8 @@ importers:
         specifier: 1.32.2
         version: 1.32.2(zod@4.6.7)
       viem:
-        specifier: 2.58.13
-        version: 2.58.13(typescript@6.0.3)(zod@4.6.7)
+        specifier: 2.58.14
+        version: 2.58.14(typescript@6.0.3)(zod@4.6.7)
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -170,8 +170,8 @@ importers:
         specifier: workspace:*
         version: link:../provenance
       viem:
-        specifier: 2.58.13
-        version: 2.58.13(typescript@6.0.3)(zod@4.6.7)
+        specifier: 2.58.14
+        version: 2.58.14(typescript@6.0.3)(zod@4.6.7)
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -217,8 +217,8 @@ importers:
         specifier: workspace:*
         version: link:../simulator
       viem:
-        specifier: 2.58.13
-        version: 2.58.13(typescript@6.0.3)(zod@4.6.7)
+        specifier: 2.58.14
+        version: 2.58.14(typescript@6.0.3)(zod@4.6.7)
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -236,8 +236,8 @@ importers:
         specifier: workspace:*
         version: link:../policy
       viem:
-        specifier: 2.58.13
-        version: 2.58.13(typescript@6.0.3)(zod@4.6.7)
+        specifier: 2.58.14
+        version: 2.58.14(typescript@6.0.3)(zod@4.6.7)
     devDependencies:
       '@types/node':
         specifier: 26.6.12
@@ -1391,8 +1391,8 @@ packages:
     resolution: {integrity: sha512-6IpQ7mKUxRcZNLIObR0hz7lxsapSSIYNZJwXPGeF0mTVqGKFIXj1DQcMoT22S3ROcLyY/rz0PWaWZ9ayWmad9g==}
     engines: {node: '>= 0.8.0'}
 
-  ox@0.16.4:
-    resolution: {integrity: sha512-zqQ1ZM3uAe5oJwvkc14e+0++HU4gZwc2svTEqsHxVuBSlF9PQBVc6dIvukac0CaeB7SPaOwjDtmMAO5igq8gPw==}
+  ox@0.16.7:
+    resolution: {integrity: sha512-jBxtEv+XdXahtWG9J2Rb+kgqFixNY/d2WahAfOhqrMLQ59x9AazQkq8bsV3JbvY0YCiQIzHWiKS6pYn3tPKqyw==}
     peerDependencies:
       fastslhdsa: ^0.1.0
       typescript: '>=5.4.0'
@@ -1631,8 +1631,8 @@ packages:
     resolution: {integrity: sha512-BNGbWLfd0eUPabhkXUVm0j8uuvREyTh5ovRa/dyow/BqAbZJyC+5fU+IzQOzmAKzYqYRAISoRhdQr3eIZ/PXqg==}
     engines: {node: '>= 0.8'}
 
-  viem@2.58.13:
-    resolution: {integrity: sha512-EyAq2yJNBdXH7pi3kmpzwEq0cAScNbAj65YqAfF9/8YvckDroqVAaYJQw411mYIiMq37Eo6YMIE2PEW2M4iqHA==}
+  viem@2.58.14:
+    resolution: {integrity: sha512-yPGwlHuYBa1cSAURpQ8wIvShpCkp3fvpoOHqk+WmoeS0xopckS9Jzu2GnJGeirD9v/rFw8Aro+v73+msz4RlMA==}
     peerDependencies:
       mppx: '>=0.17.0'
       typescript: '>=5.0.4'
@@ -2719,7 +2719,7 @@ snapshots:
       type-check: 0.4.0
       word-wrap: 1.2.5
 
-  ox@0.16.4(typescript@6.0.3)(zod@4.6.7):
+  ox@0.16.7(typescript@6.0.3)(zod@4.6.7):
     dependencies:
       '@adraffy/ens-normalize': 1.11.1
       '@noble/ciphers': 1.3.0
@@ -2981,7 +2981,7 @@ snapshots:
 
   vary@1.1.2: {}
 
-  viem@2.58.13(typescript@6.0.3)(zod@4.6.7):
+  viem@2.58.14(typescript@6.0.3)(zod@4.6.7):
     dependencies:
       '@noble/curves': 1.9.1
       '@noble/hashes': 1.8.0
@@ -2989,7 +2989,7 @@ snapshots:
       '@scure/bip39': 1.6.0
       abitype: 1.2.3(typescript@6.0.3)(zod@4.6.7)
       isows: 1.0.7(ws@8.23.1)
-      ox: 0.16.4(typescript@6.0.3)(zod@4.6.7)
+      ox: 0.16.7(typescript@6.0.3)(zod@4.6.7)
       ws: 8.23.1
     optionalDependencies:
       typescript: 6.0.3
